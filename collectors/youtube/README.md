@@ -16,6 +16,7 @@ Entry point: `python -m collectors.youtube.main`.
 | `YOUTUBE_API_KEY` | Secret Manager | YouTube Data API v3 key |
 | `AUTHOR_HASH_SALT` | Secret Manager | Per-project salt for username hashing |
 | `EVENT_ID` | Execution-time | Lifecycle event id (must exist in `config/<release>/events.yaml`), or `auto`: read every curated video and tag each comment with the nearest event to its own date within `EVENT_WINDOW_DAYS` (default 3), else `general` — use it when event windows overlap |
+| `YOUTUBE_VIDEO_IDS` | Execution-time | Optional comma-separated subset of the curated videos for one run. A run reads every comment of every video it selects, so keep comment-heavy videos (trailers) out of runs meant for others |
 | `RELEASE` override | Execution-time | Releases share the tables; `--update-env-vars=RELEASE=gta6` collects another game with the same job |
 | `WINDOW_FROM` | Execution-time | Start of collection window (ISO 8601 UTC) |
 | `WINDOW_TO` | Execution-time | End of collection window (ISO 8601 UTC) |
