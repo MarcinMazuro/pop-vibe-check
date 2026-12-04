@@ -41,8 +41,12 @@ steps:
         fi
         npx --yes @dataform/cli@${_DATAFORM_CLI} compile
 
+  # Pinned, full image: the deploy script parses API responses with
+  # python3, which the floating :slim tag stopped shipping (a 2026-12-04
+  # deploy failed with "python3: command not found"). Same version as the
+  # replay pipeline's steps.
   - id: deploy
-    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:585.0.0
     entrypoint: bash
     args:
       - -ec

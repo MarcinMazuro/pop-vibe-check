@@ -24,7 +24,15 @@ from typing import Any
 import yaml
 from googleapiclient.discovery import build
 
-from collectors.common import build_record, hash_author, resolve_event, write_batch
+from collectors.common import (
+    Event,
+    build_record,
+    hash_author,
+    load_events,
+    resolve_event,
+    write_batch,
+)
+from collectors.common.events_config import event_tag_for
 from collectors.common.release_config import release_config_dir
 from collectors.common.retry import retry_transient
 
@@ -38,6 +46,11 @@ COMMENT_THREADS_PAGE_SIZE = 100
 BATCH_SIZE = 500
 
 VIDEOS_FILE = "youtube_videos.yaml"
+# EVENT_ID value that turns on per-comment tagging, as in the Steam and
+# Bluesky collectors: every curated video is read and each comment is
+# tagged with the nearest event to its own date (or "general").
+AUTO_EVENT_ID = "auto"
+DEFAULT_EVENT_WINDOW_DAYS = 3.0
 
 
 @dataclass(frozen=True)
@@ -47,10 +60,11 @@ class RunConfig:
     Attributes:
         target_bucket: Destination GCS bucket name.
         salt: Author-hash salt.
-        event_id: Lifecycle event id this run targets.
+        event_id: Lifecycle event id this run targets, or ``auto``.
         window_from: Inclusive start of the collection window (UTC).
         window_to: Exclusive end of the collection window (UTC).
         api_key: YouTube Data API v3 key.
+        event_window_days: Half-width of each event window, for ``auto``.
     """
 
     target_bucket: str
@@ -59,6 +73,12 @@ class RunConfig:
     window_from: datetime
     window_to: datetime
     api_key: str
+    event_window_days: float = DEFAULT_EVENT_WINDOW_DAYS
+
+    @property
+    def auto_tagging(self) -> bool:
+        """Whether each comment is tagged by its own date rather than per run."""
+        return self.event_id == AUTO_EVENT_ID
 
 
 def _require_env(name: str) -> str:
@@ -110,13 +130,26 @@ def load_config() -> RunConfig:
         window_from=_parse_iso_utc(_require_env("WINDOW_FROM")),
         window_to=_parse_iso_utc(_require_env("WINDOW_TO")),
         api_key=_require_env("YOUTUBE_API_KEY"),
+        event_window_days=_event_window_days(),
     )
+
+
+def _event_window_days() -> float:
+    """Read ``EVENT_WINDOW_DAYS`` (positive), defaulting to three days."""
+    raw = os.environ.get("EVENT_WINDOW_DAYS", "").strip()
+    if not raw:
+        return DEFAULT_EVENT_WINDOW_DAYS
+    value = float(raw)
+    if value <= 0:
+        raise ValueError("EVENT_WINDOW_DAYS must be positive.")
+    return value
 
 
 def load_videos_for_event(event_id: str, path: Path | None = None) -> list[str]:
     """Return the curated video ids relevant to an event.
 
-    A video is relevant when its ``event_ids`` list contains ``event_id``.
+    A video is relevant when its ``event_ids`` list contains ``event_id``;
+    with ``event_id="auto"`` every curated video is.
     Placeholder ids (those still flagged with the ``REPLACE`` prefix in the
     config) are skipped with a warning so a half-filled config fails visibly
     rather than calling the API with junk ids.
@@ -143,7 +176,9 @@ def load_videos_for_event(event_id: str, path: Path | None = None) -> list[str]:
 
     video_ids: list[str] = []
     for entry in entries:
-        if event_id not in entry.get("event_ids", []):
+        if event_id != AUTO_EVENT_ID and event_id not in entry.get("event_ids", []):
+            continue
+        if str(entry["id"]) in video_ids:
             continue
         video_id = str(entry["id"])
         if video_id.startswith("REPLACE"):
@@ -178,6 +213,7 @@ def _comment_record(
     video_id: str,
     config: RunConfig,
     parent_id: str | None,
+    event_tag: str | None = None,
 ) -> dict[str, Any]:
     """Build a record from a YouTube comment snippet.
 
@@ -187,6 +223,7 @@ def _comment_record(
         video_id: The id of the video the comment belongs to.
         config: The active run configuration.
         parent_id: Parent comment id for replies, or ``None`` for top-level.
+        event_tag: Tag for this comment; defaults to the run's ``EVENT_ID``.
 
     Returns:
         A collector record dict.
@@ -200,7 +237,7 @@ def _comment_record(
         text=text,
         score=int(snippet.get("likeCount", 0)),
         context_id=video_id,
-        event_tag=config.event_id,
+        event_tag=event_tag or config.event_id,
         created_utc_epoch=_parse_iso_utc(snippet["publishedAt"]).timestamp(),
         parent_id=parent_id,
     )
@@ -230,7 +267,11 @@ def collect(config: RunConfig, youtube: Any) -> int:
     Returns:
         The total number of records written.
     """
-    resolve_event(config.event_id)  # Fail loudly on an unknown event id.
+    events: dict[str, Event] = {}
+    if config.auto_tagging:
+        events = load_events()
+    else:
+        resolve_event(config.event_id)  # Fail loudly on an unknown event id.
     video_ids = load_videos_for_event(config.event_id)
     if not video_ids:
         logger.warning(
@@ -238,17 +279,38 @@ def collect(config: RunConfig, youtube: Any) -> int:
         )
         return 0
 
-    buffer: list[dict[str, Any]] = []
+    # One buffer per event tag: each tag is its own archive prefix.
+    buffers: dict[str, list[dict[str, Any]]] = {}
     total_written = 0
 
-    def flush() -> None:
+    def flush(tag: str | None = None) -> None:
         nonlocal total_written
-        if not buffer:
+        for one in [tag] if tag is not None else list(buffers):
+            records = buffers.get(one) or []
+            if not records:
+                continue
+            uri = write_batch(records, SOURCE, one, bucket=config.target_bucket)
+            logger.info("Wrote %d records to %s", len(records), uri)
+            total_written += len(records)
+            records.clear()
+
+    def keep(
+        snippet: dict[str, Any], comment_id: str, video_id: str, parent_id: str | None
+    ) -> None:
+        if not _in_window(snippet, config):
             return
-        uri = write_batch(buffer, SOURCE, config.event_id, bucket=config.target_bucket)
-        logger.info("Wrote %d records to %s", len(buffer), uri)
-        total_written += len(buffer)
-        buffer.clear()
+        tag = (
+            event_tag_for(
+                _parse_iso_utc(snippet["publishedAt"]), events, config.event_window_days
+            )
+            if config.auto_tagging
+            else config.event_id
+        )
+        buffers.setdefault(tag, []).append(
+            _comment_record(snippet, comment_id, video_id, config, parent_id, tag)
+        )
+        if len(buffers[tag]) >= BATCH_SIZE:
+            flush(tag)
 
     for video_id in video_ids:
         logger.info("Collecting comments for video %s", video_id)
@@ -266,27 +328,14 @@ def collect(config: RunConfig, youtube: Any) -> int:
 
             for thread in response.get("items", []):
                 top = thread["snippet"]["topLevelComment"]
-                top_snippet = top["snippet"]
-                if _in_window(top_snippet, config):
-                    buffer.append(
-                        _comment_record(
-                            top_snippet, top["id"], video_id, config, parent_id=None
-                        )
-                    )
+                keep(top["snippet"], top["id"], video_id, None)
                 for reply in thread.get("replies", {}).get("comments", []):
-                    reply_snippet = reply["snippet"]
-                    if _in_window(reply_snippet, config):
-                        buffer.append(
-                            _comment_record(
-                                reply_snippet,
-                                reply["id"],
-                                video_id,
-                                config,
-                                parent_id=reply_snippet.get("parentId"),
-                            )
-                        )
-                if len(buffer) >= BATCH_SIZE:
-                    flush()
+                    keep(
+                        reply["snippet"],
+                        reply["id"],
+                        video_id,
+                        reply["snippet"].get("parentId"),
+                    )
 
             page_token = response.get("nextPageToken")
             if not page_token:
