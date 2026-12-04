@@ -77,3 +77,22 @@ def release_config_dir(release: str | None = None, root: Path | None = None) -> 
     if not directory.is_dir():
         raise ValueError(f"Unknown release '{name}'. Known releases: {known}.")
     return directory
+
+
+def current_release(release: str | None = None, root: Path | None = None) -> str:
+    """Return the validated name of the release being collected.
+
+    The same resolution as :func:`release_config_dir` — so a record can
+    only be stamped with a release that has a config directory.
+
+    Args:
+        release: Release name; read from ``RELEASE`` when omitted.
+        root: Optional override for the config root directory.
+
+    Returns:
+        The release name, e.g. ``"gta6"``.
+
+    Raises:
+        ValueError: If no valid, known release is given.
+    """
+    return release_config_dir(release, root).name

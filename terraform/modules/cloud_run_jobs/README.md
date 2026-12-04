@@ -33,7 +33,7 @@ Execution-time params are intentionally not in the template — they change ever
 | `env` | string | yes | — | Environment name; suffixed into job names |
 | `region` | string | yes | — | Region the jobs run in |
 | `labels` | map(string) | yes | — | Labels applied to every job |
-| `release` | string | yes | — | Wired into the `RELEASE` env var on every job: the directory under `collectors/config/` holding this release's `events.yaml` and `youtube_videos.yaml` |
+| `release` | string | yes | — | Default `RELEASE` env var on every job: the directory under `collectors/config/` holding a release's `events.yaml` and `youtube_videos.yaml`. Releases share the tables, so executions for another game override it |
 | `raw_archive_bucket_name` | string | yes | — | Wired into `TARGET_BUCKET` env var |
 | `reddit_collector_sa_email` | string | yes | — | Runtime identity for the Reddit job |
 | `youtube_collector_sa_email` | string | yes | — | Runtime identity for the YouTube job |
@@ -53,6 +53,7 @@ Execution-time params are intentionally not in the template — they change ever
 | `bluesky_collector_sa_email` | string | yes | — | Runtime identity for the Bluesky job |
 | `enable_bluesky` | bool | no | `false` | Create the Bluesky job (and its deployer grant) |
 | `bluesky_handle` | string | no | `""` | Account the collector logs in as; required when enabled |
+| `bluesky_release` | string | no | `""` | Default `RELEASE` for the Bluesky job; empty falls back to `release` |
 | `bluesky_queries` | string | no | `""` | `;`-separated search queries; required when enabled |
 | `bluesky_image_uri` | string | no | `gcr.io/google-containers/pause` | Image the Bluesky job is created with; ignored afterwards |
 | `bluesky_task_timeout` | string | no | `7200s` | Hard timeout for the Bluesky collector (a history backfill is long; a live run takes seconds) |

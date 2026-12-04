@@ -1,7 +1,8 @@
 config {
   type: "view",
-  description: "One row per lifecycle event tag: volume, sentiment split and the window the records span.",
+  description: "One row per release and lifecycle event tag: volume, sentiment split and the window the records span.",
   columns: {
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     event_tag: "Lifecycle event id.",
     first_record_utc: "Earliest created_utc under the tag.",
     last_record_utc: "Latest created_utc under the tag.",
@@ -18,8 +19,8 @@ config {
     labels: reporting.labels,
   },
   assertions: {
-    uniqueKey: ["event_tag"],
-    nonNull: ["event_tag"],
+    uniqueKey: ["release", "event_tag"],
+    nonNull: ["release", "event_tag"],
     rowConditions: [
       "positive + neutral + negative <= records",
       "positive_share BETWEEN 0 AND 1",
@@ -31,6 +32,7 @@ config {
 
 -- One row per lifecycle event — the summary table of the thesis.
 SELECT
+  release,
   event_tag,
   MIN(created_utc)             AS first_record_utc,
   MAX(created_utc)             AS last_record_utc,
@@ -44,4 +46,4 @@ SELECT
   ${sentiment.netSentiment}    AS net_sentiment
 FROM ${ref("events")}
 WHERE event_tag IS NOT NULL
-GROUP BY event_tag
+GROUP BY release, event_tag

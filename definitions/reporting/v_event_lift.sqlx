@@ -2,6 +2,7 @@ config {
   type: "view",
   description: "Per event window and source, how the window differs from the source's own baseline: every other record of the same source (leave-one-out). On Steam that is mostly 'general'; YouTube has no 'general' (its collection is per event), so its baseline is its other events.",
   columns: {
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     event_tag: "Lifecycle event id; the background tag is not an event and has no row.",
     source: "Origin platform.",
     records: "Records under the tag from the source.",
@@ -19,8 +20,8 @@ config {
     labels: reporting.labels,
   },
   assertions: {
-    uniqueKey: ["event_tag", "source"],
-    nonNull: ["event_tag", "source", "records", "days", "net_sentiment", "per_day"],
+    uniqueKey: ["release", "event_tag", "source"],
+    nonNull: ["release", "event_tag", "source", "records", "days", "net_sentiment", "per_day"],
     rowConditions: [
       `event_tag != '${reporting.backgroundTag}'`,
       "records > 0",
@@ -37,15 +38,16 @@ config {
 -- Both sides are summed from the daily counts, so the nets are exact.
 WITH
   pairs AS (
-    SELECT DISTINCT event_tag, source
+    SELECT DISTINCT release, event_tag, source
     FROM ${ref("v_sentiment_daily")}
     WHERE event_tag != '${reporting.backgroundTag}'
   ),
 
-  -- Each pair against all daily rows of its source, split into the event
-  -- and the rest.
+  -- Each pair against all daily rows of its source within the same
+  -- release, split into the event and the rest.
   sides AS (
     SELECT
+      pairs.release,
       pairs.event_tag,
       pairs.source,
       daily.event_tag IS NOT DISTINCT FROM pairs.event_tag  AS in_event,
@@ -56,10 +58,12 @@ WITH
     FROM pairs
     JOIN ${ref("v_sentiment_daily")} AS daily
       ON daily.source = pairs.source
-    GROUP BY event_tag, source, in_event
+      AND daily.release = pairs.release
+    GROUP BY release, event_tag, source, in_event
   )
 
 SELECT
+  event.release,
   event.event_tag,
   event.source,
   event.records,
@@ -74,7 +78,8 @@ SELECT
   SAFE_DIVIDE(event.per_day, baseline.per_day)           AS volume_multiplier
 FROM sides AS event
 LEFT JOIN sides AS baseline
-  ON baseline.event_tag = event.event_tag
+  ON baseline.release = event.release
+  AND baseline.event_tag = event.event_tag
   AND baseline.source = event.source
   AND NOT baseline.in_event
 WHERE event.in_event

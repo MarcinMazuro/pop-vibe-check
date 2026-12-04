@@ -158,3 +158,9 @@ variable "bluesky_queries" {
   type        = string
   default     = ""
 }
+
+variable "bluesky_release" {
+  description = "Default RELEASE for the Bluesky job (its queries name one game), e.g. gta6. Empty falls back to release."
+  type        = string
+  default     = ""
+}

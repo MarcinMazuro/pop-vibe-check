@@ -2,6 +2,7 @@ config {
   type: "view",
   description: "Volume and sentiment per source and language, with the window each source covers.",
   columns: {
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     source: "Origin platform.",
     language: "Language code written by the Dataflow pipeline.",
     records: "Classified records in the group.",
@@ -17,7 +18,7 @@ config {
     labels: reporting.labels,
   },
   assertions: {
-    uniqueKey: ["source", "language"],
+    uniqueKey: ["release", "source", "language"],
     rowConditions: [
       "positive + neutral + negative = records",
       "positive_share BETWEEN 0 AND 1",
@@ -31,6 +32,7 @@ config {
 -- the multilingual claim. The counts let a chart sum the sources per
 -- language and divide again.
 SELECT
+  release,
   source,
   language,
   COUNT(*)                    AS records,
@@ -42,4 +44,4 @@ SELECT
   COUNT(DISTINCT event_tag)   AS event_tags,
   ${sentiment.positiveShare}  AS positive_share
 FROM ${ref("events")}
-GROUP BY source, language
+GROUP BY release, source, language

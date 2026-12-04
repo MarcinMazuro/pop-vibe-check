@@ -50,6 +50,18 @@ class TestBuildReplayQuery:
         # Values must never be interpolated into the SQL text.
         assert "launch" not in sql
 
+    def test_release_filter_adds_parameter(self):
+        sql, params = build_replay_query(
+            "proj", "ds", "raw_staging", event_id="launch", release="gta6"
+        )
+        assert "release = @release" in sql
+        assert "event_tag = @event_id" in sql
+        assert {p.name: p.value for p in params} == {
+            "release": "gta6",
+            "event_id": "launch",
+        }
+        assert "gta6" not in sql
+
     def test_window_filters_add_parameters(self):
         window_from = datetime(2025, 4, 24, tzinfo=UTC)
         window_to = datetime(2025, 5, 1, tzinfo=UTC)
@@ -111,6 +123,7 @@ class TestBuildMessage:
         assert attributes == {
             "source": "youtube",
             "event_tag": "launch",
+            "release": "",
             "created_utc": "2025-04-24T12:34:56Z",
             "replayed_at": "2026-07-16T10:00:00Z",
         }

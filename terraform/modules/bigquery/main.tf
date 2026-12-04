@@ -102,10 +102,25 @@ locals {
     },
   ]
 
-  # Shared schema string for raw_landing and raw_staging. jsonencode is
-  # deterministic, so this reproduces the exact bytes the tables were
-  # created with — the list refactor above is a no-op to their schema.
-  raw_schema = jsonencode(local.raw_fields)
+  # Which release (game) a record is about. Several releases share these
+  # tables, and their event tags overlap (both have 'launch'), so every
+  # per-event aggregate groups by release first.
+  #
+  # Appended as the LAST column of every table, never spliced in among the
+  # raw fields: adding a trailing column is an in-place schema change,
+  # while a column in the middle risks the table being replaced. NULLABLE
+  # because a column added to a populated table cannot be REQUIRED; the
+  # publisher's staging MERGE fills it for archive objects written before
+  # it existed (all Clair Obscur), so it is never NULL past raw_landing.
+  release_field = {
+    name        = "release"
+    type        = "STRING"
+    mode        = "NULLABLE"
+    description = "Release (game) the record is about: a directory name under collectors/config/, e.g. 'clair_obscur' or 'gta6'. NULL only in raw_landing, for archive objects written before the column existed."
+  }
+
+  # Shared schema string for raw_landing and raw_staging.
+  raw_schema = jsonencode(concat(local.raw_fields, [local.release_field]))
 
   # events / events_landing schema = the raw fields plus the four columns
   # the Dataflow pipeline adds. Two deliberate differences from the raw
@@ -155,7 +170,8 @@ locals {
         mode        = "NULLABLE"
         description = "Dataflow-side processing time. MERGE tiebreaker into events (freshest wins); collected_at cannot serve that role because two replays over the same staged data produce identical collected_at values."
       },
-    ]
+    ],
+    [local.release_field],
   )
 
   events_schema = jsonencode(local.events_fields)

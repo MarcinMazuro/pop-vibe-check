@@ -261,6 +261,13 @@ resource "google_cloud_run_v2_job" "steam_collector" {
 # (WINDOW_FROM/WINDOW_TO or WINDOW_LOOKBACK_MINUTES) and EVENT_ID are
 # execution-time overrides, as for the other collectors.
 # ----------------------------------------------------------------------------
+locals {
+  # Releases share this environment's tables, so the jobs' RELEASE is only
+  # a default: any execution can override it. The Bluesky job gets its own
+  # default because its queries name one game.
+  bluesky_release = var.bluesky_release != "" ? var.bluesky_release : var.release
+}
+
 resource "google_cloud_run_v2_job" "bluesky_collector" {
   count = var.enable_bluesky ? 1 : 0
 
@@ -293,7 +300,7 @@ resource "google_cloud_run_v2_job" "bluesky_collector" {
 
         env {
           name  = "RELEASE"
-          value = var.release
+          value = local.bluesky_release
         }
 
         env {

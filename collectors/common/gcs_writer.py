@@ -41,23 +41,31 @@ def _resolve_bucket(bucket: str | None) -> str:
     return resolved
 
 
-def build_object_path(source: str, event_id: str, batch_id: str) -> str:
+def build_object_path(
+    source: str, event_id: str, batch_id: str, release: str | None = None
+) -> str:
     """Build the partitioned object path for a batch.
 
-    The layout is ``{source}/{event_id}/{YYYY}/{MM}/{DD}/{HH}/{batch_id}.jsonl.gz``
-    using the current UTC time, matching the raw-archive convention.
+    The layout is
+    ``{release}/{source}/{event_id}/{YYYY}/{MM}/{DD}/{HH}/{batch_id}.jsonl.gz``
+    using the current UTC time. Releases share the bucket and their event
+    ids overlap (both games have ``launch``), so the release leads the
+    path. Objects written before releases shared the bucket sit at
+    ``{source}/...`` with no release segment; they are all Clair Obscur.
 
     Args:
-        source: Data source, e.g. ``"reddit"`` or ``"youtube"``.
+        source: Data source, e.g. ``"youtube"`` or ``"bluesky"``.
         event_id: Lifecycle event id (or ``"general"`` when not event-scoped).
         batch_id: Unique id for this batch (typically a UUID4 hex string).
+        release: Release segment; omitted from the path when ``None``.
 
     Returns:
         The object path relative to the bucket root (no leading slash).
     """
     now = datetime.now(UTC)
+    prefix = f"{release}/" if release else ""
     return (
-        f"{source}/{event_id}/"
+        f"{prefix}{source}/{event_id}/"
         f"{now:%Y}/{now:%m}/{now:%d}/{now:%H}/"
         f"{batch_id}.jsonl.gz"
     )
@@ -110,7 +118,13 @@ def write_batch(
     """
     bucket_name = _resolve_bucket(bucket)
     batch_id = uuid.uuid4().hex
-    object_path = build_object_path(source, event_id, batch_id)
+    releases = {record.get("release") for record in records}
+    if len(releases) > 1:
+        raise ValueError(
+            f"One batch must hold one release, got {sorted(map(str, releases))}."
+        )
+    release = next(iter(releases), None)
+    object_path = build_object_path(source, event_id, batch_id, release)
     gs_uri = f"gs://{bucket_name}/{object_path}"
 
     if not records:

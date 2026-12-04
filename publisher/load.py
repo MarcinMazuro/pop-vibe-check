@@ -43,7 +43,14 @@ RECORD_FIELDS = (
     "context_id",
     "event_tag",
     "voted_up",
+    "release",
 )
+
+# Every archive object written before releases shared the tables lacks
+# the release field, and every one of them is Clair Obscur. Filling it
+# here, in the MERGE, keeps staging deterministic: a fresh environment
+# loading the same archive arrives at the same values.
+LEGACY_RELEASE = "clair_obscur"
 
 
 def landing_source_uri(bucket: str) -> str:
@@ -51,7 +58,7 @@ def landing_source_uri(bucket: str) -> str:
 
     BigQuery's ``*`` wildcard matches across ``/`` (GCS has a flat
     namespace), so one trailing wildcard covers the nested
-    ``{source}/{event}/{YYYY}/{MM}/{DD}/{HH}/`` prefixes the collectors
+    ``{release}/{source}/{event}/{YYYY}/{MM}/{DD}/{HH}/`` prefixes the collectors
     write under.
 
     Args:
@@ -88,7 +95,7 @@ def build_merge_sql(project: str, dataset: str, landing: str, staging: str) -> s
     return f"""
     MERGE `{project}.{dataset}.{staging}` AS t
     USING (
-      SELECT * EXCEPT (rn)
+      SELECT * EXCEPT (rn, release), IFNULL(release, '{LEGACY_RELEASE}') AS release
       FROM (
         SELECT
           *,
@@ -100,6 +107,9 @@ def build_merge_sql(project: str, dataset: str, landing: str, staging: str) -> s
     ON t.id = s.id
     WHEN MATCHED AND s.collected_at > t.collected_at THEN UPDATE SET
       {update_assignments}
+    -- Rows staged before the release column existed: fill it once.
+    WHEN MATCHED AND t.release IS NULL THEN UPDATE SET
+      release = s.release
     WHEN NOT MATCHED THEN
       INSERT ROW
     """

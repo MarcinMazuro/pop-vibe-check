@@ -14,6 +14,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from collectors.common.release_config import current_release
+
 try:
     from langdetect import LangDetectException, detect
 except ImportError:  # pragma: no cover - langdetect is an optional dependency.
@@ -78,6 +80,7 @@ def build_record(
     language: str | None = None,
     detect_lang: bool = True,
     voted_up: bool | None = None,
+    release: str | None = None,
 ) -> dict[str, Any]:
     """Build one collector record following the shared schema.
 
@@ -101,6 +104,10 @@ def build_record(
             one. Steam reviews do; YouTube comments do not, so it stays
             ``None`` there. It is a weak sentiment label straight from the
             author, used to evaluate the classifier at scale.
+        release: The release (game) the record is about. Defaults to the
+            ``RELEASE`` environment variable, validated against the config
+            directories. Several releases share the BigQuery tables and
+            their event tags overlap, so every record carries it.
 
     Returns:
         A dict matching the collector record schema, ready to serialise.
@@ -122,4 +129,5 @@ def build_record(
         "context_id": context_id,
         "event_tag": event_tag,
         "voted_up": voted_up,
+        "release": current_release(release),
     }

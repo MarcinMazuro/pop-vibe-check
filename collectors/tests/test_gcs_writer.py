@@ -82,6 +82,23 @@ def test_write_batch_uploads_and_returns_uri():
     assert json.loads(decoded) == {"id": "reddit:t3_x", "text": "hi"}
 
 
+def test_release_leads_the_object_path():
+    client = _FakeClient()
+    records = [{"id": "bluesky:x", "release": "gta6"}]
+    uri = gcs_writer.write_batch(
+        records, "bluesky", "launch", bucket="b", client=client
+    )
+    assert uri.startswith("gs://b/gta6/bluesky/launch/")
+
+
+def test_a_batch_cannot_mix_releases():
+    records = [{"id": "a", "release": "gta6"}, {"id": "b", "release": "clair_obscur"}]
+    with pytest.raises(ValueError, match="one release"):
+        gcs_writer.write_batch(
+            records, "youtube", "launch", bucket="b", client=_FakeClient()
+        )
+
+
 def test_write_batch_empty_is_noop_but_returns_uri():
     client = _FakeClient()
     uri = gcs_writer.write_batch([], "youtube", "launch", bucket="b", client=client)

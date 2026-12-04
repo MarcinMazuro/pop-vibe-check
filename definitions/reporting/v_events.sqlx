@@ -2,7 +2,8 @@ config {
   type: "view",
   description: "One row per classified record, without author_hash or text. Drill-down source for the dashboards.",
   columns: {
-    id: "Source-prefixed unique id, e.g. 'youtube:Ugx...' or 'reddit:t3_...'.",
+    id: "Source-prefixed unique id, e.g. 'youtube:Ugx...' or 'steam:123'.",
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     source: "Origin platform.",
     created_utc: "Author-side creation time.",
     event_date: "DATE(created_utc), UTC.",
@@ -26,6 +27,7 @@ config {
 -- behind the aggregates.
 SELECT
   id,
+  release,
   source,
   created_utc,
   DATE(created_utc)  AS event_date,

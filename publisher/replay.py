@@ -95,6 +95,7 @@ def build_replay_query(
     dataset: str,
     staging: str,
     event_id: str | None = None,
+    release: str | None = None,
     window_from: datetime | None = None,
     window_to: datetime | None = None,
 ) -> tuple[str, list[bigquery.ScalarQueryParameter]]:
@@ -110,6 +111,8 @@ def build_replay_query(
         dataset: Short BigQuery dataset id.
         staging: Short staging table id.
         event_id: Optional lifecycle event filter.
+        release: Optional release filter. Event ids repeat across
+            releases, so an event filter without it can match two games.
         window_from: Optional inclusive lower bound on ``created_utc``.
         window_to: Optional exclusive upper bound on ``created_utc``.
 
@@ -123,6 +126,9 @@ def build_replay_query(
     sql = f"SELECT {field_list}\nFROM `{project}.{dataset}.{staging}`\nWHERE TRUE"
     parameters: list[bigquery.ScalarQueryParameter] = []
 
+    if release is not None:
+        sql += "\n  AND release = @release"
+        parameters.append(bigquery.ScalarQueryParameter("release", "STRING", release))
     if event_id is not None:
         sql += "\n  AND event_tag = @event_id"
         parameters.append(bigquery.ScalarQueryParameter("event_id", "STRING", event_id))
@@ -179,6 +185,7 @@ def build_message(
     Returns:
         A ``(data, attributes)`` tuple: UTF-8 JSON bytes plus string
         attributes for filtering and audit (``source``, ``event_tag``,
+        ``release``,
         ``created_utc``, ``replayed_at``).
     """
     payload = dict(record)
@@ -191,6 +198,7 @@ def build_message(
     attributes = {
         "source": str(payload.get("source") or ""),
         "event_tag": str(payload.get("event_tag") or ""),
+        "release": str(payload.get("release") or ""),
         "created_utc": str(payload.get("created_utc") or ""),
         "replayed_at": replayed_at,
     }
@@ -270,6 +278,7 @@ def replay(
         config.bq_dataset,
         config.bq_staging_table,
         event_id=config.event_id,
+        release=config.release,
         window_from=config.window_from,
         window_to=config.window_to,
     )

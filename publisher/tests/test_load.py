@@ -47,3 +47,22 @@ class TestBuildMergeSql:
         ):
             assert f"{field} = s.{field}" in sql
         assert "id = s.id," not in sql
+
+
+class TestReleaseInMerge:
+    def _sql(self) -> str:
+        return build_merge_sql("proj", "ds", "raw_landing", "raw_staging")
+
+    def test_legacy_objects_without_release_become_clair_obscur(self):
+        assert "IFNULL(release, 'clair_obscur') AS release" in self._sql()
+
+    def test_rows_staged_before_the_column_get_it_filled(self):
+        sql = self._sql()
+        fresher = sql.index("WHEN MATCHED AND s.collected_at > t.collected_at")
+        fill = sql.index("WHEN MATCHED AND t.release IS NULL THEN UPDATE SET")
+        assert fresher < fill < sql.index("WHEN NOT MATCHED")
+
+    def test_release_is_a_record_field(self):
+        from publisher.load import RECORD_FIELDS
+
+        assert RECORD_FIELDS[-1] == "release"

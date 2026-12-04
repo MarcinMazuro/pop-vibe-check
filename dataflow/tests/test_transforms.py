@@ -148,6 +148,9 @@ class TestBuildEventRow:
             == "fr"
         )
 
+    def test_carries_the_release(self):
+        assert self._row(record={**VALID, "release": "gta6"})["release"] == "gta6"
+
     def test_drops_unknown_fields(self):
         row = self._row(record={**VALID, "surprise": "value", "score2": 1})
         assert "surprise" not in row and "score2" not in row
