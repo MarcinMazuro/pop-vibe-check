@@ -8,9 +8,25 @@
 --
 -- Placeholders are substituted by dataflow/promote.sh from terraform
 -- output.
+-- One line per release: releases share these tables (docs/adr/0006), and
+-- a replay covers one of them, so the other's ids are not "missing".
+WITH
+  staged AS (
+    SELECT release, COUNT(DISTINCT id) AS staged_ids
+    FROM `${RAW_STAGING_TABLE}`
+    GROUP BY release
+  ),
+  landed AS (
+    SELECT release, COUNT(DISTINCT id) AS landed_ids, COUNT(*) AS landed_rows
+    FROM `${EVENTS_LANDING_TABLE}`
+    GROUP BY release
+  )
 SELECT
-  (SELECT COUNT(DISTINCT id) FROM `${RAW_STAGING_TABLE}`)   AS staged_ids,
-  (SELECT COUNT(DISTINCT id) FROM `${EVENTS_LANDING_TABLE}`) AS landed_ids,
-  (SELECT COUNT(*) FROM `${EVENTS_LANDING_TABLE}`)           AS landed_rows,
-  (SELECT COUNT(DISTINCT id) FROM `${RAW_STAGING_TABLE}`)
-    - (SELECT COUNT(DISTINCT id) FROM `${EVENTS_LANDING_TABLE}`) AS missing_ids
+  release,
+  IFNULL(staged_ids, 0)                          AS staged_ids,
+  IFNULL(landed_ids, 0)                          AS landed_ids,
+  IFNULL(landed_rows, 0)                         AS landed_rows,
+  IFNULL(staged_ids, 0) - IFNULL(landed_ids, 0)  AS missing_ids
+FROM staged
+FULL OUTER JOIN landed USING (release)
+ORDER BY release

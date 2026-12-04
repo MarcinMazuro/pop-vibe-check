@@ -13,7 +13,7 @@
 # Started by hand, from the co-replay-dev trigger:
 #
 #   gcloud builds triggers run co-replay-dev --region=europe-central2 \
-#     --branch=main --substitutions=_MODEL=stub
+#     --branch=main --substitutions=_MODEL=stub,_RELEASE=gta6
 #
 # COST. This starts a streaming Dataflow job, which bills until drained.
 # The drain step always runs, even when the replay fails. The one case it
@@ -39,6 +39,11 @@ substitutions:
   # Publisher parameters. Empty values are not passed to the job at all,
   # so it keeps its deployed defaults.
   _RUN_LOAD: ""
+  # Releases share the staging table (docs/adr/0006); a replay is always
+  # one of them. Passed to the publisher, and it scopes the count the wait
+  # step expects — without it, a replay would wait for the other game's
+  # records forever.
+  _RELEASE: clair_obscur
   _EVENT_ID: ""
   _WINDOW_FROM: ""
   _WINDOW_TO: ""
@@ -193,6 +198,7 @@ steps:
           env_vars=""
           add_env() { [ -n "$$2" ] && env_vars="$${env_vars:+$$env_vars,}$$1=$$2"; return 0; }
           add_env RUN_LOAD "${_RUN_LOAD}"
+          add_env RELEASE "${_RELEASE}"
           add_env EVENT_ID "${_EVENT_ID}"
           add_env WINDOW_FROM "${_WINDOW_FROM}"
           add_env WINDOW_TO "${_WINDOW_TO}"
@@ -217,13 +223,12 @@ steps:
           # endpoint, say) looks exactly like a finished one, and draining
           # then abandons the rest of the backlog — a drain stops pulling
           # from Pub/Sub. So wait until every staged id has landed.
-          staged_sql="SELECT COUNT(DISTINCT id) AS n FROM \`${PROJECT_ID}.${_DATASET}.${_RAW_STAGING_TABLE_ID}\`"
-          if [ -n "${_WINDOW_FROM}" ] && [ -n "${_WINDOW_TO}" ]; then
-            staged_sql="$$staged_sql WHERE created_utc >= TIMESTAMP('${_WINDOW_FROM}') AND created_utc < TIMESTAMP('${_WINDOW_TO}')"
-          elif [ -n "${_WINDOW_FROM}" ]; then
-            staged_sql="$$staged_sql WHERE created_utc >= TIMESTAMP('${_WINDOW_FROM}')"
-          elif [ -n "${_WINDOW_TO}" ]; then
-            staged_sql="$$staged_sql WHERE created_utc < TIMESTAMP('${_WINDOW_TO}')"
+          staged_sql="SELECT COUNT(DISTINCT id) AS n FROM \`${PROJECT_ID}.${_DATASET}.${_RAW_STAGING_TABLE_ID}\` WHERE release = '${_RELEASE}'"
+          if [ -n "${_WINDOW_FROM}" ]; then
+            staged_sql="$$staged_sql AND created_utc >= TIMESTAMP('${_WINDOW_FROM}')"
+          fi
+          if [ -n "${_WINDOW_TO}" ]; then
+            staged_sql="$$staged_sql AND created_utc < TIMESTAMP('${_WINDOW_TO}')"
           fi
 
           # An --event_window replay resolves its window from events.yaml,
