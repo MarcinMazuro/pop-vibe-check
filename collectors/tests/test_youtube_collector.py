@@ -140,3 +140,21 @@ def test_a_named_event_still_tags_the_whole_run(monkeypatch):
     thread = {"snippet": {"topLevelComment": _comment("c1", "2026-11-28T00:00:00Z")}}
     collect(_config(event_id="launch"), _YouTube(_Threads({"aaa": [thread]})))
     assert written == ["launch"]
+
+
+def test_video_subset_narrows_the_run(monkeypatch):
+    monkeypatch.setattr(yt, "resolve_event", lambda event_id: None)
+    monkeypatch.setattr(yt, "load_videos_for_event", lambda event_id: ["aaa", "bbb"])
+    monkeypatch.setattr(yt, "write_batch", lambda *a, **k: "gs://x")
+    monkeypatch.setenv("YOUTUBE_VIDEO_IDS", " bbb ,")
+    threads = _Threads({})
+    collect(_config(event_id="launch"), _YouTube(threads))
+    assert threads.videos == ["bbb"]
+
+
+def test_video_subset_rejects_uncurated_ids(monkeypatch):
+    monkeypatch.setattr(yt, "resolve_event", lambda event_id: None)
+    monkeypatch.setattr(yt, "load_videos_for_event", lambda event_id: ["aaa"])
+    monkeypatch.setenv("YOUTUBE_VIDEO_IDS", "zzz")
+    with pytest.raises(ValueError, match="zzz"):
+        collect(_config(event_id="launch"), _YouTube(_Threads({})))

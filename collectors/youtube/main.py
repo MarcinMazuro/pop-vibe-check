@@ -134,6 +134,21 @@ def load_config() -> RunConfig:
     )
 
 
+def _video_subset() -> set[str]:
+    """Optional ``YOUTUBE_VIDEO_IDS`` (comma-separated) narrowing one run.
+
+    A run reads every comment of every selected video, so its quota cost
+    is the videos' comment counts / 100. A trailer with hundreds of
+    thousands of comments can eat a whole day's quota on its own; this
+    keeps such videos out of a run that is meant for others.
+
+    Returns:
+        The selected ids, or an empty set for "all curated videos".
+    """
+    raw = os.environ.get("YOUTUBE_VIDEO_IDS", "")
+    return {part.strip() for part in raw.split(",") if part.strip()}
+
+
 def _event_window_days() -> float:
     """Read ``EVENT_WINDOW_DAYS`` (positive), defaulting to three days."""
     raw = os.environ.get("EVENT_WINDOW_DAYS", "").strip()
@@ -273,6 +288,15 @@ def collect(config: RunConfig, youtube: Any) -> int:
     else:
         resolve_event(config.event_id)  # Fail loudly on an unknown event id.
     video_ids = load_videos_for_event(config.event_id)
+    only = _video_subset()
+    if only:
+        unknown = only - set(video_ids)
+        if unknown:
+            raise ValueError(
+                f"YOUTUBE_VIDEO_IDS names videos not curated for "
+                f"'{config.event_id}': {sorted(unknown)}."
+            )
+        video_ids = [v for v in video_ids if v in only]
     if not video_ids:
         logger.warning(
             "No curated videos for event '%s'; nothing to do.", config.event_id
