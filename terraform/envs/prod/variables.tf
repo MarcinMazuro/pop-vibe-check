@@ -107,3 +107,15 @@ variable "bluesky_release" {
   type        = string
   default     = ""
 }
+
+variable "bluesky_live_schedule" {
+  description = "Cron (UTC) for live Bluesky collection, e.g. '*/15 * * * *'. Empty schedules nothing."
+  type        = string
+  default     = ""
+}
+
+variable "bluesky_live_lookback_minutes" {
+  description = "Window each scheduled Bluesky run covers, ending at run time; longer than the schedule interval."
+  type        = number
+  default     = 30
+}

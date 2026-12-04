@@ -32,6 +32,10 @@ locals {
       display_name = "Bluesky collector"
       description  = "Searches public Bluesky posts with an app-password session and writes raw JSONL to the raw archive bucket. Run as the bluesky-collector Cloud Run Job."
     }
+    "scheduler" = {
+      display_name = "Live-collection scheduler"
+      description  = "Identity Cloud Scheduler presents when it runs collector jobs on a schedule for live collection. Can only execute those jobs (with overrides), nothing else."
+    }
     "publisher" = {
       display_name = "Replay publisher"
       description  = "Loads the GCS raw archive into BigQuery staging and replays it chronologically to Pub/Sub with time compression. Run as the publisher Cloud Run Job."

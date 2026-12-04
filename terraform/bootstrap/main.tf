@@ -80,6 +80,10 @@ locals {
     # Cloud Run Jobs.
     "roles/run.admin",
 
+    # Cloud Scheduler — the live-collection schedules that run collector
+    # jobs every few minutes.
+    "roles/cloudscheduler.admin",
+
     # Dataflow — Flex Template registration and job submission.
     "roles/dataflow.admin",
 

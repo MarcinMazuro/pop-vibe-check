@@ -213,3 +213,25 @@ variable "bluesky_release" {
   type        = string
   default     = ""
 }
+
+variable "scheduler_sa_email" {
+  description = "Identity Cloud Scheduler uses to run collector jobs for live collection; granted run-with-overrides on the scheduled jobs only."
+  type        = string
+}
+
+variable "bluesky_live_schedule" {
+  description = "Cron (UTC) for live Bluesky collection, e.g. '*/15 * * * *'. Empty (default) schedules nothing. Needs enable_bluesky."
+  type        = string
+  default     = ""
+}
+
+variable "bluesky_live_lookback_minutes" {
+  description = "Window each scheduled run covers, ending at run time. Keep it longer than the schedule interval: overlaps are free (ids are stable), gaps lose posts."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.bluesky_live_lookback_minutes > 0
+    error_message = "bluesky_live_lookback_minutes must be positive."
+  }
+}

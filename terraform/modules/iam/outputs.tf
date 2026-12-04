@@ -18,6 +18,11 @@ output "collector_bluesky_sa_email" {
   value       = google_service_account.workload["collector-bsky"].email
 }
 
+output "scheduler_sa_email" {
+  description = "Email of the live-collection scheduler SA."
+  value       = google_service_account.workload["scheduler"].email
+}
+
 output "publisher_sa_email" {
   description = "Email of the replay publisher workload SA."
   value       = google_service_account.workload["publisher"].email
