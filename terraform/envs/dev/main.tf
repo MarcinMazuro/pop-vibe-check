@@ -251,7 +251,11 @@ module "cloud_run_jobs" {
   bluesky_handle  = var.bluesky_handle
   bluesky_queries = var.bluesky_queries
   bluesky_release = var.bluesky_release
-  secret_names    = module.secrets.secret_names
+
+  scheduler_sa_email            = module.iam.scheduler_sa_email
+  bluesky_live_schedule         = var.bluesky_live_schedule
+  bluesky_live_lookback_minutes = var.bluesky_live_lookback_minutes
+  secret_names                  = module.secrets.secret_names
 
   bq_dataset_id       = module.bigquery.dataset_id
   bq_landing_table_id = module.bigquery.raw_landing_table_id

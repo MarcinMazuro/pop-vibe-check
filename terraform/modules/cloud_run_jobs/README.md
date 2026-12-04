@@ -53,6 +53,9 @@ Execution-time params are intentionally not in the template — they change ever
 | `bluesky_collector_sa_email` | string | yes | — | Runtime identity for the Bluesky job |
 | `enable_bluesky` | bool | no | `false` | Create the Bluesky job (and its deployer grant) |
 | `bluesky_handle` | string | no | `""` | Account the collector logs in as; required when enabled |
+| `scheduler_sa_email` | string | yes | — | Identity Cloud Scheduler runs scheduled jobs as; gets `roles/run.jobsExecutorWithOverrides` on them only |
+| `bluesky_live_schedule` | string | no | `""` | Cron (UTC) for live Bluesky collection; empty schedules nothing |
+| `bluesky_live_lookback_minutes` | number | no | `30` | Window each scheduled run covers; keep it longer than the interval |
 | `bluesky_release` | string | no | `""` | Default `RELEASE` for the Bluesky job; empty falls back to `release` |
 | `bluesky_queries` | string | no | `""` | `;`-separated search queries; required when enabled |
 | `bluesky_image_uri` | string | no | `gcr.io/google-containers/pause` | Image the Bluesky job is created with; ignored afterwards |

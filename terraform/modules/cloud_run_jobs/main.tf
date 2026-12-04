@@ -560,3 +560,76 @@ resource "google_service_account_iam_member" "deployer_act_as" {
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${var.deployer_sa_email}"
 }
+
+# ----------------------------------------------------------------------------
+# Live collection: Cloud Scheduler runs the Bluesky job every few minutes
+# with a look-back window ending "now" (docs/phase-3-plan.md, real-time).
+#
+# A scheduler can only send a fixed request, which is why the collector
+# takes WINDOW_LOOKBACK_MINUTES rather than "since the last run". Make the
+# look-back longer than the interval: overlapping windows are free, because
+# ids are stable and the staging MERGE keys on them, while a gap between
+# windows would silently lose posts.
+#
+# YouTube is deliberately not scheduled: its collector reads every comment
+# of every curated video per run, a few thousand quota units each time, and
+# the daily quota is 10,000.
+# ----------------------------------------------------------------------------
+locals {
+  bluesky_live = var.enable_bluesky && var.bluesky_live_schedule != ""
+}
+
+resource "google_cloud_run_v2_job_iam_member" "scheduler_bluesky" {
+  count = local.bluesky_live ? 1 : 0
+
+  project  = var.project_id
+  location = var.region
+  name     = google_cloud_run_v2_job.bluesky_collector[0].name
+  # Run with overrides (the look-back window), nothing more.
+  role   = "roles/run.jobsExecutorWithOverrides"
+  member = "serviceAccount:${var.scheduler_sa_email}"
+}
+
+resource "google_cloud_scheduler_job" "bluesky_live" {
+  count = local.bluesky_live ? 1 : 0
+
+  project     = var.project_id
+  region      = var.region
+  name        = "${var.name_prefix}-bluesky-live-${var.env}"
+  description = "Live collection: runs the Bluesky collector over the last ${var.bluesky_live_lookback_minutes} minutes."
+  schedule    = var.bluesky_live_schedule
+  time_zone   = "Etc/UTC"
+
+  # A missed run is covered by the next one's overlapping window, so a
+  # failure is not worth hammering the API with retries.
+  retry_config {
+    retry_count = 0
+  }
+
+  http_target {
+    http_method = "POST"
+    uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.bluesky_collector[0].name}:run"
+    headers = {
+      "Content-Type" = "application/json"
+    }
+    body = base64encode(jsonencode({
+      overrides = {
+        containerOverrides = [{
+          env = [
+            { name = "EVENT_ID", value = "auto" },
+            { name = "WINDOW_LOOKBACK_MINUTES", value = tostring(var.bluesky_live_lookback_minutes) },
+            # Short windows: one slice is enough.
+            { name = "BLUESKY_SLICE_MINUTES", value = tostring(var.bluesky_live_lookback_minutes) },
+          ]
+        }]
+      }
+    }))
+
+    oauth_token {
+      service_account_email = var.scheduler_sa_email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_cloud_run_v2_job_iam_member.scheduler_bluesky]
+}

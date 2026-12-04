@@ -42,3 +42,8 @@ output "bluesky_job_name" {
   description = "Short name of the Bluesky collector job, or null when enable_bluesky is off."
   value       = one(google_cloud_run_v2_job.bluesky_collector[*].name)
 }
+
+output "bluesky_live_schedule_name" {
+  description = "Cloud Scheduler job running live Bluesky collection, or null when off."
+  value       = one(google_cloud_scheduler_job.bluesky_live[*].name)
+}

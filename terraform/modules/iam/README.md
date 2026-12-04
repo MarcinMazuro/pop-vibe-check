@@ -11,6 +11,7 @@ Six service accounts, all named `${name_prefix}-{workload}-sa-${env}`:
 - **`{name_prefix}-collector-reddit-sa-{env}`** — runs the Reddit collector Cloud Run Job.
 - **`{name_prefix}-collector-youtube-sa-{env}`** — runs the YouTube collector Cloud Run Job.
 - **`{name_prefix}-collector-steam-sa-{env}`** — runs the Steam collector Cloud Run Job.
+- **`{name_prefix}-scheduler-sa-{env}`** — the identity Cloud Scheduler presents when it runs collector jobs for live collection; can only execute those jobs.
 - **`{name_prefix}-collector-bsky-sa-{env}`** — runs the Bluesky collector Cloud Run Job. `bsky`, not `bluesky`: account ids are capped at 30 characters and `gta6-collector-bluesky-sa-prod` would already be 30.
 - **`{name_prefix}-publisher-sa-{env}`** — runs the replay publisher Cloud Run Job (GCS → BigQuery load, chronological Pub/Sub replay).
 - **`{name_prefix}-cloud-build-sa-{env}`** — executes Cloud Build triggers for this env (terraform, collector image builds, publisher image builds, Dataflow Flex Template uploads).
