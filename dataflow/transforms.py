@@ -58,6 +58,7 @@ EVENT_COLUMNS: tuple[str, ...] = (
     "sentiment_score",
     "model_version",
     "processed_at",
+    "release",
 )
 
 # Fields the events table declares REQUIRED. A record missing either is
@@ -344,6 +345,8 @@ def build_event_row(
         "sentiment_score": float(sentiment.score),
         "model_version": sentiment.model_version,
         "processed_at": iso_utc(processed_at),
+        # Last, as in the table: the column was appended after the others.
+        "release": _as_str(record.get("release")),
     }
 
 

@@ -28,7 +28,7 @@ Wall time is bounded by `records × MAX_SLEEP_SECONDS`, independent of how long 
 | `SPEEDUP` | deploy-time, overridable | `86400` | Real seconds of history per wall second |
 | `MAX_SLEEP_SECONDS` | deploy-time, overridable | `5` | Clamp on any single inter-record sleep |
 | `RUN_LOAD` | execution-time | `false` | `false` = replay only, `only` = load then exit, `true` = load then replay |
-| `RELEASE` | job literal | — | Release config directory under `collectors/config/`; read only to validate `EVENT_ID` |
+| `RELEASE` | job literal (overridable) | — | Release to replay: the replay reads only rows with this `release` (releases share the tables — see `docs/adr/0006-releases-share-one-dataset.md`), and `EVENT_ID` is validated against its `events.yaml`. Override per execution to replay another game |
 | `EVENT_ID` | execution-time | unset | Optional lifecycle event filter (validated against the release's `events.yaml`) |
 | `WINDOW_FROM` / `WINDOW_TO` | execution-time | unset | Optional `created_utc` bounds (ISO 8601, `WINDOW_TO` exclusive) |
 | `PUBSUB_ENDPOINT` | rarely | regional endpoint | Override for tests |

@@ -446,3 +446,10 @@ def test_other_client_errors_are_not_retried():
     client.login()
     with pytest.raises(BlueskyError, match="InvalidRequest"):
         client.get("app.bsky.feed.searchPosts", {"q": "x"})
+
+
+def test_records_carry_the_release(written):
+    t = datetime(2026, 11, 19, 8, tzinfo=UTC)
+    pages = {('"GTA 6"', "2026-11-19T06:00:00Z"): [{"posts": [_post("3kr", t)]}]}
+    collect(_config(), client=FakeClient(pages))
+    assert {r["release"] for r in _all(written)} == {"gta6"}

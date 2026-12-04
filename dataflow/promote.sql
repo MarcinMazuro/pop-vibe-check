@@ -38,6 +38,11 @@ WHEN MATCHED AND s.processed_at > t.processed_at THEN UPDATE SET
   sentiment_label = s.sentiment_label,
   sentiment_score = s.sentiment_score,
   model_version   = s.model_version,
-  processed_at    = s.processed_at
+  processed_at    = s.processed_at,
+  release         = s.release
+-- Rows promoted before the release column existed: fill it once. A
+-- replay of staged data always carries it (the staging MERGE fills it).
+WHEN MATCHED AND t.release IS NULL THEN UPDATE SET
+  release = s.release
 WHEN NOT MATCHED THEN
   INSERT ROW

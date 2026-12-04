@@ -158,7 +158,7 @@ variable "steam_task_timeout" {
 }
 
 variable "release" {
-  description = "Release whose config the jobs read: a directory name under collectors/config/ (e.g. clair_obscur). Set as the RELEASE env var on every job; the code has no default, so a wrong value fails loudly instead of tagging records with another game's events."
+  description = "Default release for the jobs: a directory name under collectors/config/ (e.g. clair_obscur), set as the RELEASE env var. Releases share this environment's tables, so an execution collecting another game overrides it (--update-env-vars=RELEASE=gta6). The code has no default, so a wrong value fails loudly instead of tagging records with another game's events."
   type        = string
 
   validation {
@@ -206,4 +206,10 @@ variable "bluesky_task_timeout" {
   description = "Hard timeout per Bluesky collector execution. A live run (a short look-back window) takes seconds; a history backfill over months of sliced search takes much longer."
   type        = string
   default     = "7200s"
+}
+
+variable "bluesky_release" {
+  description = "Default RELEASE for the Bluesky job, whose queries name one game. Empty falls back to release."
+  type        = string
+  default     = ""
 }

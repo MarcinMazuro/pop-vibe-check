@@ -9,9 +9,9 @@ WITH
   ),
 
   source_totals AS (
-    SELECT source, COUNT(*) AS records
+    SELECT release, source, COUNT(*) AS records
     FROM ${ref("events")}
-    GROUP BY source
+    GROUP BY release, source
   ),
 
   sums AS (
@@ -40,9 +40,9 @@ WHERE sums.records != events_total.records
 UNION ALL
 
 SELECT
-  CONCAT('v_event_lift/', lift.event_tag, '/', lift.source),
+  CONCAT('v_event_lift/', lift.release, '/', lift.event_tag, '/', lift.source),
   lift.records + lift.baseline_records,
   source_totals.records
 FROM ${ref("v_event_lift")} AS lift
-JOIN source_totals USING (source)
+JOIN source_totals USING (release, source)
 WHERE lift.records + lift.baseline_records != source_totals.records

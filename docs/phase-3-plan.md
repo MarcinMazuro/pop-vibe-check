@@ -9,8 +9,9 @@ involves, so the estimate is not a guess later.
 - The second release is **Grand Theft Auto VI** (launched 2026-11-19 on
   PS5 and Xbox Series X|S). Its launch is days old, which is what makes it
   the right case for the live path: the hype peak is happening now.
-- **One BigQuery dataset per release** (item 2 below), so `name_prefix`
-  stays the only switch.
+- ~~One BigQuery dataset per release~~ — **reversed 2026-12-04**: all
+  releases share one environment's tables, told apart by a `release`
+  column ([ADR 0006](adr/0006-releases-share-one-dataset.md)).
 - **Real-time starts as the cheap demonstration** (end of this document),
   not a permanently running job.
 - GTA VI has **no Steam page**: no PC version at launch, so no `appid` and
@@ -48,7 +49,10 @@ The parts that do not, and are therefore the work:
    nothing downstream would notice. The GCS alternative (configs read at
    start-up) was not taken: it costs a read and a permission to save a
    rebuild, and a config edit already triggers a rebuild today.
-2. **One dataset or two.** *Decided: one per release.* Separate datasets per release keep the
+2. **One dataset or two.** *Decided 2026-12-04: one, with a `release`
+   column* ([ADR 0006](adr/0006-releases-share-one-dataset.md)). The
+   earlier "one per release" decision was reversed before any GTA VI data
+   was collected. Separate datasets per release keep the
    reporting views trivially unchanged and keep `name_prefix` the only
    switch. One shared dataset with a `release` column would allow
    cross-release comparison in a single query — which is a thesis

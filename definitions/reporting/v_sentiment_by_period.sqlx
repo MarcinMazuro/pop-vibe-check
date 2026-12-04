@@ -2,6 +2,7 @@ config {
   type: "view",
   description: "Sentiment per period and source at three grains: day, week (from Monday) and month. Every source has a row for every period between the first and the last record, with zero counts where it had none, so a line chart breaks over a gap instead of bridging it.",
   columns: {
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     grain: "'day', 'week' or 'month'. Always filter on one grain: the three overlap.",
     period: "First day of the period: the day itself, the Monday of the week, the 1st of the month.",
     source: "Origin platform.",
@@ -20,8 +21,8 @@ config {
     labels: reporting.labels,
   },
   assertions: {
-    uniqueKey: ["grain", "period", "source"],
-    nonNull: ["grain", "period", "source", "records", "distinct_authors"],
+    uniqueKey: ["release", "grain", "period", "source"],
+    nonNull: ["release", "grain", "period", "source", "records", "distinct_authors"],
     rowConditions: [
       "grain IN ('day', 'week', 'month')",
       "grain != 'week' OR EXTRACT(DAYOFWEEK FROM period) = 2",
@@ -40,17 +41,23 @@ config {
 -- Counted from the events rather than summed from v_sentiment_daily, so
 -- distinct_authors is exact at every grain.
 WITH
+  -- Each release spans its own dates: a spine over the union would pad
+  -- one game with years of empty periods from the other's history.
   bounds AS (
     SELECT
+      release,
       MIN(DATE(created_utc)) AS first_day,
       MAX(DATE(created_utc)) AS last_day
     FROM ${ref("events")}
+    GROUP BY release
   ),
 
-  -- Every day from the first record to the last, mapped to its period at
-  -- each grain. Both the counts and the spine take their periods from here.
+  -- Every day from a release's first record to its last, mapped to its
+  -- period at each grain. Both the counts and the spine take their
+  -- periods from here.
   calendar AS (
     SELECT
+      release,
       grain,
       day,
       CASE grain
@@ -65,6 +72,7 @@ WITH
 
   counts AS (
     SELECT
+      calendar.release,
       calendar.grain,
       calendar.period,
       events.source,
@@ -79,22 +87,27 @@ WITH
       AVG(sentiment_score)                AS avg_confidence,
       COUNT(DISTINCT author_hash)         AS distinct_authors
     FROM ${ref("events")} AS events
-    JOIN calendar ON calendar.day = DATE(events.created_utc)
-    GROUP BY grain, period, source
+    JOIN calendar
+      ON calendar.release = events.release
+      AND calendar.day = DATE(events.created_utc)
+    GROUP BY release, grain, period, source
   ),
 
   spine AS (
     SELECT DISTINCT
+      calendar.release,
       calendar.grain,
       calendar.period,
       sources.source
     FROM calendar
-    CROSS JOIN (SELECT DISTINCT source FROM ${ref("events")}) AS sources
+    JOIN (SELECT DISTINCT release, source FROM ${ref("events")}) AS sources
+      USING (release)
   )
 
 -- The spine's empty periods keep zero counts and NULL shares: a share of
 -- nothing is undefined, not 0.
 SELECT
+  spine.release,
   spine.grain,
   spine.period,
   spine.source,
@@ -109,4 +122,4 @@ SELECT
   counts.avg_confidence,
   COALESCE(counts.distinct_authors, 0)  AS distinct_authors
 FROM spine
-LEFT JOIN counts USING (grain, period, source)
+LEFT JOIN counts USING (release, grain, period, source)

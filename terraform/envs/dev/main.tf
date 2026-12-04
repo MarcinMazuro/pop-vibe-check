@@ -250,6 +250,7 @@ module "cloud_run_jobs" {
   enable_bluesky  = var.enable_bluesky
   bluesky_handle  = var.bluesky_handle
   bluesky_queries = var.bluesky_queries
+  bluesky_release = var.bluesky_release
   secret_names    = module.secrets.secret_names
 
   bq_dataset_id       = module.bigquery.dataset_id

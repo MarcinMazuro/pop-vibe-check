@@ -19,7 +19,7 @@ from collectors.common.release_config import release_config_dir
 
 EVENTS_FILE = "events.yaml"
 # Records whose date falls near no event land here. The raw archive layout
-# allows it: {source}/{event_id_or_general}/...
+# allows it: {release}/{source}/{event_id_or_general}/...
 GENERAL_EVENT_ID = "general"
 
 

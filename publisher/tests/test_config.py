@@ -31,6 +31,21 @@ def base_env(monkeypatch):
     return monkeypatch
 
 
+class TestRelease:
+    def test_release_read_and_validated(self, base_env):
+        base_env.setenv("RELEASE", "gta6")
+        assert load_config().release == "gta6"
+
+    def test_unknown_release_fails_loudly(self, base_env):
+        base_env.setenv("RELEASE", "witcher4")
+        with pytest.raises(ValueError, match="Unknown release"):
+            load_config()
+
+    def test_unset_release_means_no_filter(self, base_env):
+        base_env.delenv("RELEASE")
+        assert load_config().release is None
+
+
 class TestRequiredEnv:
     @pytest.mark.parametrize("missing", sorted(REQUIRED_ENV))
     def test_missing_required_variable_fails_loudly(self, base_env, missing):

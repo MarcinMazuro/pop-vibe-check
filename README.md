@@ -228,7 +228,7 @@ Shared library imported by both collectors. Suggested files: `author_hash.py`, `
 **GCS writer.** Takes a list of dicts and:
 - Serialises one JSON object per line (no pretty-printing)
 - Gzips
-- Uploads to the path `{source}/{event_id_or_general}/{YYYY}/{MM}/{DD}/{HH}/{batch_id}.jsonl.gz` under the target bucket
+- Uploads to the path `{release}/{source}/{event_id_or_general}/{YYYY}/{MM}/{DD}/{HH}/{batch_id}.jsonl.gz` under the target bucket (objects from before releases shared the bucket have no `{release}/` segment; all are Clair Obscur — see `docs/adr/0006-releases-share-one-dataset.md`)
 - `batch_id` should be unique per process invocation (a UUID is fine) so concurrent writes don't collide
 - The bucket name comes from env var `TARGET_BUCKET`
 

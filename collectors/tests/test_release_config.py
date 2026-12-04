@@ -55,3 +55,12 @@ def test_malformed_release_rejected(root, name):
 
 def test_repository_has_clair_obscur():
     assert "clair_obscur" in known_releases()
+
+
+def test_current_release_returns_the_validated_name(root, monkeypatch):
+    from collectors.common.release_config import current_release
+
+    monkeypatch.setenv("RELEASE", "gta6")
+    assert current_release(root=root) == "gta6"
+    with pytest.raises(ValueError):
+        current_release("nope", root)

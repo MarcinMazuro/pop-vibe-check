@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from collectors.common.events_config import resolve_event
+from collectors.common.release_config import current_release
 
 # Valid values for the RUN_LOAD execution-time parameter:
 # - "false": replay only (staging already populated) — the default.
@@ -50,6 +51,10 @@ class RunConfig:
             so months of dead air between lifecycle events are skipped.
         run_load: One of :data:`RUN_LOAD_CHOICES`.
         event_id: Optional lifecycle event filter for the replay.
+        release: Release whose records are replayed. Several releases
+            share the staging table, and replaying two lifecycles through
+            one time compression means nothing, so a replay is always one
+            release. ``None`` only when ``RELEASE`` is unset (load-only use).
         window_from: Optional inclusive lower bound on ``created_utc``.
         window_to: Optional exclusive upper bound on ``created_utc``.
     """
@@ -65,6 +70,7 @@ class RunConfig:
     max_sleep_seconds: float
     run_load: str
     event_id: str | None
+    release: str | None
     window_from: datetime | None
     window_to: datetime | None
 
@@ -146,6 +152,8 @@ def load_config() -> RunConfig:
             f"RUN_LOAD must be one of {RUN_LOAD_CHOICES}, got '{run_load}'."
         )
 
+    release = current_release() if (os.environ.get("RELEASE") or "").strip() else None
+
     event_id = os.environ.get("EVENT_ID") or None
     if event_id is not None:
         resolve_event(event_id)  # Fail loudly on an unknown event id.
@@ -170,6 +178,7 @@ def load_config() -> RunConfig:
         max_sleep_seconds=max_sleep_seconds,
         run_load=run_load,
         event_id=event_id,
+        release=release,
         window_from=window_from,
         window_to=window_to,
     )

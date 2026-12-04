@@ -2,6 +2,7 @@ config {
   type: "view",
   description: "Sentiment per event window and source, the background tag included. The per-source split behind the event charts; v_sentiment_by_event is the same with the sources merged.",
   columns: {
+    release: "Release (game) the record is about, e.g. 'clair_obscur' or 'gta6'. Event tags repeat across releases (both have 'launch'), so group by it first.",
     event_tag: "Lifecycle event id, or 'general' for everything outside the event windows.",
     source: "Origin platform.",
     records: "Classified records under the tag from the source.",
@@ -19,8 +20,8 @@ config {
     labels: reporting.labels,
   },
   assertions: {
-    uniqueKey: ["event_tag", "source"],
-    nonNull: ["source"],
+    uniqueKey: ["release", "event_tag", "source"],
+    nonNull: ["release", "source"],
     rowConditions: [
       "records > 0",
       "positive + neutral + negative = records",
@@ -34,6 +35,7 @@ config {
 }
 
 SELECT
+  release,
   event_tag,
   source,
   COUNT(*)                     AS records,
@@ -47,4 +49,4 @@ SELECT
   AVG(sentiment_score)         AS avg_confidence,
   COUNT(DISTINCT author_hash)  AS distinct_authors
 FROM ${ref("events")}
-GROUP BY event_tag, source
+GROUP BY release, event_tag, source
