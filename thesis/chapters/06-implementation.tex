@@ -484,9 +484,9 @@ Wiersz zawiera teraz wersję z rejestru modeli, \code{xlmr-sent-v2.1}, czyli to,
 \subsection{Serwer MLflow}
 \label{sec:impl-mlflow}
 
-MLflow towarzyszył trenowaniu od początku, ale przez pierwsze miesiące nie był wdrożony.
+Każdy przebieg trenowania zapisywaliśmy w MLflow, ale do końca października 2026~r. bez osobnego serwera śledzenia.
 Parametry i metryki przebiegów trafiały do katalogu na dysku maszyny Workbench, a tylko artefakty do Cloud Storage.
-Miało to trzy wady: historię przebiegów widział tylko ten, kto uruchomił maszynę i interfejs MLflow, historia mogła zniknąć razem z dyskiem, a sam MLflow był umową na jednej maszynie, a nie infrastrukturą jak reszta systemu.
+Miało to trzy wady: historię przebiegów widział tylko ten, kto uruchomił maszynę i interfejs MLflow, historia mogła zniknąć razem z dyskiem, a konfiguracja MLflow istniała tylko na jednej maszynie, a nie w kodzie infrastruktury jak reszta systemu.
 
 Dlatego 28 października 2026~r. uruchomiliśmy serwer śledzenia MLflow w Cloud Run, z bazą PostgreSQL w Cloud SQL na metadane i rejestr modeli, opisany w Terraform.
 Artefakty pozostały w Cloud Storage, a serwer ich nie pośredniczy, bo wagi ważą gigabajty, a Cloud Run ogranicza rozmiar żądania do 32 MiB.
@@ -527,6 +527,4 @@ Panel jest raportem Data Studio o nazwie \enquote{Pop vibe check}, złożonym z 
 Każdy z sześciu używanych widoków ma w raporcie własne źródło danych, a zapytania wykonują się z uprawnieniami osoby oglądającej.
 Wskaźnik netto i udziały klas są polami obliczanymi z sum liczników, więc są poprawne dla dowolnego wyboru źródeł i okresów.
 Raport przechowuje wyniki zapytań przez 12 godzin, co przy danych zmieniających się tylko po odtworzeniu w zupełności wystarcza.
-Słabością tego rozwiązania jest to, że układ raportu, pola obliczane i źródła danych istnieją tylko w Data Studio, na koncie jednego z nas, a nie w repozytorium.
-W repozytorium są wyłącznie widoki, dlatego wszystkie miary celowo liczymy w nich, a raport tylko je wyświetla.
 Jak z panelu i z całego systemu korzystać w praktyce, opisuje kolejny rozdział.
