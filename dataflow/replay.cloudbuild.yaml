@@ -20,6 +20,11 @@
 #   --substitutions=_MODEL=vertex,_RELEASE=gta6,_DEPLOY_MODEL=<model>,\
 #     _VERTEX_MODEL_VERSION=xlmr-sent-v2.1
 #
+# Live for an hour over what scheduled collection brings in (add the model
+# substitutions above for real labels):
+#
+#   --substitutions=_RELEASE=gta6,_LIVE_MINUTES=60
+#
 # COST. This starts a streaming Dataflow job, which bills until drained.
 # The drain step always runs, even when the replay fails. The one case it
 # cannot cover is the whole build timing out or being cancelled — the
@@ -86,6 +91,18 @@ substitutions:
   _NUM_WORKERS: ""
   _PUBLISHER_STAGING_TABLE: ""
   _PUBLISHER_MODE: job
+  # Live mode (docs/phase-3-plan.md, the real-time demonstration). Empty:
+  # an ordinary replay. A number of minutes: instead of one paced replay,
+  # the job runs that long while every _LIVE_INTERVAL_MINUTES the
+  # publisher loads the archive (which scheduled collection keeps growing)
+  # and sends what arrived since the last cycle, unpaced, and events_landing
+  # is promoted into events so dashboards move during the run. Windows
+  # overlap by _LIVE_OVERLAP_MINUTES (ids are stable; the MERGE dedups) so
+  # records indexed late are not skipped. Drain, undeploy and the final
+  # promote run as for any replay.
+  _LIVE_MINUTES: ""
+  _LIVE_INTERVAL_MINUTES: "15"
+  _LIVE_OVERLAP_MINUTES: "30"
 
   # Minutes to wait for every staged id to land before giving up. The
   # full two-source dataset is 263,893 records and the model serves
@@ -228,6 +245,66 @@ steps:
       - -c
       - |
         set -x
+
+        promote_now() {
+          # promote.sh substitutes table names with envsubst.
+          command -v envsubst >/dev/null || {
+            apt-get update -qq && apt-get install -y -qq gettext-base >/dev/null
+          }
+          PROJECT_ID=${PROJECT_ID} DATASET=${_DATASET} \
+            RAW_STAGING_TABLE_ID=${_RAW_STAGING_TABLE_ID} \
+            EVENTS_LANDING_TABLE_ID=${_EVENTS_LANDING_TABLE_ID} \
+            EVENTS_TABLE_ID=${_EVENTS_TABLE_ID} \
+            bash dataflow/promote.sh --yes
+        }
+
+        live() {
+          set -e
+          live_start=$$(date +%s)
+          live_end=$$(( live_start + ${_LIVE_MINUTES} * 60 ))
+          # First window reaches back one interval plus the overlap, so the
+          # demonstration has records to show within minutes.
+          iso() { date -u -d "@$$1" +%Y-%m-%dT%H:%M:%SZ; }
+          cursor=$$(( live_start - ${_LIVE_INTERVAL_MINUTES} * 60 ))
+          cycle=0
+          while [ "$$(date +%s)" -lt "$$live_end" ]; do
+            cycle=$$((cycle + 1))
+            now_s=$$(date +%s)
+            now=$$(iso "$$now_s")
+            from=$$(iso $$(( cursor - ${_LIVE_OVERLAP_MINUTES} * 60 )))
+            echo "Live cycle $$cycle: publishing ${_RELEASE} records created $$from .. $$now"
+            # Unpaced: live records are already in real time.
+            gcloud run jobs execute ${_PUBLISHER_JOB} --region=${_REGION} --wait \
+              --update-env-vars="^;^RUN_LOAD=true;RELEASE=${_RELEASE};WINDOW_FROM=$$from;WINDOW_TO=$$now;SPEEDUP=1000000000;MAX_SLEEP_SECONDS=0"
+            cursor=$$now_s
+            # Let the pipeline classify the batch, then make it visible.
+            sleep 120
+            promote_now || echo "Promote in cycle $$cycle failed; the final promote retries." >&2
+            next=$$(( live_start + cycle * ${_LIVE_INTERVAL_MINUTES} * 60 ))
+            [ "$$next" -gt "$$live_end" ] && break
+            while [ "$$(date +%s)" -lt "$$next" ]; do sleep 20; done
+          done
+
+          # Wait for the last batch: landed count stable for three minutes.
+          landed_sql="SELECT COUNT(*) AS n FROM \`${PROJECT_ID}.${_DATASET}.${_EVENTS_LANDING_TABLE_ID}\` WHERE processed_at >= TIMESTAMP('$$(cat /workspace/run_start)')"
+          prev=-1
+          stable=0
+          for _ in $$(seq 1 30); do
+            n=$$(bq query --project_id="${PROJECT_ID}" --use_legacy_sql=false --format=csv "$$landed_sql" | tail -1)
+            echo "landed since start=$$n (stable=$$stable)"
+            if [ "$$n" = "$$prev" ]; then
+              stable=$$((stable + 1))
+              [ "$$stable" -ge 3 ] && return 0
+            else
+              stable=0
+            fi
+            prev=$$n
+            sleep 60
+          done
+          echo "Landed count still moving after 30 minutes; draining anyway (a drain still delivers in-flight records)." >&2
+          return 0
+        }
+
         run() {
           set -e
           job_id=$$(cat /workspace/job_id)
@@ -246,6 +323,11 @@ steps:
             sleep 30
           done
           [ "$$started" = true ] || { echo "Job did not reach Running in 20 minutes." >&2; return 1; }
+
+          if [ -n "${_LIVE_MINUTES}" ]; then
+            live
+            return $$?
+          fi
 
           env_vars=""
           add_env() { [ -n "$$2" ] && env_vars="$${env_vars:+$$env_vars,}$$1=$$2"; return 0; }
