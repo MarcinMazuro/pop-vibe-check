@@ -81,10 +81,8 @@ Dodanie reguły zapory sieciowej dla potoku wymagało roli administratora bezpie
 Koszty pilnują alarmy i budżet.
 Moduł monitorowania wysyła powiadomienia e-mail o błędzie zadania potoku, o zadaniu działającym dłużej niż 6 godzin, o komunikatach czekających w kolejce dłużej niż 30 minut i o każdym komunikacie w kolejce błędów.
 Budżet miesięczny środowiska wynosił 50~zł, z powiadomieniami po przekroczeniu 50, 90, 100 i \qty{120}{\percent} tej kwoty.
-Budżet okazał się mniej szczelny, niż sądziliśmy.
-Przez pewien czas był przypięty do innego konta rozliczeniowego niż projekt i raportował zerowe wydatki.
-Z kolei maszyna środowiska Workbench naliczała opłaty za dyski także wtedy, gdy była zatrzymana: od 10 września do 3 listopada 2026~r. kosztowało to około 140~zł miesięcznie.
-Pierwszy problem naprawiliśmy w Terraform, drugi usuwając maszynę po skopiowaniu jej zawartości do Cloud Storage.
+11 października 2026~r. przenieśliśmy projekt na konto rozliczeniowe jednego z członków zespołu.
+Raport rozliczeń tego konta obejmuje więc wydatki dopiero od tej daty, a wcześniejsze koszty możemy tylko oszacować z cennika i czasu działania zasobów.
 \todo{Uzupełnić łączny koszt projektu w chmurze (z rozliczeń konta).}
 
 \section{Pozyskiwanie danych}
@@ -365,7 +363,7 @@ Trzecią była nierównowaga klas: w zbiorze wzorcowym było tylko 20 komentarzy
 
 Odpowiedzią na pierwszą przyczynę był model wielojęzyczny XLM-R w wersji bazowej, z około 278 milionami parametrów, wstępnie wytrenowany na stu językach~\cite{conneau2020unsupervised}.
 Na dwie pozostałe odpowiedzieliśmy zmianą danych i sposobu uczenia.
-Nowy zestaw danych, zestawiony w tabeli~\ref{tab:xlmr-corpus}, liczył od \num{150000} do \num{180000} przykładów i był zdominowany przez wielojęzyczne opinie w językach, które przeważają w recenzjach Steam.
+Nowy zestaw danych, zestawiony w tabeli~\ref{tab:xlmr-corpus}, liczył \num{174464} przykłady i był zdominowany przez wielojęzyczne opinie w językach, które przeważają w recenzjach Steam.
 Zbiory SST-2 i Sentiment140, które najbardziej odpowiadały za różnicę dziedzin, wyłączyliśmy.
 Komentarze z części treningowej naszego zbioru wzorcowego powieliliśmy dziesięciokrotnie, a funkcja straty ważyła klasy odwrotnie do ich liczebności.
 Najlepszy punkt kontrolny wybieraliśmy według F1 makro, a nie dokładności, co przy nierównych klasach ma znaczenie.
@@ -396,13 +394,14 @@ Najlepszy punkt kontrolny wybieraliśmy według F1 makro, a nie dokładności, c
 \label{sec:impl-cpu}
 
 Wszystkie modele trenowaliśmy i serwowaliśmy wyłącznie na procesorach (\ac{cpu}), bez procesorów graficznych (\ac{gpu}).
-Na koncie rozliczeniowym projektu nie korzystaliśmy z akceleratorów, a cały projekt musiał zmieścić się w budżecie rzędu kilkudziesięciu złotych miesięcznie.
-\todo{Potwierdzić i opisać dokładną przyczynę braku GPU (limit akceleratorów na koncie, koszt, zasady konta rozliczeniowego).}
+Projekt finansowaliśmy z darmowych środków, które Google Cloud przyznaje nowym kontom na okres próbny.
+Konto rozliczeniowe w okresie próbnym nie pozwala jednak dodawać procesorów graficznych do maszyn wirtualnych~\cite{docgcpfreetrial}, więc przydział akceleratorów w naszym projekcie wynosił zero.
+Nie mogliśmy go zwiększyć bez przejścia na płatne konto, a cały projekt musiał się zmieścić w budżecie rzędu kilkudziesięciu złotych miesięcznie.
 Ograniczenie to ukształtowało cały proces.
-Model XLM-R jest kilkukrotnie większy od DistilBERT, więc do jego trenowania użyliśmy na czas jednego przebiegu maszyny \code{n2-standard-16} z 64~GB pamięci, przy paczce ośmiu przykładów i szacowanym czasie od 25 do 45 godzin.
+Model XLM-R jest kilkukrotnie większy od DistilBERT, więc do jego trenowania użyliśmy na czas jednego przebiegu maszyny \code{n2-standard-16} z 64~GB pamięci, przy paczce ośmiu przykładów.
+Szacowaliśmy, że trening zajmie od 25 do 45 godzin; trzy epoki trwały ostatecznie 35,7 godziny.
 Po pierwszym pobraniu modelu i danych z serwisu Hugging Face kopiowaliśmy pamięć podręczną do Cloud Storage, aby kolejne sesje działały bez dostępu do internetu.
 Przebieg trwający półtorej doby oznaczał też, że każdy błąd w konfiguracji kosztował dzień pracy, a maszynę trzeba było po treningu zatrzymać ręcznie, bo automatyczne wyłączanie zostało wyłączone.
-\todo{Uzupełnić faktyczny czas trenowania XLM-R v2 i v2.1 (z MLflow).}
 
 Brak akceleratora odczuliśmy jeszcze mocniej przy serwowaniu.
 Jedna replika \code{n1-standard-8} klasyfikowała recenzję w około 170~ms, co dla \num{12254} komentarzy YouTube oznaczało około 35 minut, a dla całego zbioru z recenzjami Steam około 12 godzin.
@@ -424,6 +423,7 @@ Człowiek przeglądał i zatwierdzał wszystkie wstępnie negatywne komentarze, 
 Konsekwencje tej procedury dla wiarygodności oceny omawiamy w rozdziale~\ref{chap:evaluation}.
 
 Wersję v2.1 uzyskaliśmy, kontynuując dostrajanie wersji v2 przez trzy epoki z niską stałą uczenia, \num{1e-5}, na danych z naszej dziedziny uzupełnionych o \num{5000} przykładów publicznych, które chroniły model przed zapomnieniem.
+Na tej samej maszynie \code{n2-standard-16} douczanie zajęło półtorej godziny, czyli mniej więcej jedną dwudziestą czasu pełnego treningu v2, więc kolejną próbę mogliśmy uruchomić tego samego dnia, a nie po półtorej doby.
 Przed treningiem spisaliśmy warunki, które nowa wersja musi spełnić, aby zastąpić poprzednią: wyższe F1 makro na części kontrolnej, wyższe F1 dla klasy negatywnej i brak pogorszenia na komentarzach angielskich.
 Wersja v2.1 spełniła wszystkie trzy, choć poprawa dla klasy negatywnej była minimalna; szczegółowe wyniki przedstawiamy w podrozdziale~\ref{sec:eval-quality}.
 
