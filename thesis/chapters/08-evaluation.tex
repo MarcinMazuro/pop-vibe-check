@@ -346,20 +346,107 @@ Każde zadanie spędza około 8--10 minut na uruchamianiu i zatrzymywaniu, więc
 Dlatego cztery maszyny kosztowały tyle samo co dwie: skończyły szybciej.
 W porównaniu z rzeczywistym ruchem jedna maszyna ma ponad trzystukrotny zapas, a nawet ograniczony do 50 rekordów na sekundę wydawca pięćdziesięciokrotny.
 
+\subsection{Przepustowość z prawdziwym modelem}
+\label{sec:eval-model-throughput}
+
+Z prawdziwym modelem ograniczeniem przestaje być potok, a staje się punkt końcowy.
+Zmierzyliśmy to 28 listopada 2026~r. na modelu \code{xlmr-sent-v2.1}, tej samej wersji, która sklasyfikowała opinie w tabeli wyników.
+Model działał na jednej replice \code{n2-standard-8} (8 rdzeni, 32~GB pamięci, bez akceleratora), bo limit procesorów do serwowania dla rodziny N1 był nadal zajęty, a potok na dwóch stałych maszynach \code{e2-standard-2}.
+Wcześniejsze pomiary dawały około sześciu opinii na sekundę na replice, więc cały tydzień premiery przetwarzałby się ponad godzinę.
+Do pomiaru stanu ustalonego wystarczy kilka minut, dlatego użyliśmy tylko dwóch pierwszych dni premiery, 24 i 25 kwietnia 2025~r., czyli \num{8805} opinii, bez powielania, ponownie z subskrypcją zapełnioną przed startem potoku.
+Pierwsza próba nie uruchomiła nawet zadania: skrypt \code{launch.sh} z kopii roboczej na Windows miał końce wierszy CRLF, a Cloud Build wysyła katalog roboczy w takiej postaci, w jakiej jest.
+Wynik drugiej próby przedstawia tabela~\ref{tab:e3}.
+
+\begin{table}[hbp]
+  \caption{Przepustowość i koszt odtworzenia z modelem \texttt{xlmr-sent-v2.1} na jednej replice \texttt{n2-standard-8}}
+  \label{tab:e3}
+  \centering
+  \small
+  \begin{tabular}{|>{\raggedleft\arraybackslash}p{0.12\textwidth}|>{\raggedleft\arraybackslash}p{0.12\textwidth}|>{\raggedleft\arraybackslash}p{0.1\textwidth}|>{\raggedleft\arraybackslash}p{0.11\textwidth}|>{\raggedleft\arraybackslash}p{0.1\textwidth}|>{\raggedleft\arraybackslash}p{0.15\textwidth}|}
+    \hline
+    Opinie & Stan ustalony [rek./s] & Szczyt [rek./s] & Czas zadania [min] & Koszt [USD] & Koszt na \num{1000} rek. [USD] \\
+    \hline
+    \num{8805} & ok. \num{19.8} & \num{20.5} & 15 & \num{0.183} & \num{0.021} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Około 20 opinii na sekundę to wynik o rząd wielkości gorszy od tego, co te same dwie maszyny osiągały z zaślepką, około 480, czyli mniej więcej dwudziestoczterokrotnie mniej.
+Procesory repliki były zajęte w około \qty{82}{\percent}, a jedno wywołanie predykcji trwało w medianie około 5~s, najdłużej około \num{9.5}~s.
+Jedna replika z ośmioma rdzeniami potrzebuje więc około 50~ms na opinię, a dokładanie maszyn roboczych w Dataflow nic by nie dało.
+Pomiar potwierdził też poprawność: dla \num{8804} z \num{8805} opinii etykieta była taka sama jak w tabeli wyników, a oceny różniły się średnio o \num{0.00003}, co jest szumem obliczeń na procesorze innej rodziny.
+
+Zapas względem rzeczywistego ruchu wynosi przy jednej replice około 24 razy, więc jedna replika nadążyłaby za tą premierą na bieżąco, a pełne odtworzenie \num{263893} opinii zajęłoby około \num{3.7} godziny.
+Na dwóch replikach, \code{n2-standard-8} i \code{n2d-standard-8} z ruchem podzielonym po połowie, pełne odtworzenie w październiku trwało 2 godziny i 12 minut, czyli przebiegało z prędkością \num{33.3} opinii na sekundę.
+To \num{1.7} raza więcej niż na jednej replice, a nie dwa razy, ale tamto odtworzenie odbywało się w innych warunkach: przez wydawcę zamiast z zapełnionej subskrypcji, z połową ruchu na maszynach innej rodziny i z liczbą maszyn roboczych, której nie da się już odtworzyć, bo historia zadań Dataflow wygasła.
+Skalowania z liczbą replik w tych samych warunkach nie zmierzyliśmy.
+
 \subsection{Koszty}
 \label{sec:eval-costs}
 
 Koszt przetworzenia tysiąca opinii przez potok pracujący z pełną wydajnością wynosi od \num{0.00024} do \num{0.00037}~USD według cen katalogowych dla regionu warszawskiego.
 Za wydawcą, gdy maszyny głównie czekały na dane, ta sama praca kosztowała od \num{0.0011} do \num{0.0024}~USD na tysiąc opinii.
-Wszystkie eksperymenty wydajnościowe, łącznie z nieudanymi próbami, kosztowały około \num{1.35}~USD.
+Pomiary z zaślepką, łącznie z nieudanymi próbami, kosztowały około \num{1.35}~USD, a pomiar z modelem około \num{0.5}~USD.
 
 Znacznie droższy od potoku jest model.
-Replika punktu końcowego na maszynie \code{n1-standard-8} kosztuje \num{0.636}~USD za godzinę, łącznie z opłatą za zarządzanie, a pełne odtworzenie z modelem trwało ponad dwie godziny na dwóch replikach.
+Replika \code{n2-standard-8} kosztuje \num{0.651}~USD za godzinę, łącznie z opłatą za zarządzanie, a replika \code{n1-standard-8} \num{0.636}~USD.
+Z \num{0.183}~USD za pomiar z tabeli~\ref{tab:e3} \num{0.141}~USD przypada na replikę, a \num{0.042}~USD na zadanie Dataflow.
+Replika nalicza opłatę za każdą godzinę wdrożenia, a nie za liczbę predykcji, i w tym pomiarze była wdrożona około 40 minut, choć opinie płynęły tylko przez 8.
+Samo wdrożenie trwało około 15 minut.
+W stanie ustalonym replika kosztuje około \num{0.009}~USD za tysiąc opinii, a dwie maszyny robocze, które ją obsługują, kolejne \num{0.006}~USD.
+Sama replika kosztuje więc za tysiąc opinii kilkadziesiąt razy więcej niż przejście przez potok z zaślepką.
+
+Z tych liczb zbudowaliśmy model kosztów dla dwóch sposobów pracy.
+Praca na żądanie oznacza odtworzenie: replika jest wdrażana na czas przetwarzania i wycofywana zaraz po nim, tak jak w naszym systemie.
+Praca ciągła oznacza, że punkt końcowy z repliką i jedna maszyna robocza działają przez cały miesiąc, 730 godzin, gotowe na opinie napływające na bieżąco.
+Do każdego odtworzenia doliczyliśmy stały narzut zmierzony w pomiarze z modelem: około 32 minut wdrożonej repliki i 7 minut zadania poza przetwarzaniem.
+Koszt godziny maszyny \code{e2-standard-2} policzyliśmy z cennika, z dwóch rdzeni, 8~GB pamięci i 30~GB dysku, na około \num{0.20}~USD.
+Premierę 10 i 100 razy większą modelujemy jako tyle razy więcej opinii, z tyle samo razy wyższym szczytem ruchu.
+Za szczyt przyjęliśmy sumę minutowych szczytów obu źródeł, \num{1.32} opinii na sekundę, co jest oszacowaniem z góry, bo oba szczyty nie musiały wypaść w tej samej minucie.
+Dla dwóch replik przyjęliśmy zmierzone w październiku \num{33.3} opinii na sekundę, a nie dwukrotność wyniku z jednej repliki.
+Wyniki przedstawia tabela~\ref{tab:e6}.
+
+\begin{table}[hbp]
+  \caption{Szacowany czas i koszt odtworzenia oraz miesięczny koszt pracy ciągłej dla premiery obecnej i 10 oraz 100 razy większej}
+  \label{tab:e6}
+  \centering
+  \small
+  \begin{tabular}{|>{\raggedleft\arraybackslash}p{0.08\textwidth}|>{\raggedleft\arraybackslash}p{0.13\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.08\textwidth}|>{\raggedleft\arraybackslash}p{0.11\textwidth}|}
+    \hline
+    \multicolumn{1}{|c|}{} & \multicolumn{1}{c|}{} & \multicolumn{2}{c|}{Odtworzenie, 1 replika} & \multicolumn{2}{c|}{Odtworzenie, 2 repliki} & \multicolumn{2}{c|}{Praca ciągła} \\
+    \cline{3-8}
+    Skala & Opinie & Czas [h] & Koszt [USD] & Czas [h] & Koszt [USD] & Repliki & USD na miesiąc \\
+    \hline
+    1×   & \num{263893}   & \num{3.7} & \num{4.3} & \num{2.2} & \num{4.5} & 1 & \num{622}  \\
+    \hline
+    10×  & \num{2638930}  & 37        & 39        & 22        & 38        & 1 & \num{622}  \\
+    \hline
+    100× & \num{26389300} & 370       & 391       & 220       & 376       & 7 & \num{3472} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Odtworzenie kosztuje około \num{0.015}~USD za tysiąc opinii niezależnie od skali i prawie niezależnie od liczby replik.
+Druga replika skraca czas o około \qty{40}{\percent}, a koszt prawie się nie zmienia, bo krótsze zadanie Dataflow równoważy koszt drugiej repliki.
+Dokładanie replik kupuje więc czas, a nie oszczędność.
+Inaczej jest z pracą ciągłą.
+Jej koszt nie zależy od liczby opinii, dopóki szczyt mieści się w jednej replice, więc premiera obecna i dziesięciokrotnie większa kosztują tyle samo, około 620~USD miesięcznie, z czego \qty{76}{\percent} to replika czekająca na dane.
+Za tę kwotę można by pełne obecne odtworzenie powtórzyć około 140 razy.
+Dla premiery stukrotnie większej, ze szczytem około 132 opinii na sekundę, potrzeba by co najmniej 7 replik przy założeniu liniowego skalowania, a przy wydajności z października 8; praca ciągła kosztowałaby wtedy około \num{3.5} tys.~USD miesięcznie, a jedno odtworzenie wszystkich opinii mniej niż 400~USD.
+Autoskalowanie liczby replik obniżyłoby ten koszt, bo w najbardziej obciążonej godzinie ruch był około trzykrotnie niższy niż w najbardziej obciążonej minucie, ale go nie badaliśmy.
+
+Wnioski z tego modelu są dla naszego systemu jednoznaczne.
+Decyzja z wymagań, by zasoby rozliczane w sposób ciągły działały tylko na czas przetwarzania, jest uzasadniona: przy budżecie projektu 50~zł miesięcznie praca ciągła z jedną repliką nie wchodzi w grę, a odtworzenie całej premiery mieści się w kilku dolarach.
+Większą premierę ograniczałyby dwie rzeczy niezwiązane z ceną.
+Odtworzenie w globalnej kolejności nie przekroczy 50 opinii na sekundę wydawcy, więc stukrotnie większa premiera odtwarzałaby się co najmniej sześć dni, niezależnie od liczby replik.
+Limit procesorów do serwowania wynosi w projekcie 8 dla każdej rodziny maszyn, a dla N1 jest zajęty, więc replika \code{n2-standard-8} i replika \code{n2d-standard-8} to wszystko, co można wdrożyć bez wniosku o zwiększenie limitu.
+Tabela~\ref{tab:e6} jest oszacowaniem: łączy jeden pomiar na jednej replice z cenami katalogowymi i nie obejmuje kosztów Pub/Sub, BigQuery ani Cloud Build, które przy tych wolumenach są ułamkami centa.
+
 Stałym kosztem projektu jest baza serwera MLflow, od 40 do 55~zł miesięcznie.
 Największą pojedynczą pozycją okazał się jednak błąd: dyski zatrzymanej maszyny Workbench, około 140~zł miesięcznie, aż do jej usunięcia.
 
 Kosztów nie liczyliśmy z rozliczeń konta, tylko z zużycia zasobów i cennika, bo eksport rozliczeń do BigQuery nie był włączony, a część zespołu nie miała dostępu do konta rozliczeniowego.
-\todo[inline]{Do wykonania: pomiar przepustowości z prawdziwym modelem na punkcie końcowym (1, 2 repliki) oraz model kosztów: koszt pełnego odtworzenia, praca ciągła a na żądanie, prognoza dla premiery 10 i 100 razy większej (docs/performance-results.md, E3 i E6).}
+\todo[inline]{Do wykonania: pomiar z modelem na dwóch replikach w tych samych warunkach co tabela~\ref{tab:e3} (zapełniona subskrypcja, dwie maszyny robocze), żeby zastąpić szacunek dla dwóch replik w tabeli~\ref{tab:e6}. Wyniki E3 pochodzą z commitu 49ccfc9 na gałęzi perf/e3-real-model, jeszcze niescalonej z main; model kosztów (E6) policzony podczas pisania z cen z perf/prices.yaml, do potwierdzenia i dopisania do docs/performance-results.md.}
 
 \section{Wyniki studium przypadku}
 \label{sec:eval-case-study}
