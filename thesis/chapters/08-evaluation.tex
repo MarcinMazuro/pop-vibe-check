@@ -499,8 +499,15 @@ Na YouTube każde wydarzenie to inny zestaw filmów, więc część tej zmienno�
 
 Na wykresie widać też jedną anomalię.
 W tygodniu rozpoczynającym się 24 listopada 2025~r. na Steam napisano \num{30653} recenzje, dziesięć razy więcej niż w sąsiednich tygodniach, ze wskaźnikiem netto \num{0.767}.
-Ten tydzień nie wiąże się z żadnym z dwunastu wydarzeń w konfiguracji.
-\todo{Ustalić przyczynę skoku liczby recenzji w tygodniu od 24.11.2025 (np. promocja w sklepie lub nominacje do nagród) i rozważyć dodanie wydarzenia.}
+Ten tydzień nie wiąże się z żadnym z dwunastu wydarzeń w konfiguracji, ale ma przyczynę po stronie samego sklepu.
+Od 24 listopada do 1 grudnia 2025~r. trwały nominacje do nagród Steam Awards, a Valve przyznawała za udział odznakę profilu, której kolejne poziomy wymagały między innymi napisania recenzji nominowanej gry.
+\todo{Dodać źródło dat nominacji i zadań odznaki. Strona Steam Awards 2025 w sklepie ich nie podaje; potwierdza je artykuł GamingOnLinux z 25.11.2025 \enquote{Nominations begin for the 2025 Steam Awards}. Do decyzji: czy dodać nominacje jako wydarzenie w collectors/config/events.yaml.}
+Dane godzinowe zgadzają się z tym oknem co do godziny.
+24 listopada liczba recenzji wzrosła z około 20 na godzinę do ponad 800 o 18:00 UTC, czyli o 10:00 czasu pacyficznego, a 1 grudnia o tej samej godzinie spadła z powrotem do około 20.
+Recenzje z tego tygodnia wyglądają bardziej na wykonanie zadania niż na zwykłe opinie.
+Grę poleca w nich \qty{99.1}{\percent} autorów, wobec \qty{93.9}{\percent} tydzień wcześniej, \qty{40.8}{\percent} ma mniej niż 20 znaków, wobec \qty{31.7}{\percent}, a najczęstsze treści to \enquote{GOTY}, \enquote{10/10} i \enquote{Absolute cinema}.
+Taki zalew krótkich, pozytywnych recenzji podnosi wskaźnik tygodnia, ale mówi niewiele o tym, jak nastroje wobec gry się zmieniały.
+\todo{Liczby dzienne i godzinowe policzone podczas pisania (5.12.2026) zapytaniem do tabeli co\_analytics\_dev.events, poza widokami raportowymi; do potwierdzenia.}
 
 Efekt poszczególnych wydarzeń względem tła z tego samego źródła przedstawia rysunek~\ref{fig:event-lift}.
 
