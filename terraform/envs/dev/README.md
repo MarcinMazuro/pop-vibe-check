@@ -132,15 +132,30 @@ Applies happen in Cloud Build (`co-terraform-apply-dev`, runs as
    build. Keep the braces in `${BUILD}`: in zsh, `$BUILD:a…` is a path
    modifier and turns the URL into a 400 Bad Request.
 
+   **Approve the build of the commit you merged, by its id — never "the
+   pending one".** Every merge that touches `terraform/` queues an apply,
+   and one left unapproved waits forever; approving a stale one re-applies
+   that old commit and undoes everything merged since. On 2026-12-05 a
+   12-day-old pending apply was approved by mistake and destroyed 14
+   resources (the Bluesky job, its schedule and secret) and dropped the
+   `release` column from every table, until main was applied again.
+
    ```bash
+   SHA=$(git rev-parse origin/main)   # the merge you mean to apply
    BUILD=$(gcloud builds list --region=europe-central2 \
-     --filter='substitutions.TRIGGER_NAME=co-terraform-apply-dev AND status=PENDING' \
-     --limit=1 --format='value(id)')
+     --filter="substitutions.TRIGGER_NAME=co-terraform-apply-dev AND status=PENDING AND substitutions.COMMIT_SHA=${SHA}" \
+     --format='value(id)')
+   # Exactly one id, or stop.
+   [ "$(printf '%s\n' "$BUILD" | grep -c .)" = 1 ] || { echo "expected one build, got: $BUILD"; exit 1; }
    curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" \
      -H 'Content-Type: application/json' \
      -d '{"approvalResult":{"decision":"APPROVED"}}' \
      "https://cloudbuild.googleapis.com/v1/projects/<PROJECT_ID>/locations/europe-central2/builds/${BUILD}:approve"
    ```
+
+   Then reject every other pending apply, so none can be approved later:
+   the same call with `"decision":"REJECTED"`. Read the apply's own
+   `Plan:` line in its log, not the PR's — it is planned again at start.
 
 Approval happens before the build starts, so the applied plan is fresh,
 not the one from the PR; read the apply log if state moved in between.
