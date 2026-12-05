@@ -150,3 +150,9 @@ variable "enable_endpoint" {
   type        = bool
   default     = false
 }
+
+variable "deployer_sa_email" {
+  description = "SA that deploys and undeploys serving replicas around a replay (the Cloud Build SA running dataflow/replay.cloudbuild.yaml with _DEPLOY_MODEL). Granted roles/aiplatform.user. Null skips the grant."
+  type        = string
+  default     = null
+}

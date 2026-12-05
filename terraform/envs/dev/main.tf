@@ -422,8 +422,10 @@ module "vertex_nlp" {
 
   trainer_sa_email         = module.iam.ml_trainer_sa_email
   dataflow_worker_sa_email = module.iam.dataflow_worker_sa_email
-  network_id               = module.network.network_id
-  subnet_id                = module.network.subnet_id
+  # Replays with _DEPLOY_MODEL run as the Cloud Build SA.
+  deployer_sa_email = module.iam.cloud_build_sa_email
+  network_id        = module.network.network_id
+  subnet_id         = module.network.subnet_id
 
   enable_workbench               = var.enable_nlp_workbench
   workbench_desired_state        = var.nlp_workbench_desired_state
