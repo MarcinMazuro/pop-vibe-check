@@ -9,8 +9,8 @@
 System opisany w pracy składa się z pięciu warstw: pozyskiwania danych, przetwarzania strumieniowego, uczenia maszynowego, hurtowni z warstwą raportową oraz infrastruktury, na której to wszystko działa.
 Dla każdej warstwy istnieje kilka dojrzałych rozwiązań.
 W tym rozdziale porównujemy najważniejsze z nich, a na końcu zestawiamy narzędzia, które wybraliśmy, z alternatywami, które odrzuciliśmy.
-Ramą dla całego przeglądu jest wymóg tematu pracy: system ma działać na platformie Google Cloud, z wykorzystaniem usług zarządzanych.
-Tam, gdzie ten wymóg przesądzał o wyborze, piszemy o tym wprost.
+Ramą dla całego przeglądu jest decyzja, by system działał na platformie Google Cloud, z wykorzystaniem usług zarządzanych.
+Tam, gdzie ta decyzja przesądzała o wyborze, piszemy o tym wprost.
 
 \section{Przetwarzanie strumieniowe}
 \label{sec:tech-streaming}
@@ -39,7 +39,7 @@ Apache Flink od początku projektowano jako silnik strumieniowy, w którym przet
 Apache Spark podchodzi do tego od drugiej strony.
 Dzieli strumień na małe porcje wsadowe i przetwarza je tym samym silnikiem, którego używa do analizy wsadowej i uczenia maszynowego~\cite{zaharia2016apache}.
 
-Dla tej pracy oba silniki mają tę samą wadę: wymagają utrzymywania klastra albo korzystania z usługi zewnętrznej, a nasz budżet i wymóg pracy na usługach zarządzanych GCP przemawiały za Dataflow.
+Dla tej pracy oba silniki mają tę samą wadę: wymagają utrzymywania klastra albo korzystania z usługi zewnętrznej, a nasz budżet i decyzja o pracy na usługach zarządzanych Google Cloud przemawiały za Dataflow.
 Wybierając Beam, nie zamykaliśmy sobie przy tym drogi do Flinka czy Sparka, bo potok w Beam można by w razie potrzeby uruchomić na nich bez przepisywania.
 Cenę tego wyboru poznaliśmy w trakcie implementacji.
 Część transformacji Beam w języku Python, na przykład zapis do BigQuery przez interfejs Storage Write API, jest w rzeczywistości kodem w języku Java uruchamianym obok, co komplikuje obraz kontenera (podrozdział~\ref{sec:impl-pipeline}).
@@ -164,6 +164,7 @@ Jedynym zasobem, który działa i kosztuje stale, jest baza danych serwera MLflo
   \end{tabular}
 \end{table}
 
-Kreska w kolumnie alternatyw oznacza, że wybór wynikał bezpośrednio z wymogu pracy na usługach zarządzanych Google Cloud i nie porównywaliśmy szczegółowo rozwiązań innych dostawców.
-\todo[inline]{Recenzent oczekuje uzasadnienia wyborów względem alternatyw (docs/review-criteria.md): rozważyć rozbudowę porównania o rozwiązania AWS i Azure, z literaturą.}
+Kreska w kolumnie alternatyw oznacza, że wybór wynikał bezpośrednio z decyzji o pracy w Google Cloud.
+Podobne usługi oferują też Amazon Web Services (AWS) i Microsoft Azure, na przykład kolejki Kinesis Data Streams~\cite{docawskinesis} i Event Hubs~\cite{docazureeventhubs}, hurtownie Redshift~\cite{docawsredshift} i Synapse Analytics~\cite{docazuresynapse} oraz platformy uczenia maszynowego SageMaker AI~\cite{docawssagemaker} i Azure Machine Learning~\cite{docazureml}.
+Wybraliśmy Google Cloud, bo zespół znał już tę platformę i mógł poświęcić czas na budowę systemu zamiast na naukę nowej.
 W kolejnym rozdziale przechodzimy od narzędzi do wymagań: co dokładnie system ma robić i dla kogo.
