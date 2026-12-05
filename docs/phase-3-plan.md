@@ -160,7 +160,14 @@ for a scheduled live run.
 - **Second release: done.** GTA VI collected (Bluesky + YouTube) and
   classified with the Clair Obscur model into the shared tables —
   [results](phase-3-gta6-replay.md).
-- **Real-time: live collection running.** Bluesky every 15 minutes over
-  the last 30 (Cloud Scheduler). Not yet done: the live *processing* demo
-  — a pipeline left running for an hour over freshly collected records,
-  drained afterwards.
+- **Real-time: done as the cheap demonstration.** Bluesky is collected
+  every 15 minutes over the last 30 (Cloud Scheduler). On 2026-12-05 the
+  replay build's live mode (`_LIVE_MINUTES=60`, build `ebbad8be`) ran the
+  pipeline with the real model for an hour: four 15-minute cycles each
+  loaded the archive, published what had arrived and promoted it into
+  `events` — 297 new GTA VI posts, net sentiment 0.246. Post-to-dashboard
+  lag: median 34 min, p90 44 min, set by the two 15-minute intervals
+  (collection, publish) rather than by processing. Replicas and the job
+  were taken down by the build. Reproduce:
+  `gcloud builds triggers run co-replay-dev --branch=main --substitutions=_MODEL=vertex,_RELEASE=gta6,_LIVE_MINUTES=60,_DEPLOY_MODEL=<model>,_VERTEX_MODEL_VERSION=xlmr-sent-v2.1`.
+  Running it permanently stays a separate decision with its own budget.
