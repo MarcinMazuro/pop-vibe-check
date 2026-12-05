@@ -24,8 +24,15 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 VENV="${SERVE_VENV:-/tmp/serve-venv}"
 
 python_with_sdk() {
-  if [[ ! -x "${VENV}/bin/python" ]]; then
-    python3 -m venv "${VENV}"
+  if [[ ! -x "${VENV}/bin/pip" ]]; then
+    rm -rf -- "${VENV:?}"
+    if ! python3 -m venv "${VENV}" 2>/dev/null; then
+      # The cloud-sdk build image ships python3 without ensurepip. Build
+      # steps run as root, so the missing package can be added in place.
+      rm -rf -- "${VENV:?}"
+      apt-get update -qq && apt-get install -y -qq python3-venv >/dev/null
+      python3 -m venv "${VENV}"
+    fi
     "${VENV}/bin/pip" install --quiet "google-cloud-aiplatform==${AIPLATFORM_VERSION}"
   fi
   (cd "${REPO_ROOT}" && "${VENV}/bin/python" "$@")
