@@ -115,8 +115,7 @@ Widoki są też granicą prywatności: nie zawierają pseudonimu autora ani tre�
 
 Rysunek~\ref{fig:deployment} pokazuje rozmieszczenie komponentów w chmurze.
 Wszystkie działają w projekcie Google Cloud w regionie \code{europe-central2}, a użytkownik potrzebuje tylko przeglądarki.
-Diagram przedstawia stan z października 2026~r., gdy panel działał jeszcze jako tymczasowa aplikacja w Cloud Run.
-\todo{Zaktualizować diagram wdrożenia: usunąć panel tymczasowy, dodać serwer MLflow (Cloud Run i Cloud SQL).}
+W Cloud Run działa też serwer MLflow, który przechowuje metadane przebiegów i rejestr modeli w bazie PostgreSQL w Cloud SQL.
 
 \begin{figure}[hbp]
   \centering
