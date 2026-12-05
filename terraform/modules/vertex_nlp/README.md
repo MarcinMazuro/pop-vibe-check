@@ -75,6 +75,7 @@ Do **not** `terraform apply` with these gates on as part of a routine infra chan
 | `labels` | map(string) | yes | — | Labels on Workbench and Endpoint |
 | `trainer_sa_email` | string | yes | — | ML trainer SA |
 | `dataflow_worker_sa_email` | string | yes | — | Dataflow worker SA (predict) |
+| `deployer_sa_email` | string | no | `null` | SA that deploys/undeploys replicas around a replay (`_DEPLOY_MODEL`); gets `roles/aiplatform.user` |
 | `network_id` | string | yes | — | VPC id for Workbench |
 | `subnet_id` | string | yes | — | Subnet id for Workbench (PGA, no public IP) |
 | `enable_workbench` | bool | no | `false` | Create the Workbench instance |

@@ -15,6 +15,11 @@
 #   gcloud builds triggers run co-replay-dev --region=europe-central2 \
 #     --branch=main --substitutions=_MODEL=stub,_RELEASE=gta6
 #
+# With the real model, replicas deployed for the run and removed after:
+#
+#   --substitutions=_MODEL=vertex,_RELEASE=gta6,_DEPLOY_MODEL=<model>,\
+#     _VERTEX_MODEL_VERSION=xlmr-sent-v2.1
+#
 # COST. This starts a streaming Dataflow job, which bills until drained.
 # The drain step always runs, even when the replay fails. The one case it
 # cannot cover is the whole build timing out or being cancelled — the
@@ -31,6 +36,15 @@ substitutions:
   # same checkpoint from two machine families writes two different
   # model_versions for one model.
   _VERTEX_MODEL_VERSION: ""
+  # Serving replicas for this replay. Empty: the Endpoint is used as it
+  # is. A Vertex model resource name: one replica per machine type below
+  # is deployed before launch and undeployed after the drain - whatever
+  # happens in between - so a replay can run with nobody watching. A
+  # replica bills until it is undeployed. Needs _MODEL=vertex.
+  _DEPLOY_MODEL: ""
+  # Two machine families: Vertex counts serving CPUs per family, so n2 +
+  # n2d doubles throughput without hitting one family's quota.
+  _DEPLOY_MACHINE_TYPES: n2-standard-8,n2d-standard-8
 
   # Which template to launch: empty = the current spec (refreshed on every
   # merge to main), or a commit SHA for that commit's immutable spec.
@@ -100,6 +114,34 @@ substitutions:
 
 steps:
   # --------------------------------------------------------------------
+  # 0. Serving replicas, when _DEPLOY_MODEL is set. serve.sh undeploys
+  #    what it deployed if it fails part-way, and this step failing stops
+  #    the build before anything else is started.
+  # --------------------------------------------------------------------
+  - id: deploy-model
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:585.0.0
+    entrypoint: bash
+    env:
+      - VERTEX_PROJECT=${PROJECT_ID}
+      - VERTEX_LOCATION=${_VERTEX_LOCATION}
+      - SERVE_VENV=/workspace/serve-venv
+    args:
+      - -ec
+      - |
+        if [ -z "${_DEPLOY_MODEL}" ]; then
+          echo "No _DEPLOY_MODEL; using the Endpoint as it is."
+          exit 0
+        fi
+        if [ "${_MODEL}" != "vertex" ]; then
+          echo "_DEPLOY_MODEL needs _MODEL=vertex." >&2
+          exit 1
+        fi
+        bash nlp/endpoint/serve.sh deploy "${_DEPLOY_MODEL}" \
+          "${_VERTEX_ENDPOINT_ID}" "${_DEPLOY_MACHINE_TYPES}"
+        # Tells the later steps there is something to take down.
+        touch /workspace/model_deployed
+
+  # --------------------------------------------------------------------
   # 1. Launch. launch.sh takes every value from the environment here;
   #    on a laptop it reads the same values from `terraform output`.
   # --------------------------------------------------------------------
@@ -125,9 +167,19 @@ steps:
       - MAX_BATCH_SIZE=${_MAX_BATCH_SIZE}
       - LABELS=${_LABELS}
       - NUM_WORKERS=${_NUM_WORKERS}
+      - SERVE_VENV=/workspace/serve-venv
     args:
       - -ec
       - |
+        # A failed launch stops the build, so the drain step (which
+        # otherwise undeploys) never runs: take the replicas down here.
+        take_down() {
+          if [ -f /workspace/model_deployed ]; then
+            VERTEX_PROJECT=${PROJECT_ID} bash nlp/endpoint/serve.sh undeploy "${_VERTEX_ENDPOINT_ID}"
+          fi
+        }
+        trap take_down ERR
+
         # Deterministic job name, so every later step can find the job
         # even if the launch output is lost. ${BUILD_ID} is a Cloud Build
         # substitution — as a shell variable it would be empty, and an
@@ -290,9 +342,22 @@ steps:
   - id: drain
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:585.0.0
     entrypoint: bash
+    env:
+      - VERTEX_PROJECT=${PROJECT_ID}
+      - VERTEX_LOCATION=${_VERTEX_LOCATION}
+      - SERVE_VENV=/workspace/serve-venv
     args:
       - -ec
       - |
+        # Replicas deployed for this replay come down once the job stops
+        # pulling, on every path out of this step.
+        take_down() {
+          if [ -f /workspace/model_deployed ]; then
+            bash nlp/endpoint/serve.sh undeploy "${_VERTEX_ENDPOINT_ID}"
+          fi
+        }
+        trap take_down EXIT
+
         job_id=$$(cat /workspace/job_id 2>/dev/null || true)
         if [ -z "$$job_id" ]; then
           echo "No job was launched; nothing to drain."

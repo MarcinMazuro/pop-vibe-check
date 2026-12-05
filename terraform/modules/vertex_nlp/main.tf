@@ -62,6 +62,22 @@ resource "google_project_iam_member" "dataflow_aiplatform_user" {
 }
 
 # ----------------------------------------------------------------------------
+# Replay deployer SA — deploy / undeploy serving replicas.
+#
+# A replay with _DEPLOY_MODEL (dataflow/replay.cloudbuild.yaml) stands its
+# own replicas up and takes them down after the drain, so it can run with
+# nobody watching. Same role as the trainer: aiplatform.user covers
+# Endpoint.deploy and undeploy. Null skips the grant.
+# ----------------------------------------------------------------------------
+resource "google_project_iam_member" "deployer_aiplatform_user" {
+  count = var.deployer_sa_email == null ? 0 : 1
+
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = "serviceAccount:${var.deployer_sa_email}"
+}
+
+# ----------------------------------------------------------------------------
 # Workbench — gated, CPU-only.
 #
 # e2-standard-4, no guest_accelerator. Omit accelerator_configs entirely
