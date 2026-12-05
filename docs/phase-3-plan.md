@@ -152,3 +152,15 @@ Confirmed 2026-11-22 and recorded in
 supervisor still needs to be told. The collector supports both modes
 already: `WINDOW_FROM`/`WINDOW_TO` for history, `WINDOW_LOOKBACK_MINUTES`
 for a scheduled live run.
+
+---
+
+## Status (2026-12-05)
+
+- **Second release: done.** GTA VI collected (Bluesky + YouTube) and
+  classified with the Clair Obscur model into the shared tables —
+  [results](phase-3-gta6-replay.md).
+- **Real-time: live collection running.** Bluesky every 15 minutes over
+  the last 30 (Cloud Scheduler). Not yet done: the live *processing* demo
+  — a pipeline left running for an hour over freshly collected records,
+  drained afterwards.
