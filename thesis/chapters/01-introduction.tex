@@ -29,6 +29,7 @@ Każdy serwis udostępnia opinie na innych zasadach.
 YouTube Data API rozlicza zapytania w jednostkach limitu, których projekt dostaje dziennie \num{10000}~\cite{docyoutubequota}.
 Sklep Steam publikuje recenzje bez uwierzytelniania, ale przerywa pojedynczy strumień wyników na długo przed końcem historii.
 Serwis Reddit, pierwotnie planowany jako drugie źródło, odmówił nam dostępu do swojego interfejsu programistycznego (\ac{api}).
+Gra \enquote{Grand Theft Auto VI}, nasze drugie studium przypadku, w ogóle nie ukazała się w sklepie Steam, więc dla niej drugim źródłem został serwis Bluesky.
 
 Drugi kłopot to języki.
 Zebrane recenzje Steam powstały w 47 językach, a po angielsku napisano niespełna połowę z nich (\qty{42}{\percent}).
@@ -55,34 +56,38 @@ Recenzje gier na Steam są przy tym materiałem wyjątkowym: autor sam deklaruje
 
 Nas, jako zespół, interesowała przede wszystkim strona inżynierska.
 Chcieliśmy zbudować przetwarzanie strumieniowe, które daje się zweryfikować, a nie tylko pokazać.
-Dlatego zamiast podłączać się do żywego strumienia, archiwizujemy surowe opinie i odtwarzamy je jako strumień w ich rzeczywistej kolejności, z przyspieszonym upływem czasu.
-Dzięki temu ten sam przebieg można powtórzyć i porównać wyniki co do rekordu.
+Dlatego każda opinia, zanim trafi do potoku, ląduje w archiwum, a potok zasilamy na dwa sposoby.
+W trybie odtworzenia wydawca publikuje archiwum jako strumień w rzeczywistej kolejności opinii, z przyspieszonym upływem czasu, i ten sam przebieg można powtórzyć, porównując wyniki co do rekordu.
+W trybie na żywo co kwadrans publikuje to, co kolektor dopisał do archiwum w ostatnich minutach, a panel pokazuje opinie sprzed kilkudziesięciu minut.
+Potok, model i hurtownia są w obu trybach te same.
 Drugim motywem były praktyki operacjonalizacji uczenia maszynowego (ang. \textit{Machine Learning Operations}, \ac{mlops}): powtarzalne trenowanie, ocena, wersjonowanie i wdrażanie modelu, opisane w literaturze jako warunek utrzymania systemów uczących się w dłuższym okresie~\cite{sculley2015hidden,kreuzberger2023machine}.
 
 Trzecim motywem była możliwość wielokrotnego użycia.
-Wszystkie zasoby chmurowe są opisane kodem, a nazwy zasobów mają wspólny przedrostek, więc kolejne studium przypadku, na przykład zapowiadana gra \enquote{Wiedźmin 4}, wymaga zmiany konfiguracji, a nie przepisania systemu.
+Wszystkie zasoby chmurowe są opisane kodem, a każda premiera ma własny katalog konfiguracji z listą wydarzeń i filmów.
+Drugie studium przypadku, gra \enquote{Grand Theft Auto VI} wydana 19 listopada 2026~r., wymagało nowej konfiguracji, nowego kolektora i jednej kolumny w schemacie danych, a nie przepisania systemu.
 Kod projektu jest publiczny~\cite{popvibecheck}.
 
 \section{Cel i zakres pracy}
 \label{sec:intro-goal}
 
-Celem pracy jest zaprojektowanie, implementacja i ocena systemu, który pobiera publiczne opinie o premierze dzieła popkulturowego z wielu źródeł, odtwarza je jako chronologiczny strumień, klasyfikuje ich wydźwięk wielojęzycznym modelem językowym zarządzanym zgodnie z praktykami \ac{mlops} i pokazuje zmiany nastrojów w czasie na panelu analitycznym, a wszystko to na platformie Google Cloud Platform (\ac{gcp}).
+Celem pracy jest zaprojektowanie, implementacja i ocena systemu, który pobiera publiczne opinie o premierze dzieła popkulturowego z wielu źródeł, przetwarza je jako chronologiczny strumień, odtworzony z archiwum albo napływający na bieżąco, klasyfikuje ich wydźwięk wielojęzycznym modelem językowym zarządzanym zgodnie z praktykami \ac{mlops} i pokazuje zmiany nastrojów w czasie na panelu analitycznym, a wszystko to na platformie Google Cloud Platform (\ac{gcp}).
 Cel ten rozbiliśmy na siedem zadań szczegółowych:
 \begin{enumerate}
-  \item pozyskanie opinii z serwisów YouTube i Steam z pseudonimizacją autorów i zapisem w niezmiennym archiwum,
-  \item odtwarzanie archiwum jako strumienia zdarzeń we wspólnej kolejności chronologicznej, z przyspieszeniem upływu czasu,
+  \item pozyskanie opinii z serwisów YouTube, Steam i Bluesky z pseudonimizacją autorów i zapisem w niezmiennym archiwum,
+  \item odtwarzanie archiwum jako strumienia zdarzeń we wspólnej kolejności chronologicznej, z przyspieszeniem upływu czasu, oraz publikowanie nowych opinii na bieżąco,
   \item potok przetwarzania strumieniowego, który wykrywa język i wydźwięk każdej opinii i zapisuje wynik w hurtowni danych,
   \item wytrenowanie, ocena i wdrożenie wielojęzycznego modelu klasyfikacji wydźwięku wraz z rejestrem przebiegów i wersji,
   \item warstwa raportowa i panel analityczny pokazujący wydźwięk w czasie, według wydarzeń, źródeł i języków,
   \item ocena jakości klasyfikacji, powtarzalności przetwarzania, wydajności i kosztów,
-  \item studium przypadku gry \enquote{Clair Obscur: Expedition 33} od zapowiedzi w czerwcu 2024~r. do aktualizacji rocznicowej w kwietniu 2026~r.
+  \item dwa studia przypadku: gra \enquote{Clair Obscur: Expedition 33} od zapowiedzi w czerwcu 2024~r. do aktualizacji rocznicowej w kwietniu 2026~r. oraz gra \enquote{Grand Theft Auto VI} w okresie premiery, od października do grudnia 2026~r.
 \end{enumerate}
 
 Zakres ma też granice, które warto nazwać od razu.
 System klasyfikuje wydźwięk w trzech klasach (pozytywny, neutralny, negatywny) i nie rozpoznaje emocji.
 \todo[inline]{Karta tematu wymienia \enquote{klasyfikację sentymentu i emocji}. Jeżeli emocje nie zostaną zrealizowane, trzeba przed złożeniem pracy uzgodnić z promotorem zmianę celu w MojaPG (docs/review-criteria.md).}
-Analizujemy dane historyczne odtwarzane jako strumień, a nie żywy strumień z serwisów; pobieranie przyrostowe i stale działający potok opisujemy jako kierunek dalszych prac.
-Studium przypadku dotyczy jednego tytułu, choć system od początku projektowaliśmy tak, żeby nie był z nim związany.
+Wszystkie liczby w pracy pochodzą z odtworzeń, bo tylko one dają dla ustalonego zbioru danych wynik, który można powtórzyć.
+Tryb na żywo pokazaliśmy w godzinnej demonstracji na wpisach z serwisu Bluesky, a stale działający potok wymagałby osobnej decyzji o budżecie.
+Dla drugiej gry nie mamy zbioru wzorcowego, więc jej wyniki są pomiarem tym samym modelem, bez osobnej oceny jakości.
 
 \section{Podział pracy w zespole}
 \label{sec:intro-team}
@@ -100,7 +105,7 @@ Po uruchomieniu pierwszego pełnego przebiegu podzieliliśmy pozostałą pracę 
     \hline
     Osoba             & Zakres prac                                                                                                                                                                                           \\
     \hline
-    Marcin Mazuro     & potok przetwarzania strumieniowego (Apache Beam, Dataflow), wydawca odtworzeń, scalanie wyników i odcisk powtarzalności, odtworzenie jako jedno uruchomienie w Cloud Build, ciągła integracja i wdrażanie \\
+    Marcin Mazuro     & potok przetwarzania strumieniowego (Apache Beam, Dataflow), wydawca odtworzeń, scalanie wyników i odcisk powtarzalności, odtworzenie jako jedno uruchomienie w Cloud Build, ciągła integracja i wdrażanie, drugie studium przypadku (kolektor Bluesky, wspólny zbiór danych) i tryb na żywo \\
     \hline
     Oskar Lewandowski & kompletność danych: kolektor recenzji Steam, rozszerzenie zbioru YouTube na pełny cykl życia gry, weryfikacja dat wydarzeń, badania wydajności, skalowalności i kosztów                                      \\
     \hline
@@ -123,13 +128,13 @@ Rozdział~\ref{chap:sentiment} omawia podstawy analizy wydźwięku: przyjętą t
 Rozdział~\ref{chap:technology} przegląda technologie, z których można zbudować taki system: przetwarzanie strumieniowe, platformy \ac{mlops}, usługi analityczne w chmurze, infrastrukturę jako kod i narzędzia wizualizacji.
 Kończy go zestawienie wybranych narzędzi z uzasadnieniem wyboru.
 
-Rozdział~\ref{chap:requirements} przedstawia założenia projektowe: studium przypadku z osią dwunastu wydarzeń, źródła danych, użytkowników, wymagania funkcjonalne i niefunkcjonalne oraz modele przypadków użycia i klas.
-Rozdział~\ref{chap:design} opisuje projekt systemu, czyli architekturę, logikę odtworzenia, model danych, projekt panelu i sposób ochrony prywatności autorów opinii.
+Rozdział~\ref{chap:requirements} przedstawia założenia projektowe: dwa studia przypadku z osiami wydarzeń, źródła danych, użytkowników, wymagania funkcjonalne i niefunkcjonalne oraz modele przypadków użycia i klas.
+Rozdział~\ref{chap:design} opisuje projekt systemu, czyli architekturę z dwoma trybami zasilania potoku, logikę odtworzenia, model danych, projekt panelu i sposób ochrony prywatności autorów opinii.
 
 Rozdział~\ref{chap:implementation} jest najdłuższy, bo opisuje implementację wraz z problemami, które napotkaliśmy po drodze.
-Należą do nich odmowa dostępu do serwisu Reddit, ograniczenia strumienia recenzji Steam, cztery nieudane uruchomienia potoku, wyścig wątków w bibliotece wykrywania języka i zmiana modelu z angielskiego DistilBERT na wielojęzyczny XLM-RoBERTa, trenowany wyłącznie na procesorach.
+Należą do nich odmowa dostępu do serwisu Reddit, ograniczenia strumienia recenzji Steam, cztery nieudane uruchomienia potoku, wyścig wątków w bibliotece wykrywania języka, brak drugiej gry w sklepie Steam i zmiana modelu z angielskiego DistilBERT na wielojęzyczny XLM-RoBERTa, trenowany wyłącznie na procesorach.
 Rozdział~\ref{chap:user-guide} jest instrukcją korzystania z panelu oraz instalacji i obsługi systemu.
 
-Rozdział~\ref{chap:evaluation} opisuje testy i ocenę: jakość klasyfikacji na zbiorze wzorcowym i na ocenach autorów recenzji Steam, powtarzalność przetwarzania, wydajność, koszty oraz wyniki studium przypadku.
+Rozdział~\ref{chap:evaluation} opisuje testy i ocenę: jakość klasyfikacji na zbiorze wzorcowym i na ocenach autorów recenzji Steam, powtarzalność przetwarzania, wydajność, koszty, wyniki obu studiów przypadku oraz demonstrację pracy na żywo.
 Rozdział~\ref{chap:summary} podsumowuje, co udało się zrobić, czego nie, i w którą stronę warto system rozwijać.
 Dodatek~A zawiera zapytania, którymi wyliczyliśmy wyniki z rozdziału~\ref{chap:evaluation}.

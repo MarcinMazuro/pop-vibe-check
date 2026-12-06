@@ -27,9 +27,11 @@ Po zakończeniu odtworzenia wyniki są scalane z docelową tabelą zdarzeń, na 
       ext/.style={box, dashed, fill=white},
       arr/.style={-{Latex[length=2mm]}, thick},
       lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
-    \node[ext, minimum height=8mm] (yt) at (0,0.65) {YouTube\\Data API};
-    \node[ext, minimum height=8mm] (st) at (0,-0.65) {serwis recenzji\\Steam};
+    \node[ext, minimum height=8mm] (yt) at (0,1.3) {YouTube\\Data API};
+    \node[ext, minimum height=8mm] (st) at (0,0) {serwis recenzji\\Steam};
+    \node[ext, minimum height=8mm] (bs) at (0,-1.3) {Bluesky\\(wyszukiwanie)};
     \node[box] (col) at (3.8,0) {kolektory\\(Cloud Run Jobs)};
+    \node[box, minimum height=8mm] (sch) at (3.8,1.9) {harmonogram\\(Cloud Scheduler)};
     \node[store] (gcs) at (7.6,0) {archiwum\\surowych danych\\(Cloud Storage)};
     \node[store] (stg) at (11.4,0) {BigQuery:\\\texttt{raw\_landing},\\\texttt{raw\_staging}};
     \node[box] (pub) at (11.4,-2.7) {wydawca\\odtworzeń\\(Cloud Run Job)};
@@ -42,6 +44,8 @@ Po zakończeniu odtworzenia wyniki są scalane z docelową tabelą zdarzeń, na 
     \node[ext] (ls) at (11.4,-5.4) {panel\\(Data Studio)};
     \draw[arr] (yt) -- (col);
     \draw[arr] (st) -- (col);
+    \draw[arr] (bs) -- (col);
+    \draw[arr, dashed] (sch) -- node[lab, right=1pt] {co 15 min} (col);
     \draw[arr] (col) -- node[lab, above=1pt] {JSONL.gz} (gcs);
     \draw[arr] (gcs) -- node[lab, above=1pt] {ładowanie} (stg);
     \draw[arr] (stg) -- node[lab, right=1pt, align=left] {ORDER BY\\created\_utc} (pub);
@@ -57,6 +61,13 @@ Po zakończeniu odtworzenia wyniki są scalane z docelową tabelą zdarzeń, na 
   \label{fig:architecture}
 \end{figure}
 
+Przez tę samą architekturę opinie przechodzą w dwóch trybach.
+W trybie odtworzenia kolektory raz pobierają dane z zadanego okna historycznego, a wydawca publikuje posortowany zbiór jednej premiery z przyspieszonym upływem czasu.
+W trybie na żywo Cloud Scheduler co 15 minut uruchamia kolektor Bluesky z oknem obejmującym ostatnie 30 minut, a wydawca co 15 minut publikuje to, co od poprzedniego cyklu doszło do archiwum.
+Od archiwum dalej oba tryby korzystają z tego samego kodu i tych samych tabel.
+Różni je to, kto i jak często zasila wydawcę, oraz chwila scalenia wyników, opisana w podrozdziale~\ref{sec:design-replay}.
+Odtworzenie traktujemy jako tryb badawczy, z którego pochodzą wszystkie liczby w tej pracy, a tryb na żywo jako tryb operacyjny, który daje świeże dane na panelu kosztem powtarzalności.
+
 Każdy z tych etapów istnieje z konkretnego powodu.
 Poniżej opisujemy te powody, bo bez nich architektura mogłaby wyglądać na nadmiernie rozbudowaną.
 
@@ -65,9 +76,11 @@ Poniżej opisujemy te powody, bo bez nich architektura mogłaby wyglądać na na
 
 Hurtownia BigQuery jest analitycznym źródłem prawdy, ale nie jedynym trwałym zapisem danych.
 Archiwum w Cloud Storage przechowuje opinie dokładnie w takiej postaci, w jakiej je pobrano, jako skompresowane pliki z jednym obiektem \ac{json} w każdym wierszu.
-Pliki trafiają pod ścieżkę złożoną ze źródła, wydarzenia, daty i godziny pobrania oraz unikalnego identyfikatora paczki, więc dwa przebiegi kolektora nigdy nie nadpisują swoich wyników.
+Pliki trafiają pod ścieżkę złożoną z premiery, źródła, wydarzenia, daty i godziny pobrania oraz unikalnego identyfikatora paczki, więc dwa przebiegi kolektora nigdy nie nadpisują swoich wyników.
 Jeśli zmieni się model albo schemat danych, hurtownię odbudowujemy z archiwum, a nie z internetu.
 Interfejsy serwisów mogą do tego czasu zniknąć, zmienić się albo wyczerpać limit, a komentarze mogą zostać usunięte przez autorów.
+Przez archiwum przechodzą też wpisy pobierane na żywo, choć szybciej byłoby wysyłać je z kolektora prosto do kolejki.
+Dzięki temu każde okno pracy na żywo można później odtworzyć i dostać dla niego wynik z odciskiem tabeli.
 
 \subsection{Dlaczego wydawca między hurtownią a kolejką}
 \label{sec:design-publisher}
@@ -82,6 +95,8 @@ Wydawca nie wysyła rekordów tak szybko, jak potrafi.
 Odtwarza rzeczywiste odstępy między opiniami, podzielone przez współczynnik przyspieszenia, a odstępy dłuższe niż zadany próg skraca do tego progu.
 Dzięki temu skupiska opinii wokół wydarzeń zachowują swój kształt, a miesiące ciszy między wydarzeniami znikają.
 Strumień wygląda jak żywy, tylko szybszy, a przebieg w czasie jest wciąż ten sam.
+W trybie na żywo wydawca nie spowalnia publikacji, bo opinie i tak napływają w rzeczywistym tempie.
+W każdym cyklu publikuje posortowane opinie z okna, które zachodzi o 30 minut na poprzednie, żeby nie pominąć wpisów zaindeksowanych przez serwis z opóźnieniem; powtórzone rekordy usuwa scalanie opisane niżej.
 
 \subsection{Dlaczego tabele lądowania przed tabelami docelowymi}
 \label{sec:design-landing}
@@ -119,14 +134,14 @@ W Cloud Run działa też serwer MLflow, który przechowuje metadane przebiegów 
 
 \begin{figure}[hbp]
   \centering
-  \includegraphics[width=0.62\textwidth]{deployment}
+  \includegraphics[width=0.8\textwidth]{deployment}
   \caption{Diagram wdrożenia systemu}
   \label{fig:deployment}
 \end{figure}
 
 Z punktu widzenia oprogramowania system ma trzy warstwy.
 Warstwa prezentacji obejmuje panel i interfejs operacyjny zespołu, czyli konsolę Google Cloud, polecenia \code{gcloud} i powiadomienia e-mail.
-Warstwa usług obejmuje kolektory, wydawcę odtworzeń, potok, moduł trenowania i orkiestrację odtworzenia.
+Warstwa usług obejmuje kolektory, uruchamiane ręcznie albo przez Cloud Scheduler, wydawcę odtworzeń, potok, moduł trenowania i orkiestrację odtworzenia.
 Warstwa danych obejmuje archiwum, oba zbiory BigQuery, tematy Pub/Sub, repozytorium modeli oraz konfigurację i sekrety.
 Usługi nie wywołują się nawzajem bezpośrednio, tylko wymieniają dane przez warstwę danych.
 Jedynym wyjątkiem jest wywołanie klasyfikatora przez potok.
@@ -173,7 +188,17 @@ Odtworzenie przechodzi je automatycznie, a błąd na dowolnym etapie przenosi je
 Ostatnim krokiem odtworzenia jest odcisk tabeli zdarzeń, czyli suma skrótów wszystkich wierszy z pominięciem kolumn, które z definicji różnią się między przebiegami: wersji modelu i czasu przetworzenia.
 Suma nie zależy od kolejności wierszy, więc dwa odtworzenia tych samych danych tym samym klasyfikatorem muszą dać tę samą liczbę.
 Odcisk zapisuje się w dzienniku uruchomienia razem z wersją kodu i parametrami, a dziennik ten jest dowodem pochodzenia wyników.
+Odkąd w tabelach są dwie premiery, jedno odtworzenie dotyczy jednej z nich, a oczekiwana liczba rekordów, sprawdzenie kompletności i odcisk są liczone osobno dla każdej premiery.
+Kolumna premiery nie wchodzi do odcisku, więc odcisk pierwszej gry po dodaniu tej kolumny pozostał taki sam.
 Wyzwalacz odtworzenia uruchamia się wyłącznie ręcznie, bo żadne scalenie zmian w repozytorium nie powinno samo uruchamiać najdroższego zasobu w projekcie.
+
+Tryb na żywo jest wariantem tego samego uruchomienia i zachowuje tylko część opisanych reguł.
+Potok działa przez zadany czas, na przykład godzinę, a co 15 minut wydawca publikuje nowe opinie, po czym orkiestrator od razu scala to, co dotarło do tabeli lądowania, żeby panel zmieniał się w trakcie pracy.
+Reguła trzecia obowiązuje bez zmian: po upływie zadanego czasu potok jest zatrzymywany, a repliki modelu wycofywane.
+Pierwszych dwóch nie da się zachować, bo nikt nie wie z góry, ile opinii nadejdzie.
+Przed zatrzymaniem orkiestrator czeka więc, aż liczba wierszy w tabeli lądowania przez trzy minuty się nie zmieni, czyli robi dokładnie to, co przy odtworzeniu uznaliśmy za niewystarczające, a wyniki scala na bieżąco, bez warunku kompletności.
+Gwarancję, której tryb na żywo nie daje, zapewnia późniejsze odtworzenie tego samego okna z archiwum.
+Dlatego oba tryby się uzupełniają: tryb na żywo mówi, co dzieje się teraz, a odtworzenie daje wynik, którego możemy bronić.
 
 \section{Model danych}
 \label{sec:design-data-model}
@@ -183,7 +208,6 @@ Zbiór analityczny przedstawia rysunek~\ref{fig:db-analytics}.
 Zawiera cztery tabele o dwóch schematach.
 Tabele \code{raw_landing} i \code{raw_staging} przechowują rekordy opinii w formacie z tabeli~\ref{tab:record-schema}.
 Tabele \code{events_landing} i \code{events} przechowują rekordy wzbogacone o wykryty język, etykietę wydźwięku, pewność modelu, wersję modelu i czas przetworzenia.
-
 \begin{figure}[hbp]
   \centering
   \includegraphics[width=0.6\textwidth]{db-analytics}
@@ -196,7 +220,15 @@ Tabela \code{events} jest jedną zdenormalizowaną tabelą, w której każda opi
 Tabele pośrednia i docelowa są partycjonowane dziennie według czasu publikacji opinii i klastrowane według źródła i wydarzenia.
 Przy obecnej liczbie wierszy to przesada, ale zapytania z filtrem czasowym czytają dzięki temu tylko potrzebne partycje, a ten sam schemat skaluje się do znacznie większych zbiorów.
 
+Obie premiery dzielą te same tabele, a odróżnia je kolumna \code{release} z nazwą katalogu konfiguracji premiery: \code{clair_obscur} albo \code{gta6}.
+Pierwotnie, 22 listopada 2026~r., zdecydowaliśmy, że każda premiera dostanie osobny komplet zasobów z własnymi zbiorami danych, wyróżniony przedrostkiem nazw.
+Dwanaście dni później, zanim zebraliśmy pierwszy rekord drugiej gry, odwróciliśmy tę decyzję, bo osobne zbiory powielałyby całe środowisko, a porównanie dwóch gier wymagałoby zapytań między zbiorami.
+Kolumna jest ostatnia w schemacie, bo kolumnę dopisaną na końcu BigQuery dodaje w miejscu, i dopuszcza wartość pustą, bo kolumna dodana do tabeli z danymi nie może być wymagana.
+Rekordom zapisanym wcześniej tabela pośrednia przypisuje wartość \code{clair_obscur}, co nie jest domysłem, bo wszystkie powstały przed zbieraniem danych drugiej gry.
+Kolumna jest potrzebna także w widokach: obie gry mają wydarzenie \code{launch}, więc widok grupujący wyniki po wydarzeniu, ale nie po premierze, po cichu połączyłby obie gry.
+
 Zbiór raportowy zawiera osiem widoków, zestawionych w tabeli~\ref{tab:reporting-views}.
+Każdy widok grupuje wyniki najpierw według premiery, a kluczem widoku jest premiera razem z wydarzeniem, źródłem lub językiem.
 Widoki są autoryzowane na zbiorze analitycznym jako całości, więc mogą czytać tabelę \code{events}, do której oglądający panel nie ma dostępu.
 
 \begin{table}[hbp]
@@ -260,6 +292,9 @@ Kolektor zastępuje identyfikator autora skrótem SHA-256 z identyfikatora i taj
 Ten sam autor ma zawsze ten sam pseudonim, co pozwala liczyć unikalnych autorów, ale bez soli nie da się z pseudonimu odtworzyć identyfikatora.
 Sól jest przechowywana w Secret Manager i nie może być zmieniana, bo zmiana zerwałaby ciągłość pseudonimów w zbiorze.
 W przypadku Steam kolektor odrzuca też nazwę wyświetlaną autora i adres jego profilu.
+W przypadku Bluesky pseudonimizowany jest stały identyfikator konta, a nazwa użytkownika, nazwa wyświetlana i awatar są odrzucane.
+Adres wpisu w tym serwisie zawiera identyfikator autora, dlatego identyfikator rekordu jest solonym skrótem całego adresu.
+Celowo nie budujemy go z pseudonimu autora: identyfikator jest widoczny w widokach raportowych i nie może pozwalać na grupowanie wpisów według autorów.
 
 Tak przetworzone dane są w rozumieniu \ac{rodo} danymi spseudonimizowanymi, a nie anonimowymi, więc nadal podlegają ochronie.
 Dlatego druga granica przebiega między zbiorem analitycznym a raportowym.
@@ -269,7 +304,7 @@ Test \code{no_personal_columns}, uruchamiany przy każdym wdrożeniu widoków, p
 Pozostałe zasady bezpieczeństwa są typowe dla systemów w chmurze, ale konsekwentnie stosowane.
 Każdy komponent ma osobne konto usługi z minimalnym zestawem uprawnień, a żadne konto nie jest współdzielone.
 Maszyny robocze potoku i środowisko trenowania nie mają publicznych adresów IP.
-Sekrety, takie jak klucz YouTube Data API i sól, istnieją wyłącznie w Secret Manager, nigdy w kodzie ani w dziennikach.
+Sekrety, takie jak klucz YouTube Data API, hasło aplikacji Bluesky i sól, istnieją wyłącznie w Secret Manager, nigdy w kodzie ani w dziennikach.
 Serwer MLflow jest dostępny tylko przez \ac{iap}, dla osób z listy, a raport w Data Studio wykonuje zapytania z uprawnieniami osoby, która go ogląda, więc samo udostępnienie raportu nie daje dostępu do danych.
 Wszystkie dane przetwarzamy i przechowujemy w regionie warszawskim.
 Jak te założenia przełożyły się na kod, opisuje następny rozdział.

@@ -11,7 +11,7 @@
 Ten rozdział odpowiada na pytanie, czy system działa i jak dobrze.
 Najpierw opisujemy testy oprogramowania, od jednostkowych po pełne przebiegi w chmurze.
 Potem oceniamy trzy własności, które zapowiedzieliśmy we wstępie: jakość klasyfikacji, powtarzalność przetwarzania oraz wydajność z kosztami.
-Rozdział kończą wyniki studium przypadku i zestawienie kryteriów akceptacji.
+Rozdział kończą wyniki obu studiów przypadku, demonstracja pracy na żywo i zestawienie kryteriów akceptacji.
 
 \section{Testy jednostkowe i analiza statyczna}
 \label{sec:eval-unit}
@@ -257,7 +257,7 @@ Po czwarte, część kontrolna z 200 komentarzy daje przedziały ufności szerok
 \label{sec:eval-reproducibility}
 
 Najważniejszą obietnicą systemu jest to, że dwa odtworzenia tych samych danych tym samym klasyfikatorem dają ten sam zbiór wierszy.
-Sprawdziliśmy ją w trzech sytuacjach.
+Sprawdziliśmy ją w czterech sytuacjach.
 
 Z deterministyczną zaślepką dwa odtworzenia \num{4228} komentarzy z 5 września 2026~r., po usunięciu błędów w wykrywaniu języka, dały identyczny odcisk tabeli: $-\num{10329993396494980651}$.
 Żaden identyfikator nie różnił się językiem ani wydźwiękiem.
@@ -276,6 +276,11 @@ Potok klasyfikuje każdy rekord niezależnie, bez okien czasowych i agregacji, w
 Porównaliśmy \num{256570} identyfikatorów przetworzonych raz w kolejności chronologicznej, z wydawcy, a raz w kolejności mocno przetasowanej: korelacja rang między czasem publikacji a czasem przetworzenia wynosiła odpowiednio \num{1.00} i \num{0.17}.
 Etykieta, pewność i język były identyczne dla wszystkich \num{256570} rekordów.
 Przy przyszłych agregacjach w oknach czasowych potoku ten test trzeba będzie powtórzyć, bo okna wprowadzają zależność od spóźnionych danych.
+
+Czwarte sprawdzenie przyniosła druga gra.
+Odtworzenie jej \num{444211} opinii 5 grudnia 2026~r. wyliczyło odcisk także dla pierwszej gry i dało tę samą liczbę co pełne odtworzenie z 18 października, \num{1362546813658964988819}.
+W międzyczasie do wszystkich tabel doszła kolumna premiery, incydent opisany w podrozdziale~\ref{sec:impl-infrastructure} ją usunął i trzeba ją było uzupełnić z archiwum, a do tabeli zdarzeń dopisano niemal dwa razy więcej wierszy drugiej gry, niż miała pierwsza.
+Żaden wiersz pierwszej gry się przy tym nie zmienił.
 
 W żadnym przebiegu, także w testach wydajności przy największym obciążeniu, nie zginął ani nie zdublował się żaden rekord: liczba różnych identyfikatorów w tabeli docelowej zawsze była równa oczekiwanej.
 
@@ -381,6 +386,7 @@ Zapas względem rzeczywistego ruchu wynosi przy jednej replice około 24 razy, w
 Na dwóch replikach, \code{n2-standard-8} i \code{n2d-standard-8} z ruchem podzielonym po połowie, pełne odtworzenie w październiku trwało 2 godziny i 12 minut, czyli przebiegało z prędkością \num{33.3} opinii na sekundę.
 To \num{1.7} raza więcej niż na jednej replice, a nie dwa razy, ale tamto odtworzenie odbywało się w innych warunkach: przez wydawcę zamiast z zapełnionej subskrypcji, z połową ruchu na maszynach innej rodziny i z liczbą maszyn roboczych, której nie da się już odtworzyć, bo historia zadań Dataflow wygasła.
 Skalowania z liczbą replik w tych samych warunkach nie zmierzyliśmy.
+Odtworzenie drugiej gry na tej samej parze replik potwierdziło tę prędkość na większym zbiorze: \num{444211} opinii sklasyfikowano w 3 godziny i 41 minut, czyli z prędkością około 33 opinii na sekundę, a całe uruchomienie, łącznie z 22 minutami wdrażania replik, trwało 4 godziny i 12 minut.
 
 \subsection{Koszty}
 \label{sec:eval-costs}
@@ -443,13 +449,19 @@ Odtworzenie w globalnej kolejności nie przekroczy 50 opinii na sekundę wydawcy
 Limit procesorów do serwowania wynosi w projekcie 8 dla każdej rodziny maszyn, a dla N1 jest zajęty, więc replika \code{n2-standard-8} i replika \code{n2d-standard-8} to wszystko, co można wdrożyć bez wniosku o zwiększenie limitu.
 Tabela~\ref{tab:e6} jest oszacowaniem: łączy jeden pomiar na jednej replice z cenami katalogowymi i nie obejmuje kosztów Pub/Sub, BigQuery ani Cloud Build, które przy tych wolumenach są ułamkami centa.
 
+Tryb na żywo w postaci, w jakiej go pokazaliśmy, łączy oba sposoby pracy.
+Zasoby rozliczane w sposób ciągły działają w nim tylko przez zadany czas, na przykład godzinę, powiększony o wdrożenie replik i oczekiwanie na ostatnie wyniki.
+Pozwala to pokazać pracę na żywo bez stałego rachunku, który według tabeli~\ref{tab:e6} wynosiłby około 620~USD miesięcznie.
+Przebieg drugiej gry, czyli około \num{4.2} godziny pracy dwóch replik i maszyn roboczych potoku, zmieścił się z zapasem w budżecie 100~zł, który na niego przeznaczyliśmy.
+\todo{Dokładny koszt przebiegu GTA VI i demonstracji na żywo z rozliczeń konta.}
+
 Stałym kosztem projektu jest baza serwera MLflow, od 40 do 55~zł miesięcznie.
 Największą pojedynczą pozycją okazał się jednak błąd: dyski zatrzymanej maszyny Workbench, około 140~zł miesięcznie, aż do jej usunięcia.
 
 Kosztów nie liczyliśmy z rozliczeń konta, tylko z zużycia zasobów i cennika, bo eksport rozliczeń do BigQuery nie był włączony, a część zespołu nie miała dostępu do konta rozliczeniowego.
 \todo[inline]{Do wykonania: pomiar z modelem na dwóch replikach w tych samych warunkach co tabela~\ref{tab:e3} (zapełniona subskrypcja, dwie maszyny robocze), żeby zastąpić szacunek dla dwóch replik w tabeli~\ref{tab:e6}. Wyniki E3 pochodzą z commitu 49ccfc9 na gałęzi perf/e3-real-model, jeszcze niescalonej z main; model kosztów (E6) policzony podczas pisania z cen z perf/prices.yaml, do potwierdzenia i dopisania do docs/performance-results.md.}
 
-\section{Wyniki studium przypadku}
+\section{Wyniki pierwszego studium przypadku}
 \label{sec:eval-case-study}
 
 System sklasyfikował \num{263893} opinii: \num{251639} recenzji Steam z okresu od 24 kwietnia 2025~r. do 14 października 2026~r. i \num{12254} komentarzy YouTube z okresu od 9 czerwca 2024~r. do 30 kwietnia 2026~r.
@@ -554,6 +566,90 @@ To hipoteza, której nasze dane nie rozstrzygają.
 
 Zestawienie z rekomendacjami autorów z podrozdziału~\ref{sec:eval-weak-labels} wzmacnia te obserwacje dla Steam, bo spadek wokół grudniowych gal widać także w deklaracjach autorów, niezależnych od modelu: udział rekomendacji spadł z \qty{96.2}{\percent} w okresie uznania krytyków do \qty{87.6}{\percent} wokół The Game Awards.
 
+\section{Wyniki drugiego studium przypadku}
+\label{sec:eval-gta6}
+
+Odtworzenie z 5 grudnia 2026~r. sklasyfikowało \num{444211} opinii o grze \enquote{Grand Theft Auto VI}: \num{200710} wpisów z Bluesky z okresu od 16 listopada do 5 grudnia 2026~r. i \num{243501} komentarzy YouTube z okresu od 12 października do 4 grudnia 2026~r.
+Klasyfikował je ten sam model XLM-R w wersji 2.1 co pierwszą grę.
+W tabeli zdarzeń znalazł się dokładnie jeden wiersz na identyfikator, bez braków i bez wierszy bez etykiety.
+Wydźwięk obu gier w podziale na źródła zestawia tabela~\ref{tab:gta6-sources}.
+
+\begin{table}[hbp]
+  \caption{Wydźwięk opinii o obu grach w podziale na źródła}
+  \label{tab:gta6-sources}
+  \centering
+  \small
+  \begin{tabular}{|l|l|r|r|r|r|}
+    \hline
+    Gra                & Źródło  & Opinie        & Pozytywne              & Negatywne              & Netto         \\
+    \hline
+    Clair Obscur       & Steam   & \num{251639}  & \qty{77.3}{\percent}   & \qty{6.2}{\percent}    & \num{0.710}   \\
+    \hline
+    Clair Obscur       & YouTube & \num{12254}   & \qty{48.4}{\percent}   & \qty{18.7}{\percent}   & \num{0.296}   \\
+    \hline
+    Grand Theft Auto VI & Bluesky & \num{200710} & \qty{37.7}{\percent}   & \qty{16.7}{\percent}   & \num{0.210}   \\
+    \hline
+    Grand Theft Auto VI & YouTube & \num{243501} & \qty{43.1}{\percent}   & \qty{13.6}{\percent}   & \num{0.295}   \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Komentarze YouTube mają dla obu gier niemal ten sam wskaźnik netto, \num{0.296} i \num{0.295}, choć gry, ich odbiorcy i liczba komentarzy różnią się całkowicie.
+Różnica między grami bierze się z drugiego źródła.
+Recenzje Steam piszą kupujący, a wpisy w Bluesky każdy, kto akurat mówi o grze, także ten, kto nie zamierza jej kupić.
+Porównanie dwóch gier po łącznym wskaźniku byłoby więc w dużej mierze porównaniem źródeł; uczciwie można porównywać gry tylko w obrębie tego samego źródła.
+
+Przebieg wskaźnika netto wokół premiery przedstawia tabela~\ref{tab:gta6-events}.
+
+\begin{table}[hbp]
+  \caption{Wydźwięk opinii o grze \enquote{Grand Theft Auto VI} w oknach wydarzeń}
+  \label{tab:gta6-events}
+  \centering
+  \small
+  \begin{tabular}{|l|l|r|r|r|r|}
+    \hline
+    Data       & Wydarzenie                            & Opinie        & Netto         & Bluesky       & YouTube       \\
+    \hline
+    15.10.2026 & zwiastun premierowy                   & \num{109054}  & \num{0.411}   & --            & \num{0.411}   \\
+    \hline
+    18.11.2026 & koniec embarga na recenzje            & \num{28407}   & \num{0.235}   & \num{0.167}   & \num{0.364}   \\
+    \hline
+    19.11.2026 & premiera                              & \num{43875}   & \num{0.228}   & \num{0.206}   & \num{0.286}   \\
+    \hline
+    20.11.2026 & zalew negatywnych ocen                & \num{120349}  & \num{0.133}   & \num{0.205}   & \num{0.045}   \\
+    \hline
+    --         & poza oknami wydarzeń                  & \num{142526}  & \num{0.257}   & \num{0.226}   & \num{0.302}   \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Najwyżej wypada zwiastun premierowy, ze wskaźnikiem \num{0.411}, a najniżej okno zalewu negatywnych ocen, z \num{0.133}.
+Prawie cały ten spadek pochodzi z YouTube, gdzie wskaźnik spadł do \num{0.045}, czyli niemal do zera, bo pod filmami z reakcjami na zalew ocen toczył się spór o niego.
+Bluesky przez cały okres premiery prawie się nie zmienia, z wartościami od \num{0.17} do \num{0.23}.
+To ten sam wzór co przy decyzji Indie Game Awards w pierwszej grze: jedna platforma reaguje na kontrowersję, druga nie, a badanie oparte na jednym źródle opisałoby ten obraz, który akurat zebrało.
+
+Te wyniki trzeba czytać z jednym zastrzeżeniem.
+Dla drugiej gry nie mamy zbioru wzorcowego ani odpowiednika rekomendacji ze Steam, więc nie wiemy, jak dobrze model radzi sobie z wpisami z Bluesky, których nie było w danych do dostrajania.
+Liczby z tabel są pomiarem tym samym modelem, który sprawdziliśmy na pierwszej grze, a nie wynikiem ocenionym niezależnie.
+
+\section{Demonstracja pracy na żywo}
+\label{sec:eval-live}
+
+5 grudnia 2026~r. uruchomiliśmy tryb na żywo na godzinę, z prawdziwym modelem wdrożonym na czas demonstracji.
+Kolektor Bluesky działał już wtedy według harmonogramu co 15 minut.
+W czterech 15-minutowych cyklach wydawca opublikował, a potok sklasyfikował i scalił z tabelą zdarzeń 297 nowych wpisów o drugiej grze, ze wskaźnikiem netto \num{0.246}, bliskim wartości dla całego zbioru z Bluesky.
+Po upływie godziny orkiestrator zatrzymał potok i wycofał repliki, tak jak po zwykłym odtworzeniu.
+
+Najważniejszą liczbą jest opóźnienie, czyli czas od opublikowania wpisu do pojawienia się go na panelu.
+Wyniosło w medianie 34 minuty, a dla \qty{90}{\percent} wpisów nie więcej niż 44 minuty.
+Wyznaczają je dwa 15-minutowe odstępy, harmonogramu kolektora i cykli wydawcy, a nie przetwarzanie, na które orkiestrator czeka w każdym cyklu dwie minuty.
+Krótsze opóźnienie dałoby więc częstsze uruchamianie kolektora i wydawcy, a nie szybszy potok czy więcej replik.
+
+Demonstracja nie obejmuje YouTube, którego nie pobieramy według harmonogramu z powodu limitu, i trwała tylko godzinę.
+Nie sprawdza więc zachowania znacznika wodnego przy długo spóźnionych danych ani kosztów pracy ciągłej.
+Pokazuje natomiast, że cała droga od serwisu do panelu działa na bieżących danych tym samym kodem, którym policzyliśmy wyniki z odtworzeń.
+\todo{Powtórzyć demonstrację w dniu obrony, z uruchomieniem godzinę przed prezentacją.}
+
 \section{Spełnienie kryteriów akceptacji}
 \label{sec:eval-acceptance}
 
@@ -568,9 +664,9 @@ Tabela~\ref{tab:acceptance} zestawia kryteria akceptacji ze specyfikacji wymaga�
     \hline
     Kryterium                          & Wynik                                                                                                                & Stan          \\
     \hline
-    przebieg od źródła do panelu       & \num{263893} opinii z dwóch źródeł w tabeli zdarzeń, bez błędnych komunikatów, wyniki na panelu; brak formalnego pokazu dla promotora & częściowo \\
+    przebieg od źródła do panelu       & \num{263893} opinii pierwszej gry i \num{444211} drugiej, każda z dwóch źródeł, w tabeli zdarzeń bez braków, wyniki na panelu; godzinna demonstracja na żywo; brak formalnego pokazu dla promotora & częściowo \\
     \hline
-    test powtarzalności                & identyczny odcisk dla zaślepki; zmiana etykiety dla \qty{0.028}{\percent} opinii przy modelu (próg \qty{0.1}{\percent})   & spełnione     \\
+    test powtarzalności                & identyczny odcisk dla zaślepki; zmiana etykiety dla \qty{0.028}{\percent} opinii przy modelu (próg \qty{0.1}{\percent}); odcisk pierwszej gry niezmieniony po dodaniu drugiej & spełnione     \\
     \hline
     raport jakości modelu              & ocena na części kontrolnej zbioru wzorcowego i na rekomendacjach autorów Steam, porównanie z poprzednimi wersjami       & spełnione     \\
     \hline

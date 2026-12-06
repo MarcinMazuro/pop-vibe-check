@@ -99,12 +99,22 @@ Po premierze proporcje się odwracają.
 Dwa wydarzenia nie mają żadnych danych: pokaz dla prasy na Gamescom nie miał publicznego materiału wideo z komentarzami, a koniec embarga na recenzje wypadł dzień przed premierą, więc recenzje z tego okresu przypisały się do premiery jako wydarzenia najbliższego w czasie.
 \todo{Potwierdzić przyczynę braku danych dla Gamescom 2024.}
 
+Drugim studium przypadku jest gra \enquote{Grand Theft Auto VI} studia Rockstar Games, wydana 19 listopada 2026~r. na konsole PlayStation~5 i Xbox Series X|S.
+\todo{Źródło: wydawca, data premiery, platformy, Metascore 99.}
+Wybraliśmy ją 22 listopada, trzy dni po premierze, bo okres premiery wciąż trwał i tylko wtedy tryb na żywo mógł oglądać szczyt zainteresowania, a nie jego echo.
+Konfiguracja tej gry zawiera dwanaście wydarzeń, od potwierdzenia prac nad grą w 2022~r. do zalewu negatywnych ocen użytkowników (ang. \textit{review bombing}) w serwisie Metacritic dzień po premierze.
+Zebrane dane obejmują jednak okres od 12 października do 5 grudnia 2026~r., więc trafiają do okien tylko czterech wydarzeń: zwiastuna premierowego 15 października, końca embarga na recenzje 18 listopada, z oceną krytyków Metascore 99, premiery 19 listopada i zalewu negatywnych ocen 20 listopada.
+Trzy ostatnie okna zachodzą na siebie, dlatego każda opinia trafia do wydarzenia najbliższego w czasie.
+Cztery daty w konfiguracji, w tym data zwiastuna premierowego, opierają się na źródłach wtórnych.
+\todo{Zweryfikować daty oznaczone VERIFY w konfiguracji GTA VI (events.yaml), m.in. zwiastun premierowy 15.10.2026.}
+
 \section{Źródła danych}
 \label{sec:req-sources}
 
 Pierwotny projekt zakładał dwa źródła: komentarze z serwisu YouTube i wpisy z serwisu Reddit.
 Dwa źródła nie były wyborem przypadkowym.
 Głównym argumentem za odtwarzaniem strumienia w globalnej kolejności chronologicznej jest to, że opinie przychodzą z niezależnych serwisów, z różnymi zegarami; przy jednym źródle ten mechanizm działałby, ale niczego by nie dowodził.
+Ostatecznie system korzysta z trzech źródeł: komentarzy YouTube dla obu gier, recenzji Steam dla pierwszej i wpisów z serwisu Bluesky dla drugiej.
 
 \subsection{YouTube}
 \label{sec:req-youtube}
@@ -139,6 +149,23 @@ Schemat danych pasował bez zmian do naszego formatu rekordu.
 Najważniejsze było jednak pole \code{voted_up}, czyli deklaracja autora, czy poleca grę.
 Daje ono słabą etykietę dla każdej recenzji, której ani YouTube, ani Reddit nie oferowały.
 
+\subsection{Bluesky}
+\label{sec:req-bluesky}
+
+Gra \enquote{Grand Theft Auto VI} ukazała się tylko na konsolach, więc nie ma strony w sklepie Steam ani recenzji, które mógłby pobrać nasz kolektor.
+Drugim źródłem dla tej gry zostały publiczne wpisy z serwisu Bluesky, co zapisaliśmy w decyzji architektonicznej z 22 listopada 2026~r.
+Jedno źródło nie wystarczało z tego samego powodu co przy pierwszej grze: bez drugiego wspólna kolejność chronologiczna niczego by nie dowodziła.
+Serwis udostępnia udokumentowaną metodę wyszukiwania wpisów \code{app.bsky.feed.searchPosts}, która przyjmuje granice okna czasowego~\cite{docblueskysearch}.
+Ten sam kod obsługuje więc pobieranie historii, z długim oknem pociętym na krótsze przedziały, i pobieranie na żywo, z krótkim oknem kończącym się w chwili uruchomienia.
+Bez logowania wyszukiwarka zwraca tylko pierwszą stronę wyników, dlatego kolektor loguje się hasłem aplikacji, czyli osobnym hasłem z ograniczonymi uprawnieniami, które można unieważnić bez zmiany hasła do konta.
+
+Odrzuciliśmy trzy inne możliwości.
+Recenzje ze sklepu Microsoft Store są dostępne tylko przez nieudokumentowany punkt dostępowy, bez warunków korzystania, na które moglibyśmy się powołać.
+Metacritic nie ma publicznego interfejsu, a pobieranie danych z jego stron narusza regulamin serwisu.
+Czat serwisu Twitch nie ma historii, a krótkie wiadomości mówią niewiele o wydźwięku.
+Przed decyzją sprawdziliśmy, czy wpisów jest dość: w każdej z próbnych godzin, dwa dni po premierze, w dniu drugiego zwiastuna w maju 2025~r. i w dniu pierwszego zwiastuna w grudniu 2023~r., pierwsza strona wyników miała komplet stu wpisów.
+Bluesky ma jedną wadę w porównaniu ze Steam: wpisy nie zawierają deklaracji autora, więc dla drugiej gry nie mamy słabych etykiet.
+
 \subsection{Wspólny format rekordu}
 \label{sec:req-record}
 
@@ -154,9 +181,11 @@ Dzięki temu dalsze etapy przetwarzania nie wiedzą i nie muszą wiedzieć, z kt
     \hline
     Pole                    & Znaczenie                                                                                               \\
     \hline
-    \texttt{id}             & identyfikator z przedrostkiem źródła, np. \texttt{youtube:Ugx...} lub \texttt{steam:<recommendationid>} \\
+    \texttt{id}             & identyfikator z przedrostkiem źródła, np. \texttt{youtube:Ugx...}, \texttt{steam:<recommendationid>} lub \texttt{bluesky:<skrót adresu>} \\
     \hline
-    \texttt{source}         & źródło: \texttt{youtube} albo \texttt{steam}                                                           \\
+    \texttt{source}         & źródło: \texttt{youtube}, \texttt{steam} albo \texttt{bluesky}                                          \\
+    \hline
+    \texttt{release}        & premiera: nazwa katalogu konfiguracji, \texttt{clair\_obscur} albo \texttt{gta6}                         \\
     \hline
     \texttt{parent\_id}     & identyfikator komentarza nadrzędnego dla odpowiedzi; dla recenzji zawsze pusty                         \\
     \hline
@@ -170,13 +199,13 @@ Dzięki temu dalsze etapy przetwarzania nie wiedzą i nie muszą wiedzieć, z kt
     \hline
     \texttt{language}       & język wstępnie określony przez kolektor; potok nadpisuje go własnym wynikiem                            \\
     \hline
-    \texttt{score}          & liczba polubień komentarza albo głosów \enquote{przydatna} dla recenzji                                 \\
+    \texttt{score}          & liczba polubień komentarza lub wpisu albo głosów \enquote{przydatna} dla recenzji                       \\
     \hline
-    \texttt{context\_id}    & identyfikator filmu YouTube albo numer aplikacji w sklepie Steam                                        \\
+    \texttt{context\_id}    & identyfikator filmu YouTube, numer aplikacji w sklepie Steam albo zapytanie, które znalazło wpis Bluesky \\
     \hline
     \texttt{event\_tag}     & identyfikator wydarzenia albo \texttt{general} dla recenzji spoza okien wydarzeń                        \\
     \hline
-    \texttt{voted\_up}      & rekomendacja autora (tylko Steam); dla YouTube wartość pusta, nigdy fałsz                               \\
+    \texttt{voted\_up}      & rekomendacja autora (tylko Steam); dla YouTube i Bluesky wartość pusta, nigdy fałsz                              \\
     \hline
   \end{tabular}
 \end{table}
@@ -194,7 +223,7 @@ System ma trzy role użytkowników.
 Analityk jest odbiorcą wyników, na przykład pracownikiem działu marketingu wydawcy albo badaczem; korzysta wyłącznie z panelu i nie musi znać budowy systemu.
 Operator systemu jest członkiem zespołu, który uruchamia pobieranie danych i odtworzenia, zatwierdza zmiany infrastruktury i reaguje na alarmy.
 Specjalista uczenia maszynowego odpowiada za zbiór wzorcowy, trenowanie, ocenę i wdrażanie kolejnych wersji modelu.
-Poza ludźmi system współpracuje z czterema systemami zewnętrznymi: YouTube Data API, serwisem recenzji Steam, narzędziem Data Studio i serwisem GitHub, w którym przechowujemy kod i który uruchamia automatyczne sprawdzanie zmian.
+Poza ludźmi system współpracuje z pięcioma systemami zewnętrznymi: YouTube Data API, serwisem recenzji Steam, wyszukiwarką serwisu Bluesky, narzędziem Data Studio i serwisem GitHub, w którym przechowujemy kod i który uruchamia automatyczne sprawdzanie zmian.
 
 \section{Wymagania funkcjonalne}
 \label{sec:req-functional}
@@ -229,6 +258,11 @@ Wymaganie odtwarzania strumienia mówi, że rekordy z obu źródeł trafiają do
 Wymaganie scalenia mówi, że wyniki przetwarzania trafiają do docelowej tabeli dopiero wtedy, gdy przetworzono wszystkie rekordy danego odtworzenia.
 To drugie wymaganie dopisaliśmy po tym, jak jedno z wczesnych odtworzeń scaliło niepełny zbiór wyników, o czym piszemy w podrozdziale~\ref{sec:impl-replay-build}.
 
+Dwa wymagania doszły później.
+14 października 2026~r., gdy potok działał już od pobrania do panelu, rozszerzyliśmy zakres o drugie studium przypadku i analizę w czasie rzeczywistym.
+Drugie z nich doprecyzowaliśmy 22 listopada: na początek wystarczy tania demonstracja, czyli kolektor uruchamiany według harmonogramu i potok działający przez godzinę.
+Stale działający potok to osobna decyzja z osobnym budżetem, bo wszystkie zabezpieczenia kosztowe w projekcie istnieją po to, żeby zadanie strumieniowe nie działało bez końca.
+
 \section{Wymagania niefunkcjonalne}
 \label{sec:req-nonfunctional}
 
@@ -258,7 +292,7 @@ Najważniejsze z nich dotyczą prywatności i powtarzalności, bo od nich zależ
     \hline
     Limity serwisów              & pobieranie z YouTube w dziennym limicie \num{10000} jednostek; zapytania do Steam pojedynczo, z przerwą \qty{0.5}{\second}                          \\
     \hline
-    Niezależność od premiery     & nowe studium przypadku bez zmian w kodzie, przez zmianę przedrostka nazw zasobów i plików konfiguracji                                             \\
+    Niezależność od premiery     & nowe studium przypadku z tymi samymi źródłami bez zmian w kodzie, przez nowy katalog konfiguracji i zmienną premiery                                        \\
     \hline
     Wymienność modelu            & model można wymienić bez zmian w potoku dzięki wspólnemu interfejsowi klasyfikatora                                                                 \\
     \hline
@@ -277,14 +311,15 @@ Do każdego z tych kryteriów wracamy w rozdziale~\ref{chap:evaluation}.
 \section{Model przypadków użycia}
 \label{sec:req-use-cases}
 
-Wymagania funkcjonalne sformalizowaliśmy w postaci 33 przypadków użycia w ujednoliconym języku modelowania (\ac{uml}), po jednym diagramie dla każdego podsystemu.
-Aktorami są trzy role użytkowników i cztery systemy zewnętrzne.
-Dodaliśmy też dwóch aktorów uogólnionych: członka zespołu projektowego, który grupuje przypadki wspólne dla operatora i specjalisty uczenia maszynowego, oraz źródło opinii, którego specjalizacjami są YouTube i Steam, a w przyszłości każde kolejne źródło.
+Wymagania funkcjonalne sformalizowaliśmy w postaci 33 przypadków użycia w ujednoliconym języku modelowania (\ac{uml}), po jednym diagramie dla każdego podsystemu; trzydziesty czwarty, uruchomienie pracy na żywo, dopisaliśmy po rozszerzeniu zakresu.
+Aktorami są trzy role użytkowników i pięć systemów zewnętrznych.
+Dodaliśmy też dwóch aktorów uogólnionych: członka zespołu projektowego, który grupuje przypadki wspólne dla operatora i specjalisty uczenia maszynowego, oraz źródło opinii, którego specjalizacjami są YouTube, Steam i Bluesky.
 Każde z dwudziestu wymagań funkcjonalnych realizuje co najmniej jeden przypadek użycia.
 
 Najwięcej przypadków ma podsystem przetwarzania strumieniowego, przedstawiony na rysunku~\ref{fig:uc-stream}.
 Jego centralnym przypadkiem jest uruchomienie odtworzenia, które zawiera publikację chronologicznego strumienia, przetworzenie komunikatów w potoku i scalenie wyników z weryfikacją kompletności.
 Odrzucenie błędnego komunikatu rozszerza przetwarzanie, bo zachodzi tylko dla rekordów, których nie da się odczytać.
+Uruchomienie pracy na żywo zawiera tę samą publikację strumienia i to samo przetwarzanie, ale nie zawiera scalenia z weryfikacją kompletności, bo w tym trybie wyniki są scalane na bieżąco.
 
 \begin{figure}[hbp]
   \centering
@@ -329,8 +364,10 @@ Rysunek~\ref{fig:class-opinions} przedstawia opinie i ich kontekst.
   \label{fig:class-opinions}
 \end{figure}
 
-Centralną klasą jest abstrakcyjna opinia, której specjalizacjami są komentarz YouTube i recenzja Steam.
+Centralną klasą jest abstrakcyjna opinia, której specjalizacjami są komentarz YouTube, recenzja Steam i wpis Bluesky.
 Komentarz może być odpowiedzią na inny komentarz i zawsze należy do filmu, a recenzja nie ma struktury wątków, ma za to ocenę autora.
+Wpis, podobnie jak komentarz, może odpowiadać na inny wpis i pamięta zapytanie, które go znalazło.
+Studium przypadku nie musi mieć numeru aplikacji w sklepie Steam, bo druga gra w nim nie istnieje.
 Opinia jest przypisana do dokładnie jednego wydarzenia, a każde wydarzenie należy do studium przypadku.
 Autor występuje w modelu wyłącznie jako pseudonim; model z założenia nie ma miejsca na nazwę użytkownika.
 Paczka archiwum grupuje opinie pobrane w jednym przebiegu kolektora dla jednego źródła i wydarzenia i nigdy nie jest modyfikowana.

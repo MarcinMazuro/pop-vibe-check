@@ -27,7 +27,7 @@ Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
     \hline
     Katalog                        & Zawartość                                                                                         \\
     \hline
-    \texttt{collectors/}           & wspólna biblioteka kolektorów oraz kolektory YouTube, Steam i Reddit wraz z plikami konfiguracji \\
+    \texttt{collectors/}           & wspólna biblioteka kolektorów, kolektory YouTube, Steam, Bluesky i Reddit oraz katalog konfiguracji każdej premiery \\
     \hline
     \texttt{publisher/}            & wydawca odtworzeń: ładowanie archiwum do hurtowni i chronologiczna publikacja strumienia          \\
     \hline
@@ -51,7 +51,7 @@ Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
 Od początku przyjęliśmy kilka zasad, których pilnują narzędzia, a nie dobra wola.
 Kod formatuje \code{black}, sprawdza \code{ruff} razem z regułami dokumentowania, a typy weryfikuje \code{mypy} w trybie ścisłym.
 Każda zmiana trafia do gałęzi głównej przez zgłoszenie zmian z przeglądem, z opisem w konwencji Conventional Commits~\cite{conventionalcommits}.
-Decyzje, które zmieniają ustalenia projektowe, zapisujemy jako \ac{adr}; w repozytorium są cztery: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform i serwer MLflow w Cloud Run.
+Decyzje, które zmieniają ustalenia projektowe, zapisujemy jako \ac{adr}; w repozytorium jest ich sześć: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform, serwer MLflow w Cloud Run, Bluesky jako drugie źródło dla drugiej gry oraz wspólny zbiór danych dla wszystkich premier.
 Każda faza projektu kończyła się dokumentem opisującym, co zbudowano, co zweryfikowano i co nie zadziałało; z tych dokumentów pochodzi większość opisanych niżej faktów.
 
 \section{Infrastruktura i ciągłe wdrażanie}
@@ -59,8 +59,8 @@ Każda faza projektu kończyła się dokumentem opisującym, co zbudowano, co zw
 
 Infrastrukturę opisuje 15 modułów Terraform, złożonych w kompozycji środowiska \code{terraform/envs/dev}.
 Moduły odpowiadają rodzajom zasobów: sieci, kontom usług, magazynom, zbiorom BigQuery, tematom Pub/Sub, zadaniom Cloud Run, potokowi Dataflow, środowisku Agent Platform, serwerowi MLflow, projektowi Dataform, wyzwalaczom Cloud Build, alarmom i budżetowi.
-Nazwę każdego zasobu poprzedza przedrostek, w studium przypadku \code{co}, od tytułu gry, a kończy nazwa środowiska, na przykład \code{co-raw-archive-dev}.
-Dla kolejnej premiery wystarczy inny przedrostek, a Terraform utworzy obok drugi, niezależny komplet zasobów.
+Nazwę każdego zasobu poprzedza przedrostek \code{co}, od tytułu pierwszej gry, a kończy nazwa środowiska, na przykład \code{co-raw-archive-dev}.
+Przedrostek miał pierwotnie odróżniać komplety zasobów kolejnych premier, ale po decyzji o wspólnym zbiorze danych obie gry korzystają z tych samych zasobów, a premierę wybiera zmienna \code{release}, którą Terraform ustawia w każdym zadaniu.
 
 Stan Terraform przechowujemy w zasobniku Cloud Storage, a zmiany stosuje wyłącznie potok w Cloud Build, działający jako dedykowane konto usługi.
 Laptopy członków zespołu wykonują tylko plan zmian.
@@ -70,6 +70,11 @@ Potok \ac{cicd} ma dwie ścieżki.
 Dla zgłoszenia zmian Cloud Build uruchamia testy jednostkowe, \code{ruff} i \code{black}, sprawdzenie plików Terraform narzędziami \code{tflint} i \code{tfsec}, budowę obrazów i plan zmian infrastruktury.
 Po scaleniu buduje obrazy, oznacza je pełnym skrótem wersji kodu, publikuje w Artifact Registry i wdraża do zadań Cloud Run według skrótu obrazu, a nie etykiety, więc zadanie zawsze uruchamia dokładnie ten obraz, który powstał z danej wersji.
 Zmiany infrastruktury czekają na zatwierdzenie przez człowieka w konsoli Cloud Build.
+Słabą stronę tego mechanizmu poznaliśmy 5 grudnia 2026~r.
+Niezatwierdzone zmiany czekają bez końca, a opisana w dokumentacji procedura zatwierdzała pierwszą oczekującą, która tym razem pochodziła sprzed dwunastu dni.
+Zastosowanie starej wersji kodu usunęło 14 zasobów, w tym zadanie kolektora Bluesky z harmonogramem i sekretem, oraz kolumnę premiery w tabelach.
+Ponowne zastosowanie bieżącej wersji i uzupełnienie kolumny z archiwum przywróciły system, a niezmieniony odcisk tabeli pierwszej gry potwierdził, że żaden jej wiersz się nie zmienił.
+Procedura wybiera teraz zmianę po skrócie wersji kodu i każe odrzucić pozostałe oczekujące.
 Te same narzędzia, w tych samych wersjach, uruchamiają się lokalnie jako zaczepy przed zatwierdzeniem zmian.
 
 Do tej postaci doszliśmy etapami.
@@ -88,7 +93,9 @@ Raport rozliczeń tego konta obejmuje więc wydatki dopiero od tej daty, a wcze�
 \section{Pozyskiwanie danych}
 \label{sec:impl-collection}
 
-Kolektory są zadaniami Cloud Run Jobs, uruchamianymi przez operatora z parametrami: identyfikatorem wydarzenia i oknem czasowym.
+Kolektory są zadaniami Cloud Run Jobs, uruchamianymi przez operatora albo, w przypadku Bluesky, przez harmonogram, z parametrami: identyfikatorem wydarzenia i oknem czasowym.
+Premierę wybiera zmienna środowiskowa \code{RELEASE}, wskazująca jeden z katalogów konfiguracji, które obraz zawiera dla wszystkich premier.
+Zmienna nie ma wartości domyślnej, bo zadanie, które po cichu sięgnęłoby po konfigurację innej gry, oznaczyłoby rekordy złymi wydarzeniami, a żaden dalszy etap by tego nie zauważył.
 Wspólna biblioteka \code{collectors/common} zawiera budowę rekordu we wspólnym formacie, pseudonimizację autora, zapis paczek do archiwum, odczyt konfiguracji wydarzeń i ponawianie zapytań z wykładniczo rosnącym odstępem dla błędów przeciążenia i błędów serwera.
 Konfiguracja wydarzeń jest częścią obrazu, więc uruchomienie z nieznanym identyfikatorem wydarzenia kończy się błędem, zanim kolektor wyśle choćby jedno zapytanie.
 
@@ -115,6 +122,13 @@ Próbka rekordów potwierdziła zgodność ze schematem i poprawność pseudonim
 Biblioteka \code{langdetect}~\cite{langdetect}, której używamy do wykrywania języka, oznaczyła krótki angielski komentarz pisany wielkimi literami jako niemiecki.
 Na krótkich tekstach wykrywanie języka jest zawodne, więc język zapisany przez kolektor traktujemy wyłącznie jako wstępny, a ostateczny ustala potok.
 Po rozszerzeniu listy filmów na pełny cykl życia gry zbiór YouTube urósł do \num{12254} komentarzy z dziewięciu wydarzeń, od 9 czerwca 2024~r. do 30 kwietnia 2026~r.
+
+Przy drugiej grze przypisywanie całego przebiegu do jednego wydarzenia przestało wystarczać.
+Okna końca embarga, premiery i zalewu negatywnych ocen zachodzą na siebie, więc ten sam komentarz mógłby dostać inne wydarzenie zależnie od kolejności przebiegów.
+Kolektor może więc teraz przejrzeć wszystkie filmy z listy i przypisać każdy komentarz do wydarzenia najbliższego jego własnej dacie, tak jak robią to kolektory Steam i Bluesky.
+Dla drugiej gry lista obejmuje dziewięć filmów z okresu premiery: zwiastun premierowy, materiał z dnia premiery, recenzje serwisów IGN i GameSpot oraz reakcje na zalew negatywnych ocen.
+Dwóch oficjalnych zwiastunów nie pobraliśmy, bo każdy z nich ma setki tysięcy komentarzy, a ich pobranie kosztowałoby więcej niż cały dzienny limit.
+Pierwszy przebieg dla tej gry przejrzał wszystkie filmy z listy, łącznie z pierwszym zwiastunem, i przez 40 minut zużywał limit na komentarze spoza okna; od tego czasu przebieg można zawęzić do wybranych filmów.
 
 \subsection{Kolektor Steam}
 \label{sec:impl-steam}
@@ -169,6 +183,23 @@ Przed odtworzeniem sprawdziliśmy jakość danych.
 Nie było zduplikowanych identyfikatorów, niepoprawnych pseudonimów ani dat z przyszłości.
 Wykryliśmy natomiast trzy grupy rekordów, które mogły zatrzymać przetwarzanie: 816 recenzji składających się z samych białych znaków, \num{14350} recenzji dłuższych niż \num{1000} znaków, czyli \qty{5.4}{\percent}, oraz \num{11277} recenzji o długości od jednego do trzech znaków, na przykład \enquote{gg} albo pojedyncze emoji.
 Pierwsze dwie grupy wymagały zmian w kliencie modelu, opisanych w podrozdziale~\ref{sec:impl-nlp}; trzecią przetwarzamy normalnie, bo niska pewność modelu na takim tekście jest informacją, a nie szumem.
+
+\subsection{Kolektor Bluesky}
+\label{sec:impl-bluesky}
+
+Kolektor Bluesky wyszukuje, od najnowszych, wpisy pasujące do czterech zapytań: \enquote{GTA 6}, \enquote{GTA6}, \enquote{GTA VI} i \enquote{Grand Theft Auto VI}.
+Okno czasowe tnie na przedziały, bo wyniki wyszukiwania można stronicować tylko do pewnej głębokości, a jedno szerokie okno mogłoby się skończyć wcześniej bez żadnego błędu, tak jak strumień recenzji Steam.
+Historię od 16 listopada do 5 grudnia 2026~r. zebraliśmy w przedziałach godzinnych i żaden z nich nie osiągnął limitu stron.
+Każdy przedział trafia do archiwum zaraz po odczytaniu, więc przerwany przebieg zachowuje wszystko, co zdążył pobrać, a wpis znaleziony przez kilka zapytań zapisuje się raz.
+Za czas publikacji kolektor przyjmuje wcześniejszą z dwóch dat, deklarowanej przez aplikację autora i zaindeksowania przez serwis, bo pierwszą ustawia klient i może w niej podać dowolną chwilę.
+Loguje się raz na przebieg, bo serwer pozwala na kilkaset logowań na dobę, a przebiegi co 15 minut to 96 logowań.
+
+W trybie na żywo ten sam kolektor uruchamia Cloud Scheduler~\cite{docscheduler} co 15 minut, z oknem obejmującym ostatnie 30 minut.
+Harmonogram przekazuje zawsze ten sam zestaw parametrów, dlatego okno jest określone jako \enquote{ostatnie 30 minut}, a nie \enquote{od poprzedniego przebiegu}.
+Okna zachodzą na siebie, co nic nie kosztuje, bo identyfikatory są stałe, a scalanie w tabeli pośredniej usuwa powtórzenia.
+Z tego samego powodu harmonogram nie ponawia nieudanych przebiegów: okno pominiętego przebiegu obejmie następny.
+Harmonogram ma własne konto usługi, które może uruchomić tylko to jedno zadanie.
+Kolektora YouTube celowo nie uruchamiamy według harmonogramu, bo każdy jego przebieg czyta komentarze spod wszystkich filmów z listy, co kosztuje tysiące jednostek z dziennego limitu \num{10000}.
 
 \section{Odtwarzanie strumienia}
 \label{sec:impl-replay}
@@ -321,6 +352,15 @@ Dwa wynikały z tego samego nieporozumienia: zmienne Cloud Build nie są zmienny
 Trzeci był groźniejszy: świeżo uruchomione zadanie przez kilka minut nie pojawia się na liście zadań, więc krok zatrzymujący, który szukał go po nazwie, zgłosiłby brak czegokolwiek do zatrzymania, a zadanie naliczałoby opłaty dalej.
 Orkiestrator zapisuje więc identyfikator zadania z wyniku uruchomienia i posługuje się nim we wszystkich dalszych krokach.
 
+Przy drugiej grze orkiestrator dostał trzy nowe parametry.
+Pierwszy wybiera premierę: wydawca publikuje tylko jej rekordy i tylko ich liczba jest oczekiwana, bo inaczej odtworzenie pierwszej gry czekałoby na rekordy drugiej, aż przekroczyłoby limit czasu.
+Drugi wskazuje model w rejestrze.
+Orkiestrator wdraża wtedy przed uruchomieniem potoku po jednej replice na maszynach \code{n2-standard-8} i \code{n2d-standard-8}, a po zatrzymaniu potoku wycofuje je na każdej ścieżce wyjścia, także po nieudanym starcie.
+Wcześniej repliki wdrażaliśmy ręcznie, więc odtworzenie pozostawione na noc mogło naliczać opłaty za repliki, o których nikt nie pamiętał.
+Pierwsza próba z tym parametrem nie doszła nawet do wdrożenia, bo w obrazie budowania brakowało pakietu do tworzenia środowiska wirtualnego Pythona; skrypt wdrażający doinstalowuje go teraz sam.
+Trzeci parametr, liczba minut pracy na żywo, zamienia odtworzenie w tryb na żywo z podrozdziału~\ref{sec:design-replay}.
+Przez zadany czas orkiestrator co 15 minut uruchamia wydawcę z oknem sięgającym 30 minut przed poprzedni cykl, publikuje rekordy bez spowalniania, czeka dwie minuty na ich klasyfikację i scala wyniki z tabelą zdarzeń.
+
 \section{Model językowy i środowisko MLOps}
 \label{sec:impl-nlp}
 
@@ -433,6 +473,7 @@ Wersja v2.1 spełniła wszystkie trzy, choć poprawa dla klasy negatywnej była 
 Wybrany model rejestrujemy w rejestrze modeli Agent Platform i wdrażamy na punkt końcowy wyłącznie na czas odtworzenia.
 Używamy gotowego kontenera Hugging Face do wnioskowania na procesorach; kontener TorchServe, który wypróbowaliśmy wcześniej, nie akceptował katalogu modelu w formacie Hugging Face.
 Po odtworzeniu model jest wycofywany z punktu końcowego, a punkt końcowy usuwany, więc między odtworzeniami serwowanie nic nie kosztuje.
+Od grudnia 2026~r. wdrożenie i wycofanie modelu wykonuje sam orkiestrator odtworzenia (podrozdział~\ref{sec:impl-replay-build}).
 Całe przejście modelu od trenowania do potoku przedstawia rysunek~\ref{fig:model-lifecycle}.
 
 \begin{figure}[hbp]

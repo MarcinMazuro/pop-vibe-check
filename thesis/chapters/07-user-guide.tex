@@ -24,6 +24,7 @@ Dlatego osoba spoza pierwszej listy otworzy raport, ale zamiast wykresów zobacz
 
 Raport ma trzy strony, przełączane w menu po lewej stronie.
 U góry każdej strony są filtry gry i źródła, a na stronie przeglądu także okresu agregacji i zakresu dat.
+Filtr gry przełącza raport między obiema premierami, które korzystają z tych samych widoków.
 Zrzuty ekranu w tym podrozdziale wykonaliśmy 24 listopada 2026~r. dla wszystkich opinii o grze \enquote{Clair Obscur: Expedition 33} z obu źródeł.
 
 Górną część strony \emph{Przegląd} pokazuje rysunek~\ref{fig:ui-overview} w podrozdziale~\ref{sec:design-ui}.
@@ -129,15 +130,15 @@ Nowy projekt w chmurze wymaga jednorazowego przygotowania, czyli utworzenia zaso
 \section{Konfiguracja nowego studium przypadku}
 \label{sec:guide-new-release}
 
-System od początku projektowaliśmy z myślą o kolejnych premierach, ale nie wszystko jest jeszcze w pełni sparametryzowane.
-Nowe studium przypadku wymaga czterech kroków.
-Pierwszym jest wybór nowego przedrostka nazw zasobów, dzięki któremu Terraform utworzy obok istniejących drugi, niezależny komplet zasobów z własnym stanem.
-Drugim jest przygotowanie listy wydarzeń w pliku \code{events.yaml}, z identyfikatorem, nazwą, typem i datą każdego wydarzenia, oraz listy filmów YouTube w pliku \code{youtube_videos.yaml}.
-Trzecim jest ustawienie numeru aplikacji w sklepie Steam, który jest zmienną środowiskową zadania, a nie stałą w kodzie.
-Czwartym jest przygotowanie zbioru wzorcowego dla nowego tytułu, bo model jest niezależny od premiery, ale ocena jego jakości już nie.
+System od początku projektowaliśmy z myślą o kolejnych premierach, a druga gra pokazała, ile to naprawdę wymaga.
+Nowe studium przypadku z tymi samymi źródłami wymaga trzech kroków.
+Pierwszym jest utworzenie katalogu \code{collectors/config/<premiera>/} z listą wydarzeń w pliku \code{events.yaml}, z identyfikatorem, nazwą, typem i datą każdego wydarzenia, oraz z listą filmów YouTube w pliku \code{youtube_videos.yaml}; test sprawdza, czy każde wydarzenie przypisane do filmu istnieje na liście wydarzeń.
+Drugim jest uruchamianie kolektorów, wydawcy i odtworzenia z nazwą tego katalogu jako premierą, a w przypadku Steam także z numerem aplikacji w sklepie.
+Trzecim jest przygotowanie zbioru wzorcowego dla nowego tytułu, bo model jest niezależny od premiery, ale ocena jego jakości już nie.
 
-Pliki konfiguracji wydarzeń i filmów są obecnie częścią obrazów kolektorów, więc ich zmiana wymaga przebudowania obrazu.
-Przeniesienie ich do Cloud Storage, z odczytem przy starcie zadania, opisujemy jako kierunek dalszych prac.
+Obrazy kolektorów zawierają konfiguracje wszystkich premier, więc nowy katalog trafia do nich przy przebudowie, którą po scaleniu zmian i tak wykonuje potok \ac{cicd}.
+Gra bez strony w sklepie Steam potrzebuje innego drugiego źródła.
+Dla Bluesky trzeba założyć konto, utworzyć hasło aplikacji i zapisać je w Secret Manager, a dopiero potem włączyć zadanie kolektora zmienną w konfiguracji Terraform, bo Cloud Run sprawdza odwołania do sekretów już przy tworzeniu zadania.
 Sól pseudonimizacji jest wspólna dla projektu i nie może być zmieniana; klucz YouTube Data API jest osobisty dla każdego operatora.
 
 \section{Obsługa operacyjna}
@@ -152,6 +153,7 @@ Okazjonalnie dochodzi do tego trenowanie i wdrożenie nowej wersji modelu.
 Kolektory uruchamia się poleceniem \code{gcloud run jobs execute} z parametrami przekazanymi jako zmienne środowiskowe, jak na listingu~\ref{lst:guide-collect}.
 Kolektor YouTube potrzebuje identyfikatora wydarzenia i okna czasowego.
 Kolektor Steam z identyfikatorem wydarzenia \code{auto} przechodzi całą historię i sam przypisuje recenzje do wydarzeń; pełny zbiór historyczny buduje skrypt \code{collect_history.sh}, który uruchamia wszystkie czternaście przejść opisanych w podrozdziale~\ref{sec:impl-steam}.
+Kolektor Bluesky przyjmuje okno czasowe albo, przy pracy na żywo, długość okna sięgającego wstecz od chwili uruchomienia; harmonogram, który uruchamia go co 15 minut, włącza się zmienną w konfiguracji Terraform.
 Ponowne uruchomienie z tym samym oknem tylko dopisuje nowe paczki do archiwum, a duplikaty usuwa ładowanie do hurtowni, wykonywane przez wydawcę w trybie ładowania.
 
 \begin{lstlisting}[float=hbp, language=bash, caption={Pobranie komentarzy dla jednego wydarzenia i załadowanie archiwum do hurtowni}, label={lst:guide-collect}]
@@ -168,7 +170,7 @@ gcloud run jobs execute co-publisher-dev \
 \label{sec:guide-replay}
 
 Odtworzenie uruchamia się jednym poleceniem, przedstawionym na listingu~\ref{lst:guide-replay}.
-Parametr \code{_MODEL} wybiera klasyfikator: \code{stub} dla deterministycznej zaślepki, przydatnej do sprawdzania potoku bez kosztów modelu, albo \code{vertex} dla modelu na punkcie końcowym.
+Parametr \code{_RELEASE} wybiera premierę, domyślnie pierwszą grę, a parametr \code{_MODEL} klasyfikator: \code{stub} dla deterministycznej zaślepki, przydatnej do sprawdzania potoku bez kosztów modelu, albo \code{vertex} dla modelu na punkcie końcowym.
 Dodatkowe parametry pozwalają ograniczyć odtworzenie do jednego wydarzenia lub okna czasowego, zmienić przyspieszenie, liczbę i typ maszyn albo wyłączyć scalanie wyników.
 Postęp i wynik, łącznie z odciskiem tabeli, widać w dzienniku uruchomienia w konsoli Cloud Build.
 
@@ -177,9 +179,19 @@ gcloud builds triggers run co-replay-dev --region=europe-central2 \
   --branch=main --substitutions=_MODEL=vertex
 \end{lstlisting}
 
-Przed odtworzeniem z prawdziwym modelem trzeba utworzyć punkt końcowy i wdrożyć na nim model, a po odtworzeniu model wycofać.
-Punkt końcowy tworzy Terraform po włączeniu odpowiedniej zmiennej, a wdrożenie i wycofanie wykonuje skrypt \code{nlp/endpoint/register.py}.
-Pusty punkt końcowy nie kosztuje nic, a punkt z wdrożonym modelem nalicza opłatę za każdą godzinę pracy repliki, więc wycofanie modelu jest równie ważne jak zatrzymanie potoku.
+Odtworzenie z prawdziwym modelem wymaga punktu końcowego, który tworzy Terraform po włączeniu odpowiedniej zmiennej.
+Model można wdrożyć na nim ręcznie skryptem \code{nlp/endpoint/register.py} albo przekazać orkiestratorowi parametr \code{_DEPLOY_MODEL} z nazwą modelu w rejestrze; wtedy orkiestrator sam wdraża repliki i wycofuje je po zatrzymaniu potoku.
+Pusty punkt końcowy nie kosztuje nic, a punkt z wdrożonym modelem nalicza opłatę za każdą godzinę pracy repliki, więc przy ręcznym wdrożeniu wycofanie modelu jest równie ważne jak zatrzymanie potoku.
+
+Tryb na żywo uruchamia ten sam wyzwalacz z parametrem \code{_LIVE_MINUTES}, jak na listingu~\ref{lst:guide-live}.
+Wymaga włączonego harmonogramu kolektora Bluesky, bo bez niego archiwum nie rośnie, a wydawca nie ma czego publikować.
+
+\begin{lstlisting}[float=hbp, language=bash, caption={Godzina pracy na żywo dla drugiej gry z modelem wdrażanym przez orkiestrator}, label={lst:guide-live}]
+SUBS=_MODEL=vertex,_RELEASE=gta6,_LIVE_MINUTES=60
+SUBS=$SUBS,_DEPLOY_MODEL=<model>,_VERTEX_MODEL_VERSION=xlmr-sent-v2.1
+gcloud builds triggers run co-replay-dev --region=europe-central2 \
+  --branch=main --substitutions=$SUBS
+\end{lstlisting}
 
 \subsection{Błędne komunikaty i alarmy}
 \label{sec:guide-alarms}

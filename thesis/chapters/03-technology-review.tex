@@ -88,6 +88,7 @@ Widoki autoryzowane mogą czytać tabelę źródłową, do której odbiorca wido
 
 Surowe dane leżą w Cloud Storage, magazynie obiektów rozliczanym za zajmowane miejsce.
 Kod pobierający dane i odtwarzający strumień działa jako zadania Cloud Run Jobs, czyli kontenery uruchamiane na żądanie, które kończą się po wykonaniu pracy.
+Zadanie można też uruchamiać cyklicznie przez Cloud Scheduler, usługę wysyłającą zadane żądanie według harmonogramu w formacie cron~\cite{docscheduler}; z niej korzysta tryb na żywo.
 Widoki raportowe definiujemy w Dataform, narzędziu wbudowanym w BigQuery, w którym widoki opisuje się w plikach SQL z testami poprawności danych~\cite{docdataform}.
 Podobne możliwości daje dbt, ale wymaga osobnego środowiska uruchomieniowego i przechowywania poświadczeń.
 
@@ -105,7 +106,7 @@ Pulumi pozwala opisywać te same zasoby w językach ogólnego przeznaczenia, tak
 AWS CloudFormation działa tylko w chmurze Amazon.
 
 Wybraliśmy Terraform z trzech powodów.
-Ma dojrzałego dostawcę dla Google Cloud, plan zmian dobrze nadaje się do przeglądu w zgłoszeniu zmian, a deklaratywny opis łatwo sparametryzować przedrostkiem nazw, dzięki któremu kolejne studium przypadku dostaje własny komplet zasobów.
+Ma dojrzałego dostawcę dla Google Cloud, plan zmian dobrze nadaje się do przeglądu w zgłoszeniu zmian, a deklaratywny opis łatwo sparametryzować, na przykład nazwą środowiska albo premierą przekazywaną do zadań.
 Zmiany infrastruktury przechodzą przez potok ciągłej integracji i wdrażania (\ac{cicd}) w usłudze Cloud Build, który dla zgłoszenia zmian wylicza plan, a po scaleniu czeka na zatwierdzenie przez człowieka.
 
 \section{Wizualizacja danych}
