@@ -107,7 +107,7 @@ Po uruchomieniu pierwszego pełnego przebiegu podzieliliśmy pozostałą pracę 
     \hline
     Marcin Mazuro     & potok przetwarzania strumieniowego (Apache Beam, Dataflow), wydawca odtworzeń, scalanie wyników i odcisk powtarzalności, odtworzenie jako jedno uruchomienie w Cloud Build, ciągła integracja i wdrażanie, drugie studium przypadku (kolektor Bluesky, wspólny zbiór danych) i tryb na żywo \\
     \hline
-    Oskar Lewandowski & kompletność danych: kolektor recenzji Steam, rozszerzenie zbioru YouTube na pełny cykl życia gry, weryfikacja dat wydarzeń, badania wydajności, skalowalności i kosztów                                      \\
+    Oskar Lewandowski & kompletność danych: kolektor recenzji Steam, rozszerzenie zbioru YouTube na pełny cykl życia gry, weryfikacja dat wydarzeń; badania wydajności, skalowalności i kosztów potoku i modelu wraz z narzędziami do ich prowadzenia                                  \\
     \hline
     Kacper Kozak      & model klasyfikacji wydźwięku (DistilBERT, XLM-RoBERTa), zbiór wzorcowy i ocena, serwer MLflow, punkt końcowy Agent Platform, warstwa raportowa i panel w Data Studio                                       \\
     \hline
@@ -124,7 +124,7 @@ Decyzje zmieniające te ustalenia zapisywaliśmy jako zapisy decyzji architekton
 \section{Struktura pracy}
 \label{sec:intro-structure}
 
-Rozdział~\ref{chap:sentiment} omawia podstawy analizy wydźwięku: przyjętą terminologię, metody klasyfikacji od słownikowych po modele typu transformer oraz badania nad zmianami opinii w czasie wokół wydarzeń.
+Rozdział~\ref{chap:sentiment} omawia podstawy analizy wydźwięku: przyjętą terminologię, metody klasyfikacji od słownikowych po modele typu transformer, badania nad zmianami opinii w czasie wokół wydarzeń oraz istniejące rozwiązania, z którymi porównujemy nasz system.
 Rozdział~\ref{chap:technology} przegląda technologie, z których można zbudować taki system: przetwarzanie strumieniowe, platformy \ac{mlops}, usługi analityczne w chmurze, infrastrukturę jako kod i narzędzia wizualizacji.
 Kończy go zestawienie wybranych narzędzi z uzasadnieniem wyboru.
 
