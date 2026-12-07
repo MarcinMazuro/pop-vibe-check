@@ -194,8 +194,13 @@ I zgadza się: wśród recenzji, którym model przypisał wydźwięk pozytywny a
 Etykieta pozytywna jest bardzo pewna: \qty{98.9}{\percent} recenzji, które model uznał za pozytywne, autor rzeczywiście poleca.
 Z etykietą negatywną jest gorzej.
 Model rozpoznaje jako negatywne \qty{57.6}{\percent} recenzji niepolecających, a połowa jego etykiet negatywnych, \num{7889} z \num{15617}, przypada na recenzje polecające.
-Lektura przykładów sugeruje, że są to w dużej mierze recenzje, w których autor poleca grę, ale opisuje głównie jej wady.
-\todo{Potwierdzić na próbce recenzji (polecające z etykietą neg) i podać 2--3 przykłady.}
+Spodziewaliśmy się, że będą to głównie recenzje, w których autor poleca grę, ale opisuje jej wady.
+Losowa próbka 40 takich recenzji po angielsku (zapytanie z listingu~\ref{lst:q-neg-sample}) pokazała co innego.
+Wady albo wyraźne zastrzeżenia opisuje tylko 8 z nich, na przykład \enquote{One of the best final bosses in terms of lore, yet one of the worst in terms of gameplay}.
+W 10 autor chwali grę słowami o smutku i płaczu (\enquote{I played 45 minutes and I'm already grieving. 10/10}), a w 12 żartem albo ironią (\enquote{As much as I hate to give it to the French... I gotta give it to the French}).
+Pozostałe 10 to zwykłe pochwały, często w trybie rozkazującym, jak \enquote{Stop reading this and go play the game}.
+Model myli się więc przede wszystkim na pochwałach ubranych w słownictwo negatywne, a nie na recenzjach mieszanych.
+\todo{Podział próbki na cztery grupy zrobiono podczas pisania (7.12.2026) i jest ocenną decyzją jednej osoby; przejrzeć próbkę samodzielnie. Próbka obejmuje tylko recenzje angielskie (\num{2711} z \num{7889}).}
 Model jest też ostrożniejszy od autorów: gra ma \qty{94.7}{\percent} rekomendacji, a model uznał za pozytywne \qty{77.3}{\percent} recenzji, większość pozostałych uznając za neutralne.
 
 Ważniejsze od zgodności pojedynczych etykiet jest jednak to, czy model widzi te same zmiany nastrojów co autorzy recenzji.
@@ -512,14 +517,12 @@ Na YouTube każde wydarzenie to inny zestaw filmów, więc część tej zmienno�
 Na wykresie widać też jedną anomalię.
 W tygodniu rozpoczynającym się 24 listopada 2025~r. na Steam napisano \num{30653} recenzje, dziesięć razy więcej niż w sąsiednich tygodniach, ze wskaźnikiem netto \num{0.767}.
 Ten tydzień nie wiąże się z żadnym z dwunastu wydarzeń w konfiguracji, ale ma przyczynę po stronie samego sklepu.
-Od 24 listopada do 1 grudnia 2025~r. trwały nominacje do nagród Steam Awards, a Valve przyznawała za udział odznakę profilu, której kolejne poziomy wymagały między innymi napisania recenzji nominowanej gry.
-\todo{Dodać źródło dat nominacji i zadań odznaki. Strona Steam Awards 2025 w sklepie ich nie podaje; potwierdza je artykuł GamingOnLinux z 25.11.2025 \enquote{Nominations begin for the 2025 Steam Awards}. Do decyzji: czy dodać nominacje jako wydarzenie w collectors/config/events.yaml.}
-Dane godzinowe zgadzają się z tym oknem co do godziny.
+Pod koniec listopada 2025~r. trwały nominacje do nagród Steam Awards, zakończone 1 grudnia, a Valve przyznawała za udział odznakę profilu, której kolejne poziomy wymagały między innymi napisania recenzji nominowanej gry~\cite{squireshand2025steamawards}.
+Dane godzinowe wyznaczają okno nominacji co do godziny.
 24 listopada liczba recenzji wzrosła z około 20 na godzinę do ponad 800 o 18:00 UTC, czyli o 10:00 czasu pacyficznego, a 1 grudnia o tej samej godzinie spadła z powrotem do około 20.
 Recenzje z tego tygodnia wyglądają bardziej na wykonanie zadania niż na zwykłe opinie.
-Grę poleca w nich \qty{99.1}{\percent} autorów, wobec \qty{93.9}{\percent} tydzień wcześniej, \qty{40.8}{\percent} ma mniej niż 20 znaków, wobec \qty{31.7}{\percent}, a najczęstsze treści to \enquote{GOTY}, \enquote{10/10} i \enquote{Absolute cinema}.
+Grę poleca w nich \qty{99.1}{\percent} autorów, wobec \qty{93.9}{\percent} tydzień wcześniej, \qty{40.8}{\percent} ma mniej niż 20 znaków, wobec \qty{31.7}{\percent}, a najczęstsze treści to \enquote{GOTY} (\num{961} recenzji i \num{242} razy \enquote{GOTY 2025}), \enquote{Absolute cinema} (\num{356}) i \enquote{10/10} (\num{205}).
 Taki zalew krótkich, pozytywnych recenzji podnosi wskaźnik tygodnia, ale mówi niewiele o tym, jak nastroje wobec gry się zmieniały.
-\todo{Liczby dzienne i godzinowe policzone podczas pisania (5.12.2026) zapytaniem do tabeli co\_analytics\_dev.events, poza widokami raportowymi; do potwierdzenia.}
 
 Efekt poszczególnych wydarzeń względem tła z tego samego źródła przedstawia rysunek~\ref{fig:event-lift}.
 

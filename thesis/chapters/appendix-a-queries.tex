@@ -7,7 +7,8 @@
 % views only: no author hash, no text).
 
 Zapytania z tego dodatku dają wyniki z podrozdziałów~\ref{sec:eval-weak-labels} i~\ref{sec:eval-case-study}.
-Wszystkie czytają wyłącznie widoki zbioru raportowego, które nie zawierają pseudonimu autora ani treści opinii, a wykonaliśmy je 23 listopada 2026~r. na danych z odtworzenia z 18 października 2026~r.
+Prawie wszystkie czytają wyłącznie widoki zbioru raportowego, które nie zawierają pseudonimu autora ani treści opinii, a wykonaliśmy je 23 listopada 2026~r. na danych z odtworzenia z 18 października 2026~r.
+Wyjątkiem są dwa zapytania z końca dodatku, które potrzebują treści recenzji.
 Zapytanie z listingu~\ref{lst:q-weak} daje macierz z tabeli~\ref{tab:weak-confusion}.
 
 \begin{lstlisting}[float=hbp, language=SQL, caption={Etykiety modelu a rekomendacje autorów recenzji Steam}, label={lst:q-weak}]
@@ -50,4 +51,50 @@ SELECT event_tag, source, records, days,
        ROUND(volume_multiplier, 2) AS vol_mult
 FROM `pop-vibe-check.co_reporting_dev.v_event_lift`
 ORDER BY source, event_tag;
+\end{lstlisting}
+
+Zapytanie z listingu~\ref{lst:q-hourly}, wykonane 7 grudnia 2026~r., daje liczby recenzji Steam na godzinę i udział rekomendacji w okresie nominacji do nagród Steam Awards, opisanym w podrozdziale~\ref{sec:eval-case-study}.
+
+\begin{lstlisting}[float=hbp, language=SQL, caption={Recenzje Steam na godzinę wokół nominacji do Steam Awards}, label={lst:q-hourly}]
+SELECT FORMAT_TIMESTAMP('%F %H', created_utc) AS hour,
+       COUNT(*) AS n,
+       ROUND(AVG(IF(voted_up, 1, 0)), 3) AS thumbs_up_share
+FROM `pop-vibe-check.co_reporting_dev.v_events`
+WHERE source = 'steam'
+  AND created_utc BETWEEN '2025-11-17' AND '2025-12-08'
+GROUP BY 1
+ORDER BY 1;
+\end{lstlisting}
+
+Ostatnie dwa zapytania, wykonane 7 grudnia 2026~r., czytają tabelę zdarzeń zbioru analitycznego, bo tylko ona przechowuje treść recenzji.
+Pobierają wyłącznie treść, język i etykietę, bez pseudonimu autora, a w pracy cytujemy jedynie krótkie fragmenty publicznych recenzji, bez wskazania autorów.
+Zapytania z listingu~\ref{lst:q-text-week} dają udział recenzji krótszych niż 20 znaków i najczęstsze treści w okresie nominacji do Steam Awards, a zapytanie z listingu~\ref{lst:q-neg-sample} losową próbkę recenzji polecających z etykietą negatywną, opisaną w podrozdziale~\ref{sec:eval-weak-labels}.
+
+\begin{lstlisting}[float=hbp, language=SQL, caption={Krótkie recenzje i najczęstsze treści w tygodniu nominacji}, label={lst:q-text-week}]
+SELECT DATE_TRUNC(DATE(created_utc), WEEK(MONDAY)) AS wk,
+       COUNT(*) AS n,
+       ROUND(COUNTIF(CHAR_LENGTH(text) < 20) / COUNT(*), 3) AS short_share
+FROM `pop-vibe-check.co_analytics_dev.events`
+WHERE source = 'steam'
+  AND DATE(created_utc) BETWEEN '2025-11-17' AND '2025-11-30'
+GROUP BY 1
+ORDER BY 1;
+
+SELECT LOWER(TRIM(text)) AS t, COUNT(*) AS n
+FROM `pop-vibe-check.co_analytics_dev.events`
+WHERE source = 'steam'
+  AND DATE(created_utc) BETWEEN '2025-11-24' AND '2025-11-30'
+GROUP BY 1
+ORDER BY 2 DESC
+LIMIT 12;
+\end{lstlisting}
+
+\begin{lstlisting}[float=hbp, language=SQL, caption={Próbka recenzji polecających z etykietą negatywną}, label={lst:q-neg-sample}]
+SELECT language, ROUND(sentiment_score, 3) AS p,
+       SUBSTR(REGEXP_REPLACE(text, r'\s+', ' '), 1, 500) AS t
+FROM `pop-vibe-check.co_analytics_dev.events`
+WHERE source = 'steam' AND voted_up
+  AND sentiment_label = 'neg' AND language = 'en'
+ORDER BY FARM_FINGERPRINT(id)
+LIMIT 40;
 \end{lstlisting}

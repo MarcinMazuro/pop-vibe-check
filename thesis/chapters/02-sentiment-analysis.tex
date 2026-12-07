@@ -114,7 +114,8 @@ Trzy z tych zbiorów (TweetEval, XLM-T i clapAI), uzupełnione o GoEmotions, zł
 Zmniejszaliśmy ją, dodając do danych treningowych oznaczone komentarze z naszego zbioru, a jakość mierzyliśmy wyłącznie na komentarzach z naszego zbioru, odłożonych przed trenowaniem.
 
 Na koniec warto wspomnieć o podejściu, które zyskało popularność w ostatnich latach: klasyfikacji wydźwięku przez duże modele językowe (\ac{llm}) sterowane poleceniem, bez dostrajania.
-\todo{Źródło o klasyfikacji wydźwięku przez LLM bez dostrajania: find-sources.}
+Zhang i współautorzy porównali takie modele z mniejszymi modelami uczonymi na danych z danej dziedziny w 13 zadaniach na 26 zbiorach danych~\cite{zhang2024sentiment}.
+Duże modele dobrze radziły sobie z prostą klasyfikacją wydźwięku i wyraźnie wygrywały, gdy przykładów uczących było niewiele, ale ustępowały w zadaniach wymagających subtelniejszego rozumienia wydźwięku albo odpowiedzi o ustalonej strukturze.
 Nie wybraliśmy go z dwóch powodów.
 Po pierwsze, chcieliśmy sami dostroić, śledzić i wdrożyć własny model, bo ta część projektu wydała nam się najciekawsza i poszerzała zakres pracy o cały cykl życia modelu.
 Po drugie, odpowiedzi modelu zdalnego, którego wersji nie kontrolujemy, trudno uczynić powtarzalnymi.
