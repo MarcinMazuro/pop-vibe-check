@@ -9,7 +9,7 @@ Projekt systemu wyrasta z jednej obserwacji: opinia powinna przejść od źród�
 Każdy etap tej drogi zostawia trwały ślad, z którego można odtworzyć wszystkie następne.
 W tym rozdziale opisujemy architekturę systemu i uzasadnienie każdego jej elementu, logikę odtworzenia, model danych w hurtowni, projekt panelu oraz sposób, w jaki system chroni prywatność autorów opinii.
 
-\section{Architektura}
+\section{Architektura (Marcin Mazuro, Kacper Kozak)}
 \label{sec:design-architecture}
 
 Drogę pojedynczej opinii przez system przedstawia rysunek~\ref{fig:architecture}.
@@ -71,7 +71,7 @@ Odtworzenie traktujemy jako tryb badawczy, z którego pochodzą wszystkie liczby
 Każdy z tych etapów istnieje z konkretnego powodu.
 Poniżej opisujemy te powody, bo bez nich architektura mogłaby wyglądać na nadmiernie rozbudowaną.
 
-\subsection{Dlaczego archiwum obok hurtowni}
+\subsection{Dlaczego archiwum obok hurtowni (Marcin Mazuro)}
 \label{sec:design-archive}
 
 Hurtownia BigQuery jest analitycznym źródłem prawdy, ale nie jedynym trwałym zapisem danych.
@@ -82,7 +82,7 @@ Interfejsy serwisów mogą do tego czasu zniknąć, zmienić się albo wyczerpa�
 Przez archiwum przechodzą też wpisy pobierane na żywo, choć szybciej byłoby wysyłać je z kolektora prosto do kolejki.
 Dzięki temu każde okno pracy na żywo można później odtworzyć i dostać dla niego wynik z odciskiem tabeli.
 
-\subsection{Dlaczego wydawca między hurtownią a kolejką}
+\subsection{Dlaczego wydawca między hurtownią a kolejką (Marcin Mazuro)}
 \label{sec:design-publisher}
 
 Globalna kolejność chronologiczna opinii ze wszystkich źródeł jest wymaganiem, a Pub/Sub sam jej nie zapewnia.
@@ -98,7 +98,7 @@ Strumień wygląda jak żywy, tylko szybszy, a przebieg w czasie jest wciąż te
 W trybie na żywo wydawca nie spowalnia publikacji, bo opinie i tak napływają w rzeczywistym tempie.
 W każdym cyklu publikuje posortowane opinie z okna, które zachodzi o 30 minut na poprzednie, żeby nie pominąć wpisów zaindeksowanych przez serwis z opóźnieniem; powtórzone rekordy usuwa scalanie opisane niżej.
 
-\subsection{Dlaczego tabele lądowania przed tabelami docelowymi}
+\subsection{Dlaczego tabele lądowania przed tabelami docelowymi (Marcin Mazuro)}
 \label{sec:design-landing}
 
 Pub/Sub i Dataflow gwarantują dostarczenie komunikatu co najmniej raz, a nie dokładnie raz.
@@ -107,7 +107,7 @@ Dopiero instrukcja \code{MERGE} przenosi wyniki do tabeli docelowej, zostawiają
 Tak samo działa ładowanie archiwum: pliki trafiają najpierw do tabeli ładowania, a stamtąd, bez duplikatów, do tabeli pośredniej.
 Dzięki temu odtworzenie można powtarzać dowolnie wiele razy, a tabela docelowa nie rośnie.
 
-\subsection{Dlaczego model na zewnątrz potoku}
+\subsection{Dlaczego model na zewnątrz potoku (Kacper Kozak)}
 \label{sec:design-remote-model}
 
 Potok nie zawiera wag modelu.
@@ -117,7 +117,7 @@ Maszyny robocze potoku działają bez publicznych adresów IP i łączą się z 
 Gdybyśmy z kolei wbudowali wagi w obraz potoku, każda zmiana modelu wymagałaby przebudowania obrazu, a obraz rozrósłby się o kilka gigabajtów.
 Punkt końcowy pozwala zmienić model bez dotykania potoku i bez ponownego budowania czegokolwiek.
 
-\subsection{Dlaczego panel czyta widoki, a nie tabele}
+\subsection{Dlaczego panel czyta widoki, a nie tabele (Kacper Kozak)}
 \label{sec:design-views}
 
 Panel ma jedno źródło danych dla każdego widoku w zbiorze raportowym.
@@ -125,7 +125,7 @@ Widoki zawierają gotowe miary, zdefiniowane w języku \ac{sql} i sprawdzane tes
 Dzięki temu liczba na wykresie zawsze zgadza się z wynikiem zapytania.
 Widoki są też granicą prywatności: nie zawierają pseudonimu autora ani treści opinii, a osoba oglądająca panel nie ma dostępu do tabeli zdarzeń.
 
-\subsection{Wdrożenie i komponenty}
+\subsection{Wdrożenie i komponenty (Marcin Mazuro)}
 \label{sec:design-deployment}
 
 Rysunek~\ref{fig:deployment} pokazuje rozmieszczenie komponentów w chmurze.
@@ -154,7 +154,7 @@ Podział na podsystemy i przepływ danych między nimi przedstawia rysunek~\ref{
   \label{fig:components}
 \end{figure}
 
-\section{Logika odtworzenia}
+\section{Logika odtworzenia (Marcin Mazuro)}
 \label{sec:design-replay}
 
 Odtworzenie jest operacją, wokół której zbudowany jest cały system, więc jego logikę zaprojektowaliśmy szczególnie starannie.
@@ -200,7 +200,7 @@ Przed zatrzymaniem orkiestrator czeka więc, aż liczba wierszy w tabeli lądowa
 Gwarancję, której tryb na żywo nie daje, zapewnia późniejsze odtworzenie tego samego okna z archiwum.
 Dlatego oba tryby się uzupełniają: tryb na żywo mówi, co dzieje się teraz, a odtworzenie daje wynik, którego możemy bronić.
 
-\section{Model danych}
+\section{Model danych (Marcin Mazuro)}
 \label{sec:design-data-model}
 
 Hurtownia ma dwa zbiory danych: analityczny, z tabelami, i raportowy, z widokami.
@@ -259,7 +259,7 @@ Widoki są autoryzowane na zbiorze analitycznym jako całości, więc mogą czyt
   \end{tabular}
 \end{table}
 
-\section{Projekt interfejsu użytkownika}
+\section{Projekt interfejsu użytkownika (Kacper Kozak)}
 \label{sec:design-ui}
 
 Panel składa się z trzech stron, odpowiadających trzem przypadkom użycia analityka.
@@ -283,7 +283,7 @@ Pozostałe części raportu pokazujemy w podrozdziale~\ref{sec:guide-dashboard}.
   \label{fig:ui-overview}
 \end{figure}
 
-\section{Prywatność i bezpieczeństwo}
+\section{Prywatność i bezpieczeństwo (Oskar Lewandowski)}
 \label{sec:design-privacy}
 
 Identyfikatory autorów opinii, takie jak nazwa kanału YouTube czy numer konta Steam, są danymi osobowymi w rozumieniu \ac{rodo}~\cite{rodo2016}.

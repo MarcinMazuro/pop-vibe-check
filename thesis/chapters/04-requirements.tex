@@ -12,7 +12,7 @@ Zaczynamy od studium przypadku, bo to ono wyznaczyło większość wymagań: lic
 Dalej opisujemy źródła opinii, użytkowników systemu, wymagania funkcjonalne i niefunkcjonalne, a na końcu model przypadków użycia i model klas dziedziny.
 Wymagania i modele opracowaliśmy jesienią 2026~r. w formie dokumentacji projektowej, a tutaj przedstawiamy je w skróconej postaci.
 
-\section{Studium przypadku i oś wydarzeń}
+\section{Studium przypadku i oś wydarzeń (Oskar Lewandowski)}
 \label{sec:req-case-study}
 
 Studium przypadku jest gra \enquote{Clair Obscur: Expedition 33} francuskiego studia Sandfall Interactive, wydana przez Kepler Interactive~\cite{kepler2025clairobscur}.
@@ -106,7 +106,7 @@ Trzy ostatnie okna zachodzą na siebie, dlatego każda opinia trafia do wydarzen
 Cztery daty w konfiguracji, w tym datę zwiastuna premierowego~\cite{rockstargta6launchtrailer}, wzięliśmy najpierw z doniesień prasowych i oznaczyliśmy do sprawdzenia.
 W grudniu 2026~r. potwierdziliśmy wszystkie cztery w kilku niezależnych relacjach prasowych z tamtych dni.
 
-\section{Źródła danych}
+\section{Źródła danych (Oskar Lewandowski, Marcin Mazuro)}
 \label{sec:req-sources}
 
 Pierwotny projekt zakładał dwa źródła: komentarze z serwisu YouTube i wpisy z serwisu Reddit.
@@ -114,7 +114,7 @@ Dwa źródła nie były wyborem przypadkowym.
 Głównym argumentem za odtwarzaniem strumienia w globalnej kolejności chronologicznej jest to, że opinie przychodzą z niezależnych serwisów, z różnymi zegarami; przy jednym źródle ten mechanizm działałby, ale niczego by nie dowodził.
 Ostatecznie system korzysta z trzech źródeł: komentarzy YouTube dla obu gier, recenzji Steam dla pierwszej i wpisów z serwisu Bluesky dla drugiej.
 
-\subsection{YouTube}
+\subsection{YouTube (Oskar Lewandowski)}
 \label{sec:req-youtube}
 
 Komentarze pobieramy przez YouTube Data API w wersji~3, metodą \code{commentThreads.list}, która zwraca komentarze najwyższego poziomu wraz z odpowiedziami~\cite{docyoutubecommentthreads}.
@@ -124,7 +124,7 @@ Zamiast wyszukiwać filmy automatycznie, utrzymujemy ręcznie dobraną listę 23
 Każdy identyfikator filmu przed dodaniem do listy sprawdziliśmy przez API, łącznie z kanałem, datą publikacji i liczbą komentarzy.
 Kolektor pobiera komentarze spod filmów przypisanych do wydarzenia i zostawia tylko te, które opublikowano w zadanym oknie czasowym.
 
-\subsection{Reddit: odmowa dostępu}
+\subsection{Reddit: odmowa dostępu (Oskar Lewandowski)}
 \label{sec:req-reddit}
 
 Kolektor serwisu Reddit napisaliśmy w czerwcu 2026~r., razem z kolektorem YouTube, zgodnie z dokumentacją uwierzytelniania OAuth tego serwisu.
@@ -133,7 +133,7 @@ Pobieranie danych z pominięciem oficjalnego interfejsu odrzuciliśmy, bo narusz
 Rozważaliśmy też serwis X, ale jego bezpłatny dostęp do interfejsu nie pozwalał na pobieranie danych w potrzebnej skali.
 Kod kolektora Reddit pozostał w repozytorium, kompletny i przetestowany, jako dowód wykonanej pracy i gotowe rozwiązanie na wypadek, gdyby dostęp kiedyś się pojawił.
 
-\subsection{Steam}
+\subsection{Steam (Oskar Lewandowski)}
 \label{sec:req-steam}
 
 Drugim źródłem zostały recenzje gry w sklepie Steam, co zapisaliśmy w decyzji architektonicznej z 20 września 2026~r.
@@ -147,7 +147,7 @@ Schemat danych pasował bez zmian do naszego formatu rekordu.
 Najważniejsze było jednak pole \code{voted_up}, czyli deklaracja autora, czy poleca grę.
 Daje ono słabą etykietę dla każdej recenzji, której ani YouTube, ani Reddit nie oferowały.
 
-\subsection{Bluesky}
+\subsection{Bluesky (Marcin Mazuro)}
 \label{sec:req-bluesky}
 
 Gra \enquote{Grand Theft Auto VI} ukazała się tylko na konsolach, więc nie ma strony w sklepie Steam ani recenzji, które mógłby pobrać nasz kolektor.
@@ -164,7 +164,7 @@ Czat serwisu Twitch nie ma historii, a krótkie wiadomości mówią niewiele o w
 Przed decyzją sprawdziliśmy, czy wpisów jest dość: w każdej z próbnych godzin, dwa dni po premierze, w dniu drugiego zwiastuna w maju 2025~r. i w dniu pierwszego zwiastuna w grudniu 2023~r., pierwsza strona wyników miała komplet stu wpisów.
 Bluesky ma jedną wadę w porównaniu ze Steam: wpisy nie zawierają deklaracji autora, więc dla drugiej gry nie mamy słabych etykiet.
 
-\subsection{Wspólny format rekordu}
+\subsection{Wspólny format rekordu (Marcin Mazuro)}
 \label{sec:req-record}
 
 Wszystkie kolektory zapisują opinie w jednym formacie, przedstawionym w tabeli~\ref{tab:record-schema}.
@@ -208,7 +208,7 @@ Dzięki temu dalsze etapy przetwarzania nie wiedzą i nie muszą wiedzieć, z kt
   \end{tabular}
 \end{table}
 
-\section{Interesariusze i użytkownicy}
+\section{Interesariusze i użytkownicy (Kacper Kozak)}
 \label{sec:req-users}
 
 Interesariuszami projektu są uczelnia, w imieniu której zakres prac zatwierdza promotor, przyszli odbiorcy wyników, zespół projektowy oraz, jako źródła wymagań nieosobowych, akty prawne i regulaminy serwisów, z których pochodzą dane.
@@ -223,7 +223,7 @@ Operator systemu jest członkiem zespołu, który uruchamia pobieranie danych i 
 Specjalista uczenia maszynowego odpowiada za zbiór wzorcowy, trenowanie, ocenę i wdrażanie kolejnych wersji modelu.
 Poza ludźmi system współpracuje z pięcioma systemami zewnętrznymi: YouTube Data API, serwisem recenzji Steam, wyszukiwarką serwisu Bluesky, narzędziem Data Studio i serwisem GitHub, w którym przechowujemy kod i który uruchamia automatyczne sprawdzanie zmian.
 
-\section{Wymagania funkcjonalne}
+\section{Wymagania funkcjonalne (Oskar Lewandowski)}
 \label{sec:req-functional}
 
 Dwadzieścia wymagań funkcjonalnych podzieliliśmy na pięć grup, odpowiadających podsystemom.
@@ -261,7 +261,7 @@ Dwa wymagania doszły później.
 Drugie z nich doprecyzowaliśmy 22 listopada: na początek wystarczy tania demonstracja, czyli kolektor uruchamiany według harmonogramu i potok działający przez godzinę.
 Stale działający potok to osobna decyzja z osobnym budżetem, bo wszystkie zabezpieczenia kosztowe w projekcie istnieją po to, żeby zadanie strumieniowe nie działało bez końca.
 
-\section{Wymagania niefunkcjonalne}
+\section{Wymagania niefunkcjonalne (Oskar Lewandowski)}
 \label{sec:req-nonfunctional}
 
 Wymagania niefunkcjonalne zestawia tabela~\ref{tab:nonfunctional-requirements}.
@@ -306,7 +306,7 @@ Trzecim jest raport jakości modelu na części kontrolnej zbioru wzorcowego i n
 Czwartym jest zgodność infrastruktury z kodem: plan zmian Terraform nie wykazuje różnic względem działającego środowiska.
 Do każdego z tych kryteriów wracamy w rozdziale~\ref{chap:evaluation}.
 
-\section{Model przypadków użycia}
+\section{Model przypadków użycia (Kacper Kozak)}
 \label{sec:req-use-cases}
 
 Wymagania funkcjonalne sformalizowaliśmy w postaci 33 przypadków użycia w ujednoliconym języku modelowania (\ac{uml}), po jednym diagramie dla każdego podsystemu; trzydziesty czwarty, uruchomienie pracy na żywo, dopisaliśmy po rozszerzeniu zakresu.
@@ -346,9 +346,7 @@ Przypadek uogólniony przeglądu wyników ma trzy specjalizacje, odpowiadające 
   \label{fig:uc-analytics}
 \end{figure}
 
-\todo[inline]{Diagramy przypadków użycia dla podsystemów pozyskiwania danych i infrastruktury oraz trzy diagramy sekwencji są w dokumentacji PAI (model przypadków użycia); zdecydować, czy dodać je tu, czy w dodatku.}
-
-\section{Model klas dziedziny}
+\section{Model klas dziedziny (Kacper Kozak)}
 \label{sec:req-class-model}
 
 Model klas opisuje dziedzinę problemu, a nie kod.

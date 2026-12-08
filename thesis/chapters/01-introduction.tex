@@ -16,7 +16,7 @@ Takich zmian nie widać, czytając pojedyncze komentarze.
 Do opisanych wyżej liczb potrzeba było zebrać ponad \num{260000} opinii w kilkudziesięciu językach, nadać każdej etykietę wydźwięku i ułożyć je na osi czasu obok dat zapowiedzi, premiery, kontrowersji i nagród.
 Niniejsza praca opisuje system, który robi to automatycznie, w chmurze obliczeniowej, i w taki sposób, aby każdy wynik dało się powtórzyć.
 
-\section{Problem}
+\section{Problem (Oskar Lewandowski)}
 \label{sec:intro-problem}
 
 Analiza wydźwięku, nazywana też analizą sentymentu, jest jednym z najlepiej opisanych zadań przetwarzania języka naturalnego (\ac{nlp})~\cite{pang2008opinion,liu2015sentiment}.
@@ -46,7 +46,7 @@ Piąty kłopot to koszt.
 Zadanie przetwarzania strumieniowego w chmurze nalicza opłaty przez cały czas działania, a model językowy serwowany przez punkt końcowy kosztuje kilkadziesiąt groszy za każdą godzinę pracy maszyny.
 Studencki projekt z miesięcznym budżetem rzędu 50~zł musi więc uruchamiać drogie zasoby tylko na czas obliczeń i umieć je wyłączyć nawet wtedy, gdy coś pójdzie nie tak.
 
-\section{Motywacja}
+\section{Motywacja (Oskar Lewandowski)}
 \label{sec:intro-motivation}
 
 Z wyników takiego systemu mogą korzystać wydawcy i działy marketingu, które chcą wiedzieć, jak odbiorcy przyjęli zwiastun, premierę albo komunikat kryzysowy.
@@ -66,7 +66,7 @@ Wszystkie zasoby chmurowe są opisane kodem, a każda premiera ma własny katalo
 Drugie studium przypadku, gra \enquote{Grand Theft Auto VI} wydana 19 listopada 2026~r., wymagało nowej konfiguracji, nowego kolektora i jednej kolumny w schemacie danych, a nie przepisania systemu.
 Kod projektu jest publiczny~\cite{popvibecheck}.
 
-\section{Cel i zakres pracy}
+\section{Cel i zakres pracy (Oskar Lewandowski)}
 \label{sec:intro-goal}
 
 Celem pracy jest zaprojektowanie, implementacja i ocena systemu, który pobiera publiczne opinie o premierze dzieła popkulturowego z wielu źródeł, przetwarza je jako chronologiczny strumień, odtworzony z archiwum albo napływający na bieżąco, klasyfikuje ich wydźwięk wielojęzycznym modelem językowym zarządzanym zgodnie z praktykami \ac{mlops} i pokazuje zmiany nastrojów w czasie na panelu analitycznym, a wszystko to na platformie Google Cloud Platform (\ac{gcp}).
@@ -87,7 +87,7 @@ Wszystkie liczby w pracy pochodzą z odtworzeń, bo tylko one dają dla ustalone
 Tryb na żywo pokazaliśmy w godzinnej demonstracji na wpisach z serwisu Bluesky, a stale działający potok wymagałby osobnej decyzji o budżecie.
 Dla drugiej gry nie mamy zbioru wzorcowego, więc jej wyniki są pomiarem tym samym modelem, bez osobnej oceny jakości.
 
-\section{Podział pracy w zespole}
+\section{Podział pracy w zespole (Kacper Kozak)}
 \label{sec:intro-team}
 
 Praca powstała w zespole trzyosobowym.
@@ -112,14 +112,14 @@ Po uruchomieniu pierwszego pełnego przebiegu podzieliliśmy pozostałą pracę 
   \end{tabular}
 \end{table}
 
-\todo[inline]{Sprawdzić i uzupełnić podział: tabela powstała na podstawie ścieżek A, B i C z docs/phase-1-plan.md oraz właścicieli dokumentów wydajnościowych. Zgodnie z zasadami redakcji nazwiska autorów trzeba też wpisać w nagłówki podrozdziałów, które każdy z nas napisał.}
+Autora każdego podrozdziału podajemy w jego nagłówku.
 
 Ścieżki łączyły dwa ustalone na początku kontrakty.
 Pierwszy to interfejs klasyfikatora, dzięki któremu potok mógł działać z deterministyczną zaślepką, zanim powstał prawdziwy model.
 Drugi to wspólny format rekordu opinii, dzięki któremu potok nie zależy od tego, z którego serwisu opinia pochodzi.
 Decyzje zmieniające te ustalenia zapisywaliśmy jako zapisy decyzji architektonicznych (\ac{adr}) w repozytorium.
 
-\section{Struktura pracy}
+\section{Struktura pracy (Kacper Kozak)}
 \label{sec:intro-structure}
 
 Rozdział~\ref{chap:sentiment} omawia podstawy analizy wydźwięku: przyjętą terminologię, metody klasyfikacji od słownikowych po modele typu transformer oraz badania nad zmianami opinii w czasie wokół wydarzeń.

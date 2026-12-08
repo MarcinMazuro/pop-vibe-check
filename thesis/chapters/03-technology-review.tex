@@ -12,7 +12,7 @@ W tym rozdziale porównujemy najważniejsze z nich, a na końcu zestawiamy narz�
 Ramą dla całego przeglądu jest decyzja, by system działał na platformie Google Cloud, z wykorzystaniem usług zarządzanych.
 Tam, gdzie ta decyzja przesądzała o wyborze, piszemy o tym wprost.
 
-\section{Przetwarzanie strumieniowe}
+\section{Przetwarzanie strumieniowe (Marcin Mazuro)}
 \label{sec:tech-streaming}
 
 Przetwarzanie wsadowe zakłada, że zbiór danych jest skończony i znany w chwili rozpoczęcia obliczeń.
@@ -56,7 +56,7 @@ W Kafce wymagałoby to jednej partycji, w Pub/Sub jednego klucza porządkująceg
 Wybraliśmy drugą możliwość i to rozwiązanie ma konsekwencje dla wydajności, które mierzymy w rozdziale~\ref{chap:evaluation}.
 Za Pub/Sub przemawiało to, że nie wymaga utrzymywania brokerów, jest rozliczany za przesłane dane i współpracuje z Dataflow bez dodatkowej konfiguracji.
 
-\section{MLOps i zarządzanie cyklem życia modeli}
+\section{MLOps i zarządzanie cyklem życia modeli (Kacper Kozak)}
 \label{sec:tech-mlops}
 
 Sculley i współautorzy z Google opisali system uczący się jako niewielki fragment kodu modelu otoczony dużą ilością kodu do zbierania danych, konfiguracji, monitorowania i serwowania, w którym łatwo zaciągnąć dług techniczny~\cite{sculley2015hidden}.
@@ -73,7 +73,7 @@ Wybraliśmy MLflow, bo jest niezależny od dostawcy chmury, wymaga najmniej infr
 Do trenowania i serwowania użyliśmy natomiast usług Agent Platform: środowiska notatników Workbench, rejestru modeli i punktu końcowego, który udostępnia model przez sieć~\cite{docvertexdeploy}.
 Usługi te nosiły wcześniej nazwę Vertex AI i od niej pochodzi identyfikator \code{vertex}, którego używamy w kodzie projektu.
 
-\section{Usługi chmurowe do analityki danych}
+\section{Usługi chmurowe do analityki danych (Oskar Lewandowski)}
 \label{sec:tech-cloud}
 
 Chmura obliczeniowa w ujęciu NIST to model, w którym zasoby obliczeniowe udostępnia się na żądanie, przez sieć, z rozliczeniem za faktyczne zużycie i z możliwością szybkiego zwiększania i zmniejszania skali~\cite{mell2011nist}.
@@ -95,7 +95,7 @@ Podobne możliwości daje dbt, ale wymaga osobnego środowiska uruchomieniowego 
 Region przetwarzania, \code{europe-central2} w Warszawie, wybraliśmy ze względu na ochronę danych.
 Pseudonimy autorów i treści opinii nie opuszczają Unii Europejskiej, co upraszcza zgodność z ogólnym rozporządzeniem o ochronie danych (\ac{rodo})~\cite{rodo2016}.
 
-\section{Infrastruktura jako kod}
+\section{Infrastruktura jako kod (Marcin Mazuro)}
 \label{sec:tech-iac}
 
 Infrastruktura jako kod (\ac{iac}) to praktyka, w której zasoby, sieci i uprawnienia opisuje się w plikach tekstowych przechowywanych w repozytorium i stosuje automatycznie, zamiast klikać je w konsoli~\cite{morris2021infrastructure}.
@@ -109,7 +109,7 @@ Wybraliśmy Terraform z trzech powodów.
 Ma dojrzałego dostawcę dla Google Cloud, plan zmian dobrze nadaje się do przeglądu w zgłoszeniu zmian, a deklaratywny opis łatwo sparametryzować, na przykład nazwą środowiska albo premierą przekazywaną do zadań.
 Zmiany infrastruktury przechodzą przez potok ciągłej integracji i wdrażania (\ac{cicd}) w usłudze Cloud Build, który dla zgłoszenia zmian wylicza plan, a po scaleniu czeka na zatwierdzenie przez człowieka.
 
-\section{Wizualizacja danych}
+\section{Wizualizacja danych (Kacper Kozak)}
 \label{sec:tech-visualisation}
 
 Panel analityczny ma pozwolić odbiorcy w kilka sekund odczytać, jak zmieniały się nastroje, i nie wprowadzać go w błąd.
@@ -122,7 +122,7 @@ Grafana jest nastawiona na szeregi czasowe i monitorowanie systemów, a Power BI
 Streamlit pozwala zbudować panel jako aplikację w języku Python.
 Z tej możliwości skorzystaliśmy przejściowo: aplikacja działała w Cloud Run za usługą Identity-Aware Proxy (\ac{iap}), dopóki 2 listopada 2026~r. nie zastąpił jej raport w Data Studio.
 
-\section{Zestawienie wybranych technologii}
+\section{Zestawienie wybranych technologii (Oskar Lewandowski)}
 \label{sec:tech-summary}
 
 Tabela~\ref{tab:tech-summary} zestawia wybrane technologie z rozważanymi alternatywami i główną przyczyną wyboru.
