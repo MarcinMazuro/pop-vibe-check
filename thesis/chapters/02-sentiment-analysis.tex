@@ -141,7 +141,7 @@ Recenzje gier w sklepie Steam badali Lin i współautorzy, traktując je jako ź
 Dla nas Steam ma jeszcze jedną zaletę, opisaną w poprzednim podrozdziale: autor recenzji sam deklaruje, czy poleca grę.
 Pozwala to sprawdzić model na całym zbiorze, a nie tylko na kilkuset ręcznie oznaczonych opiniach.
 
-\section{Istniejące rozwiązania}
+\section{Istniejące rozwiązania (Oskar Lewandowski)}
 \label{sec:sentiment-existing}
 
 Śledzenie nastrojów wokół premiery nie jest problemem nowym i istnieją narzędzia, które rozwiązują go w części albo w całości.
@@ -149,26 +149,26 @@ Dzielimy je na cztery grupy: podsumowania ocen w samych serwisach, komercyjne na
 Tabela~\ref{tab:existing-solutions} zestawia, co daje każda z grup i czego brakuje jej z punktu widzenia naszego problemu.
 
 Najprostszym źródłem wiedzy o odbiorze gry jest sam sklep Steam.
-Na stronie produktu wyświetla dwie zbiorcze oceny, z ostatnich 30 dni i z całego okresu, wyliczone z liczby recenzji pozytywnych i negatywnych\todo{Źródło: Steamworks Documentation, \enquote{User Reviews} (do dodania w Zotero).}.
+Na stronie produktu wyświetla dwie zbiorcze oceny, z ostatnich 30 dni i z całego okresu, wyliczone z liczby recenzji pozytywnych i negatywnych~\cite{docsteamuserreviews}.
 Ocena opiera się na deklaracji autora, a nie na treści recenzji, obejmuje jeden serwis i powstaje dopiero wtedy, gdy gracze mają dostęp do gry, więc nic nie mówi o odbiorze zapowiedzi i zwiastunów.
 
 Drugą grupę tworzą komercyjne narzędzia do monitorowania mediów społecznościowych (ang. \textit{social listening}).
-Obejmują one cały proces analityki mediów społecznościowych, który Stieglitz i współautorzy dzielą na cztery etapy: wyszukanie danych, ich zebranie, przygotowanie i analizę\todo{Źródło: stieglitz2018social (do dodania w Zotero).}.
-Przykładem jest Talkwalker, który według opisu producenta śledzi ponad dziesięć serwisów społecznościowych, a także portale informacyjne, blogi, fora i recenzje, analizuje wydźwięk w ponad 127 językach i na bieżąco powiadamia o nagłych zmianach\todo{Źródło: Talkwalker, \enquote{Social media listening} (do dodania w Zotero).}.
+Obejmują one cały proces analityki mediów społecznościowych, który Stieglitz i współautorzy dzielą na cztery etapy: wyszukanie danych, ich zebranie, przygotowanie i analizę~\cite{stieglitz2018social}.
+Przykładem jest Talkwalker, który według opisu producenta śledzi ponad dziesięć serwisów społecznościowych, a także portale informacyjne, blogi, fora i recenzje, analizuje wydźwięk w ponad 127 językach i na bieżąco powiadamia o nagłych zmianach~\cite{doctalkwalker}.
 Zakresem źródeł i pracą ciągłą takie narzędzia znacznie przewyższają nasz system.
 Są jednak komercyjne, a model klasyfikacji i zebrane dane pozostają po stronie dostawcy, więc użytkownik nie może sprawdzić, jak policzono wynik, ani przeliczyć historii po zmianie metody.
 
 Trzecią grupą są gotowe interfejsy do klasyfikacji wydźwięku udostępniane przez dostawców chmury.
-Cloud Natural Language API firmy Google zwraca dla tekstu dwie liczby, \code{score} i \code{magnitude}, z których dodatnia wartość pierwszej oznacza wydźwięk pozytywny\todo{Źródło: Google Cloud, \enquote{Analyzing Sentiment} (do dodania w Zotero).}.
-Amazon Comprehend przypisuje tekstowi jedną z czterech klas: pozytywną, negatywną, neutralną albo mieszaną\todo{Źródło: AWS, \enquote{Sentiment -- Amazon Comprehend} (do dodania w Zotero).}.
+Cloud Natural Language API firmy Google zwraca dla tekstu dwie liczby, \code{score} i \code{magnitude}, z których dodatnia wartość pierwszej oznacza wydźwięk pozytywny~\cite{docgcpnlsentiment}.
+Amazon Comprehend przypisuje tekstowi jedną z czterech klas: pozytywną, negatywną, neutralną albo mieszaną~\cite{docawscomprehend}.
 Takie usługi zastępują jednak tylko model, a pozyskanie danych, przetwarzanie strumieniowe, przechowywanie i prezentację wyników trzeba zbudować samodzielnie.
 Z naszego punktu widzenia ważniejsze jest to, że wersją modelu zarządza dostawca, a powtarzalność przetwarzania jest jednym z naszych wymagań (podrozdział~\ref{sec:req-nonfunctional}).
 Własny model z rejestru modeli możemy w każdej chwili wdrożyć ponownie w tej samej wersji (podrozdział~\ref{sec:impl-nlp}).
 
 Czwartą grupę stanowią systemy opisane w literaturze.
-Wang i współautorzy zbudowali system, który w czasie rzeczywistym analizował wydźwięk całego ruchu na Twitterze dotyczącego kandydatów w wyborach prezydenckich w Stanach Zjednoczonych w 2012~r.\todo{Źródło: wang2012system (do dodania w Zotero).}
-TwitInfo przedstawia wpisy o wydarzeniu na osi czasu, algorytmem strumieniowym wykrywa szczyty aktywności, opisuje je słowami z wpisów i pokazuje zbiorczy wydźwięk, co w dużej mierze odpowiada naszemu panelowi\todo{Źródło: marcus2011twitinfo (do dodania w Zotero).}.
-Bifet i Frank badali z kolei klasyfikację wydźwięku na strumieniu wpisów z Twittera\todo{Źródło: bifet2010sentiment (do dodania w Zotero).}.
+Wang i współautorzy zbudowali system, który w czasie rzeczywistym analizował wydźwięk całego ruchu na Twitterze dotyczącego kandydatów w wyborach prezydenckich w Stanach Zjednoczonych w 2012 roku~\cite{wang2012system}.
+TwitInfo przedstawia wpisy o wydarzeniu na osi czasu, algorytmem strumieniowym wykrywa szczyty aktywności, opisuje je słowami z wpisów i pokazuje zbiorczy wydźwięk, co w dużej mierze odpowiada naszemu panelowi~\cite{marcus2011twitinfo}.
+Bifet i Frank badali z kolei klasyfikację wydźwięku na strumieniu wpisów z Twittera~\cite{bifet2010sentiment}.
 Wszystkie trzy prace korzystają z jednego serwisu, a pierwsza dotyczy też jednego tematu.
 
 \begin{table}[hbp]
