@@ -11,7 +11,7 @@ Ten rozdział opisuje, jak zbudowaliśmy system, i nie pomija tego, co po drodze
 Wiele decyzji z poprzedniego rozdziału wygląda na oczywiste dopiero z perspektywy problemów, które je wymusiły.
 Zaczynamy od struktury repozytorium i konwencji, następnie opisujemy infrastrukturę, pozyskiwanie danych, odtwarzanie strumienia, potok przetwarzania, model językowy ze środowiskiem \ac{mlops} i warstwę raportową.
 
-\section{Struktura repozytorium i konwencje}
+\section{Struktura repozytorium i konwencje (Oskar Lewandowski)}
 \label{sec:impl-repository}
 
 Cały system mieszka w jednym publicznym repozytorium~\cite{popvibecheck}.
@@ -54,7 +54,7 @@ Każda zmiana trafia do gałęzi głównej przez zgłoszenie zmian z przeglądem
 Decyzje, które zmieniają ustalenia projektowe, zapisujemy jako \ac{adr}; w repozytorium jest ich sześć: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform, serwer MLflow w Cloud Run, Bluesky jako drugie źródło dla drugiej gry oraz wspólny zbiór danych dla wszystkich premier.
 Każda faza projektu kończyła się dokumentem opisującym, co zbudowano, co zweryfikowano i co nie zadziałało; z tych dokumentów pochodzi większość opisanych niżej faktów.
 
-\section{Infrastruktura i ciągłe wdrażanie}
+\section{Infrastruktura i ciągłe wdrażanie (Marcin Mazuro)}
 \label{sec:impl-infrastructure}
 
 Infrastrukturę opisuje 15 modułów Terraform, złożonych w kompozycji środowiska \code{terraform/envs/dev}.
@@ -88,9 +88,14 @@ Moduł monitorowania wysyła powiadomienia e-mail o błędzie zadania potoku, o 
 Budżet miesięczny środowiska wynosił 50~zł, z powiadomieniami po przekroczeniu 50, 90, 100 i \qty{120}{\percent} tej kwoty.
 11 października 2026~r. przenieśliśmy projekt na konto rozliczeniowe jednego z członków zespołu.
 Raport rozliczeń tego konta obejmuje więc wydatki dopiero od tej daty, a wcześniejsze koszty możemy tylko oszacować z cennika i czasu działania zasobów.
-\todo{Uzupełnić łączny koszt projektu w chmurze (z rozliczeń konta).}
+Od 11 października do 8 grudnia 2026~r. projekt zużył według tego raportu zasoby warte \num{344.03}~zł.
+Najwięcej kosztowały maszyna Workbench (\num{124.95}~zł do jej usunięcia 3 listopada), Vertex AI (\num{96.92}~zł), baza Cloud SQL serwera MLflow (\num{59.60}~zł) i Dataflow (\num{32.42}~zł), a pozostałe siedem usług razem \num{30.14}~zł.
+Koszty sprzed 11 października oszacowaliśmy na około 590~zł, mnożąc czas pracy zasobów, odczytany z MLflow, metryk i historii zadań, przez ceny katalogowe dla regionu warszawskiego.
+Złożyły się na nie głównie udostępnianie modelu (około 260~zł), dyski maszyny uczącej (około 140~zł) i trzy treningi modeli (około 170~zł).
+Sam punkt końcowy modelu, pozostawiony po wrześniowym przetwarzaniu na cztery dni bez żadnych zapytań, kosztował około 240~zł.
+Do 8 grudnia projekt kosztował więc łącznie około 930~zł.
 
-\section{Pozyskiwanie danych}
+\section{Pozyskiwanie danych (Oskar Lewandowski, Marcin Mazuro)}
 \label{sec:impl-collection}
 
 Kolektory są zadaniami Cloud Run Jobs, uruchamianymi przez operatora albo, w przypadku Bluesky, przez harmonogram, z parametrami: identyfikatorem wydarzenia i oknem czasowym.
@@ -108,7 +113,7 @@ Funkcja odmawia działania, gdy brakuje soli, bo skrót bez soli dałoby się od
   label={lst:author-hash},
 ]{../collectors/common/author_hash.py}
 
-\subsection{Kolektor YouTube}
+\subsection{Kolektor YouTube (Oskar Lewandowski)}
 \label{sec:impl-youtube}
 
 Kolektor YouTube przegląda filmy przypisane do wydarzenia, pobiera dla każdego wątki komentarzy wraz z odpowiedziami i zostawia tylko te opublikowane w oknie czasowym.
@@ -130,7 +135,7 @@ Dla drugiej gry lista obejmuje dziewięć filmów z okresu premiery: zwiastun pr
 Dwóch oficjalnych zwiastunów nie pobraliśmy, bo każdy z nich ma setki tysięcy komentarzy, a ich pobranie kosztowałoby więcej niż cały dzienny limit.
 Pierwszy przebieg dla tej gry przejrzał wszystkie filmy z listy, łącznie z pierwszym zwiastunem, i przez 40 minut zużywał limit na komentarze spoza okna; od tego czasu przebieg można zawęzić do wybranych filmów.
 
-\subsection{Kolektor Steam}
+\subsection{Kolektor Steam (Oskar Lewandowski)}
 \label{sec:impl-steam}
 
 Kolektor Steam jest prostszy, bo nie potrzebuje klucza ani biblioteki klienckiej.
@@ -184,7 +189,7 @@ Nie było zduplikowanych identyfikatorów, niepoprawnych pseudonimów ani dat z 
 Wykryliśmy natomiast trzy grupy rekordów, które mogły zatrzymać przetwarzanie: 816 recenzji składających się z samych białych znaków, \num{14350} recenzji dłuższych niż \num{1000} znaków, czyli \qty{5.4}{\percent}, oraz \num{11277} recenzji o długości od jednego do trzech znaków, na przykład \enquote{gg} albo pojedyncze emoji.
 Pierwsze dwie grupy wymagały zmian w kliencie modelu, opisanych w podrozdziale~\ref{sec:impl-nlp}; trzecią przetwarzamy normalnie, bo niska pewność modelu na takim tekście jest informacją, a nie szumem.
 
-\subsection{Kolektor Bluesky}
+\subsection{Kolektor Bluesky (Marcin Mazuro)}
 \label{sec:impl-bluesky}
 
 Kolektor Bluesky wyszukuje, od najnowszych, wpisy pasujące do czterech zapytań: \enquote{GTA 6}, \enquote{GTA6}, \enquote{GTA VI} i \enquote{Grand Theft Auto VI}.
@@ -201,7 +206,7 @@ Z tego samego powodu harmonogram nie ponawia nieudanych przebiegów: okno pomini
 Harmonogram ma własne konto usługi, które może uruchomić tylko to jedno zadanie.
 Kolektora YouTube celowo nie uruchamiamy według harmonogramu, bo każdy jego przebieg czyta komentarze spod wszystkich filmów z listy, co kosztuje tysiące jednostek z dziennego limitu \num{10000}.
 
-\section{Odtwarzanie strumienia}
+\section{Odtwarzanie strumienia (Marcin Mazuro)}
 \label{sec:impl-replay}
 
 Wydawca odtworzeń jest zadaniem Cloud Run Job z dwoma trybami.
@@ -227,7 +232,7 @@ Import dowolnego modułu wspólnej biblioteki kolektorów wykonywał kod inicjal
 Rozwiązaniem był leniwy import tego modułu.
 Pierwsze odtworzenie, 16 lipca 2026~r., opublikowało \num{4228} rekordów w \qty{96.4}{\second}, a sprawdzenie wszystkich komunikatów w subskrypcji kontrolnej nie wykazało ani jednego naruszenia kolejności.
 
-\section{Potok przetwarzania strumieniowego}
+\section{Potok przetwarzania strumieniowego (Marcin Mazuro)}
 \label{sec:impl-pipeline}
 
 Potok podzieliliśmy na dwie warstwy.
@@ -361,7 +366,7 @@ Pierwsza próba z tym parametrem nie doszła nawet do wdrożenia, bo w obrazie b
 Trzeci parametr, liczba minut pracy na żywo, zamienia odtworzenie w tryb na żywo z podrozdziału~\ref{sec:design-replay}.
 Przez zadany czas orkiestrator co 15 minut uruchamia wydawcę z oknem sięgającym 30 minut przed poprzedni cykl, publikuje rekordy bez spowalniania, czeka dwie minuty na ich klasyfikację i scala wyniki z tabelą zdarzeń.
 
-\section{Model językowy i środowisko MLOps}
+\section{Model językowy i środowisko MLOps (Kacper Kozak)}
 \label{sec:impl-nlp}
 
 Część dotycząca modelu przeszła najwięcej zmian, bo pierwotny plan zderzył się z danymi i z ograniczeniami sprzętowymi.
@@ -539,7 +544,7 @@ Rozważaliśmy bazę wyłączaną między użyciami i bazę SQLite na wolumenie 
 Uznaliśmy, że platforma, która przez większość czasu jest wyłączona, nie jest wdrożoną platformą.
 Po przeniesieniu przebiegów usunęliśmy maszynę Workbench, a dane potrzebne do ponownego trenowania zostały w Cloud Storage.
 
-\section{Warstwa raportowa i panel}
+\section{Warstwa raportowa i panel (Kacper Kozak)}
 \label{sec:impl-reporting}
 
 Pierwsze widoki raportowe zdefiniowaliśmy w kodzie Terraform, a część miar, na przykład zestawienia tygodniowe i porównanie wydarzenia z tłem, liczył kod w Pythonie w tymczasowym panelu.

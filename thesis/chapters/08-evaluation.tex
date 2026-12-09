@@ -13,7 +13,7 @@ Najpierw opisujemy testy oprogramowania, od jednostkowych po pełne przebiegi w 
 Potem oceniamy trzy własności, które zapowiedzieliśmy we wstępie: jakość klasyfikacji, powtarzalność przetwarzania oraz wydajność z kosztami.
 Rozdział kończą wyniki obu studiów przypadku, demonstracja pracy na żywo i zestawienie kryteriów akceptacji.
 
-\section{Testy jednostkowe i analiza statyczna}
+\section{Testy jednostkowe i analiza statyczna (Marcin Mazuro)}
 \label{sec:eval-unit}
 
 Kod usług sprawdza \num{304} funkcji testowych, uruchamianych przez \code{pytest} lokalnie i w potoku \ac{cicd} dla każdego zgłoszenia zmian.
@@ -53,7 +53,7 @@ Poza testami kod przechodzi analizę statyczną: formatowanie \code{black}, regu
 Pliki Terraform sprawdzają \code{terraform validate}, \code{tflint} i \code{tfsec}, a widoki raportowe testy danych Dataform: unikalność klucza każdego widoku, warunki na wartościach, zgodność sum każdego widoku z tabelą zdarzeń i brak kolumn z danymi osobowymi.
 Celowo zepsute widoki nie przechodziły tych testów, co sprawdziliśmy przed włączeniem automatycznego wdrażania.
 
-\section{Testy integracyjne i systemowe}
+\section{Testy integracyjne i systemowe (Marcin Mazuro)}
 \label{sec:eval-system}
 
 Testem systemowym jest u nas pełne odtworzenie, czyli przejście danych od tabeli pośredniej przez kolejkę, potok i scalanie do tabeli zdarzeń.
@@ -66,10 +66,7 @@ Przed pierwszym odtworzeniem sprawdziliśmy osobno samą kolejność.
 Wydawca opublikował \num{4228} komunikatów, a odczyt wszystkich z subskrypcji kontrolnej z włączonym porządkowaniem nie wykazał ani jednego komunikatu starszego od poprzedniego.
 Pierwszy i ostatni czas publikacji zgadzały się z zakresem dat w tabeli pośredniej, a liczba odczytanych komunikatów z liczbą opublikowanych i liczbą wierszy w tabeli.
 
-Testów użytkowych z udziałem osób spoza zespołu nie przeprowadziliśmy w sposób formalny.
-\todo[inline]{Testy użytkowe: przeprowadzić z promotorem i 2--3 osobami spoza zespołu scenariusze z przypadków użycia analityka (odczytanie zmian nastrojów wokół wydarzenia, porównanie źródeł) i opisać wyniki; kryterium akceptacji wymaga, by promotor samodzielnie odczytał z panelu zmiany nastrojów.}
-
-\section{Jakość klasyfikacji}
+\section{Jakość klasyfikacji (Kacper Kozak)}
 \label{sec:eval-quality}
 
 Jakość modeli mierzyliśmy na zbiorze wzorcowym, czyli na ręcznie oznaczonych komentarzach z naszych danych, oraz na rekomendacjach autorów recenzji Steam.
@@ -194,8 +191,12 @@ I zgadza się: wśród recenzji, którym model przypisał wydźwięk pozytywny a
 Etykieta pozytywna jest bardzo pewna: \qty{98.9}{\percent} recenzji, które model uznał za pozytywne, autor rzeczywiście poleca.
 Z etykietą negatywną jest gorzej.
 Model rozpoznaje jako negatywne \qty{57.6}{\percent} recenzji niepolecających, a połowa jego etykiet negatywnych, \num{7889} z \num{15617}, przypada na recenzje polecające.
-Lektura przykładów sugeruje, że są to w dużej mierze recenzje, w których autor poleca grę, ale opisuje głównie jej wady.
-\todo{Potwierdzić na próbce recenzji (polecające z etykietą neg) i podać 2--3 przykłady.}
+Spodziewaliśmy się, że będą to głównie recenzje, w których autor poleca grę, ale opisuje jej wady.
+Losowa próbka 40 takich recenzji po angielsku (zapytanie z listingu~\ref{lst:q-neg-sample}) pokazała co innego.
+Wady albo wyraźne zastrzeżenia opisuje tylko 8 z nich, na przykład \enquote{One of the best final bosses in terms of lore, yet one of the worst in terms of gameplay}.
+W 10 autor chwali grę słowami o smutku i płaczu (\enquote{I played 45 minutes and I'm already grieving. 10/10}), a w 12 żartem albo ironią (\enquote{As much as I hate to give it to the French... I gotta give it to the French}).
+Pozostałe 10 to zwykłe pochwały, często w trybie rozkazującym, jak \enquote{Stop reading this and go play the game}.
+Model myli się więc przede wszystkim na pochwałach ubranych w słownictwo negatywne, a nie na recenzjach mieszanych.
 Model jest też ostrożniejszy od autorów: gra ma \qty{94.7}{\percent} rekomendacji, a model uznał za pozytywne \qty{77.3}{\percent} recenzji, większość pozostałych uznając za neutralne.
 
 Ważniejsze od zgodności pojedynczych etykiet jest jednak to, czy model widzi te same zmiany nastrojów co autorzy recenzji.
@@ -251,9 +252,8 @@ Rzetelniejsza byłaby niezależna ocena części zbioru przez dwie osoby i miara
 Po drugie, zbiór wzorcowy zawiera tylko komentarze YouTube; recenzje Steam ocenialiśmy wyłącznie przez słabe etykiety.
 Po trzecie, każdą wersję modelu trenowaliśmy raz, z jednym ziarnem losowym, więc nie znamy rozrzutu wyników między przebiegami.
 Po czwarte, część kontrolna z 200 komentarzy daje przedziały ufności szerokie na kilka punktów procentowych.
-\todo[inline]{Recenzent oczekuje kilku przebiegów z różnymi ziarnami i mediany wyników (docs/review-criteria.md); przy trenowaniu na CPU to kilka dób pracy maszyny -- rozważyć choćby 3 przebiegi dostrajania v2.1 i niezależne oznaczenie próbki zbioru wzorcowego.}
 
-\section{Poprawność i powtarzalność przetwarzania}
+\section{Poprawność i powtarzalność przetwarzania (Marcin Mazuro)}
 \label{sec:eval-reproducibility}
 
 Najważniejszą obietnicą systemu jest to, że dwa odtworzenia tych samych danych tym samym klasyfikatorem dają ten sam zbiór wierszy.
@@ -284,7 +284,7 @@ W międzyczasie do wszystkich tabel doszła kolumna premiery, incydent opisany w
 
 W żadnym przebiegu, także w testach wydajności przy największym obciążeniu, nie zginął ani nie zdublował się żaden rekord: liczba różnych identyfikatorów w tabeli docelowej zawsze była równa oczekiwanej.
 
-\section{Wydajność, skalowalność i koszty}
+\section{Wydajność, skalowalność i koszty (Oskar Lewandowski)}
 \label{sec:eval-performance}
 
 Badania wydajności zaczęliśmy od dwóch liczb, które już mieliśmy.
@@ -411,6 +411,7 @@ Koszt godziny maszyny \code{e2-standard-2} policzyliśmy z cennika, z dwóch rdz
 Premierę 10 i 100 razy większą modelujemy jako tyle razy więcej opinii, z tyle samo razy wyższym szczytem ruchu.
 Za szczyt przyjęliśmy sumę minutowych szczytów obu źródeł, \num{1.32} opinii na sekundę, co jest oszacowaniem z góry, bo oba szczyty nie musiały wypaść w tej samej minucie.
 Dla dwóch replik przyjęliśmy zmierzone w październiku \num{33.3} opinii na sekundę, a nie dwukrotność wyniku z jednej repliki.
+Tę samą prędkość dało odtworzenie drugiej gry na tej samej parze replik.
 Wyniki przedstawia tabela~\ref{tab:e6}.
 
 \begin{table}[hbp]
@@ -453,15 +454,16 @@ Tryb na żywo w postaci, w jakiej go pokazaliśmy, łączy oba sposoby pracy.
 Zasoby rozliczane w sposób ciągły działają w nim tylko przez zadany czas, na przykład godzinę, powiększony o wdrożenie replik i oczekiwanie na ostatnie wyniki.
 Pozwala to pokazać pracę na żywo bez stałego rachunku, który według tabeli~\ref{tab:e6} wynosiłby około 620~USD miesięcznie.
 Przebieg drugiej gry, czyli około \num{4.2} godziny pracy dwóch replik i maszyn roboczych potoku, zmieścił się z zapasem w budżecie 100~zł, który na niego przeznaczyliśmy.
-\todo{Dokładny koszt przebiegu GTA VI i demonstracji na żywo z rozliczeń konta.}
+Raport kosztów konta rozliczeniowego to potwierdza: w dniach od 4 do 6 grudnia 2026~r. projekt zużył zasoby warte \num{44.08}~zł, w tym \num{22.06}~zł na Vertex AI, \num{12.70}~zł na Dataflow i \num{3.52}~zł na Cloud Run.
+Kwota obejmuje też koszty stałe z tych trzech dni, głównie bazę serwera MLflow (\num{4.51}~zł), więc sam przebieg z demonstracją kosztował mniej.
 
 Stałym kosztem projektu jest baza serwera MLflow, od 40 do 55~zł miesięcznie.
 Największą pojedynczą pozycją okazał się jednak błąd: dyski zatrzymanej maszyny Workbench, około 140~zł miesięcznie, aż do jej usunięcia.
 
-Kosztów nie liczyliśmy z rozliczeń konta, tylko z zużycia zasobów i cennika, bo eksport rozliczeń do BigQuery nie był włączony, a część zespołu nie miała dostępu do konta rozliczeniowego.
-\todo[inline]{Do wykonania: pomiar z modelem na dwóch replikach w tych samych warunkach co tabela~\ref{tab:e3} (zapełniona subskrypcja, dwie maszyny robocze), żeby zastąpić szacunek dla dwóch replik w tabeli~\ref{tab:e6}. Wyniki E3 pochodzą z commitu 49ccfc9 na gałęzi perf/e3-real-model, jeszcze niescalonej z main; model kosztów (E6) policzony podczas pisania z cen z perf/prices.yaml, do potwierdzenia i dopisania do docs/performance-results.md.}
+Model kosztów z tabeli~\ref{tab:e6} liczyliśmy z zużycia zasobów i cennika, a nie z rozliczeń konta, bo eksport rozliczeń do BigQuery nie był włączony, a część zespołu nie miała dostępu do konta rozliczeniowego.
+Raport kosztów z konsoli posłużył nam tylko do sprawdzenia kwoty za przebieg drugiej gry.
 
-\section{Wyniki pierwszego studium przypadku}
+\section{Wyniki pierwszego studium przypadku (Oskar Lewandowski)}
 \label{sec:eval-case-study}
 
 System sklasyfikował \num{263893} opinii: \num{251639} recenzji Steam z okresu od 24 kwietnia 2025~r. do 14 października 2026~r. i \num{12254} komentarzy YouTube z okresu od 9 czerwca 2024~r. do 30 kwietnia 2026~r.
@@ -512,14 +514,12 @@ Na YouTube każde wydarzenie to inny zestaw filmów, więc część tej zmienno�
 Na wykresie widać też jedną anomalię.
 W tygodniu rozpoczynającym się 24 listopada 2025~r. na Steam napisano \num{30653} recenzje, dziesięć razy więcej niż w sąsiednich tygodniach, ze wskaźnikiem netto \num{0.767}.
 Ten tydzień nie wiąże się z żadnym z dwunastu wydarzeń w konfiguracji, ale ma przyczynę po stronie samego sklepu.
-Od 24 listopada do 1 grudnia 2025~r. trwały nominacje do nagród Steam Awards, a Valve przyznawała za udział odznakę profilu, której kolejne poziomy wymagały między innymi napisania recenzji nominowanej gry.
-\todo{Dodać źródło dat nominacji i zadań odznaki. Strona Steam Awards 2025 w sklepie ich nie podaje; potwierdza je artykuł GamingOnLinux z 25.11.2025 \enquote{Nominations begin for the 2025 Steam Awards}. Do decyzji: czy dodać nominacje jako wydarzenie w collectors/config/events.yaml.}
-Dane godzinowe zgadzają się z tym oknem co do godziny.
+Pod koniec listopada 2025~r. trwały nominacje do nagród Steam Awards, zakończone 1 grudnia, a Valve przyznawała za udział odznakę profilu, której kolejne poziomy wymagały między innymi napisania recenzji nominowanej gry~\cite{squireshand2025steamawards}.
+Dane godzinowe wyznaczają okno nominacji co do godziny.
 24 listopada liczba recenzji wzrosła z około 20 na godzinę do ponad 800 o 18:00 UTC, czyli o 10:00 czasu pacyficznego, a 1 grudnia o tej samej godzinie spadła z powrotem do około 20.
 Recenzje z tego tygodnia wyglądają bardziej na wykonanie zadania niż na zwykłe opinie.
-Grę poleca w nich \qty{99.1}{\percent} autorów, wobec \qty{93.9}{\percent} tydzień wcześniej, \qty{40.8}{\percent} ma mniej niż 20 znaków, wobec \qty{31.7}{\percent}, a najczęstsze treści to \enquote{GOTY}, \enquote{10/10} i \enquote{Absolute cinema}.
+Grę poleca w nich \qty{99.1}{\percent} autorów, wobec \qty{93.9}{\percent} tydzień wcześniej, \qty{40.8}{\percent} ma mniej niż 20 znaków, wobec \qty{31.7}{\percent}, a najczęstsze treści to \enquote{GOTY} (\num{961} recenzji i \num{242} razy \enquote{GOTY 2025}), \enquote{Absolute cinema} (\num{356}) i \enquote{10/10} (\num{205}).
 Taki zalew krótkich, pozytywnych recenzji podnosi wskaźnik tygodnia, ale mówi niewiele o tym, jak nastroje wobec gry się zmieniały.
-\todo{Liczby dzienne i godzinowe policzone podczas pisania (5.12.2026) zapytaniem do tabeli co\_analytics\_dev.events, poza widokami raportowymi; do potwierdzenia.}
 
 Efekt poszczególnych wydarzeń względem tła z tego samego źródła przedstawia rysunek~\ref{fig:event-lift}.
 
@@ -566,7 +566,7 @@ To hipoteza, której nasze dane nie rozstrzygają.
 
 Zestawienie z rekomendacjami autorów z podrozdziału~\ref{sec:eval-weak-labels} wzmacnia te obserwacje dla Steam, bo spadek wokół grudniowych gal widać także w deklaracjach autorów, niezależnych od modelu: udział rekomendacji spadł z \qty{96.2}{\percent} w okresie uznania krytyków do \qty{87.6}{\percent} wokół The Game Awards.
 
-\section{Wyniki drugiego studium przypadku}
+\section{Wyniki drugiego studium przypadku (Marcin Mazuro)}
 \label{sec:eval-gta6}
 
 Odtworzenie z 5 grudnia 2026~r. sklasyfikowało \num{444211} opinii o grze \enquote{Grand Theft Auto VI}: \num{200710} wpisów z Bluesky z okresu od 16 listopada do 5 grudnia 2026~r. i \num{243501} komentarzy YouTube z okresu od 12 października do 4 grudnia 2026~r.
@@ -632,7 +632,7 @@ Te wyniki trzeba czytać z jednym zastrzeżeniem.
 Dla drugiej gry nie mamy zbioru wzorcowego ani odpowiednika rekomendacji ze Steam, więc nie wiemy, jak dobrze model radzi sobie z wpisami z Bluesky, których nie było w danych do dostrajania.
 Liczby z tabel są pomiarem tym samym modelem, który sprawdziliśmy na pierwszej grze, a nie wynikiem ocenionym niezależnie.
 
-\section{Demonstracja pracy na żywo}
+\section{Demonstracja pracy na żywo (Marcin Mazuro)}
 \label{sec:eval-live}
 
 5 grudnia 2026~r. uruchomiliśmy tryb na żywo na godzinę, z prawdziwym modelem wdrożonym na czas demonstracji.
@@ -648,12 +648,13 @@ Krótsze opóźnienie dałoby więc częstsze uruchamianie kolektora i wydawcy, 
 Demonstracja nie obejmuje YouTube, którego nie pobieramy według harmonogramu z powodu limitu, i trwała tylko godzinę.
 Nie sprawdza więc zachowania znacznika wodnego przy długo spóźnionych danych ani kosztów pracy ciągłej.
 Pokazuje natomiast, że cała droga od serwisu do panelu działa na bieżących danych tym samym kodem, którym policzyliśmy wyniki z odtworzeń.
-\todo{Powtórzyć demonstrację w dniu obrony, z uruchomieniem godzinę przed prezentacją.}
 
-\section{Spełnienie kryteriów akceptacji}
+\section{Spełnienie kryteriów akceptacji (Oskar Lewandowski)}
 \label{sec:eval-acceptance}
 
 Tabela~\ref{tab:acceptance} zestawia kryteria akceptacji ze specyfikacji wymagań z wynikami opisanymi w tym rozdziale.
+Zgodność infrastruktury z kodem sprawdziliśmy 8 grudnia 2026~r.
+Polecenie \texttt{terraform plan} uruchomione dla środowiska deweloperskiego na kodzie z gałęzi głównej, z tymi samymi zmiennymi, których używa potok wdrożeniowy, nie wykazało żadnej zmiany dla 180 zarządzanych zasobów.
 
 \begin{table}[hbp]
   \caption{Kryteria akceptacji i stan ich spełnienia}
@@ -670,10 +671,9 @@ Tabela~\ref{tab:acceptance} zestawia kryteria akceptacji ze specyfikacji wymaga�
     \hline
     raport jakości modelu              & ocena na części kontrolnej zbioru wzorcowego i na rekomendacjach autorów Steam, porównanie z poprzednimi wersjami       & spełnione     \\
     \hline
-    zgodność infrastruktury z kodem    & do potwierdzenia przed złożeniem pracy                                                                                & do sprawdzenia \\
+    zgodność infrastruktury z kodem    & \texttt{terraform plan} dla środowiska deweloperskiego (8.12.2026): brak zmian dla 180 zasobów                    & spełnione     \\
     \hline
   \end{tabular}
 \end{table}
 
-\todo[inline]{Uruchomić terraform plan na środowisku dev i wpisać wynik do tabeli; zorganizować pokaz panelu dla promotora.}
 Podsumowanie tego, co z tych wyników wynika dla celu pracy, zawiera następny rozdział.

@@ -9,7 +9,7 @@ Zbudowaliśmy system, który pobrał ponad \num{700000} opinii o dwóch grach z 
 Ten sam potok przez godzinę przetwarzał też wpisy napływające na bieżąco.
 Ten rozdział zestawia to, co udało się zrobić, z celem postawionym we wstępie, opisuje ograniczenia, o których czytelnik wyników powinien wiedzieć, i wskazuje, dokąd system warto rozwijać.
 
-\section{Realizacja celów}
+\section{Realizacja celów (Oskar Lewandowski)}
 \label{sec:summary-goals}
 
 Pierwsze zadanie, pozyskanie opinii z wielu źródeł z pseudonimizacją autorów, zrealizowaliśmy w zmienionej formie.
@@ -31,10 +31,7 @@ Szóste, ocenę jakości, powtarzalności, wydajności i kosztów, zrealizowali�
 Siódme, dwa studia przypadku, pokazało, że system wychwytuje zmiany nastrojów, które przy pierwszej grze potwierdzają niezależne od modelu deklaracje autorów recenzji: wzrost w okresie uznania krytyków i spadek wokół grudniowych gal.
 Druga gra wymagała nowego kolektora i kolumny premiery w schemacie, którą potok tylko przepisuje, a widoki uwzględniają w grupowaniu; model pozostał ten sam, a w obu grach powtórzył się ten sam wzór: przy kontrowersji jedna platforma zmienia nastrój, a druga prawie nie.
 
-Celem, którego nie zrealizowaliśmy, jest klasyfikacja emocji, wymieniona w karcie tematu obok klasyfikacji wydźwięku.
-\todo{Uzgodnić z promotorem: albo zmiana celu w MojaPG, albo dodanie klasyfikacji emocji (np. na podstawie GoEmotions) przed złożeniem pracy.}
-
-\section{Ograniczenia rozwiązania}
+\section{Ograniczenia rozwiązania (Marcin Mazuro)}
 \label{sec:summary-limitations}
 
 Najważniejsze ograniczenia dotyczą danych.
@@ -54,7 +51,7 @@ Wydawca odtworzeń, publikując pod jednym kluczem porządkującym, przesyła ok
 Tryb na żywo działał tylko godzinę i tylko dla Bluesky, bo kolektor YouTube przy każdym przebiegu zużywa dużą część dziennego limitu, a w tym trybie wyniki są scalane bez warunku kompletności.
 Raport Data Studio istnieje poza repozytorium, a środowisko produkcyjne nie ma jeszcze ani widoków Dataform, ani raportu.
 
-\section{Kierunki dalszych prac}
+\section{Kierunki dalszych prac (Marcin Mazuro)}
 \label{sec:summary-future}
 
 Najbliższym krokiem jest ocena modelu na drugiej grze.

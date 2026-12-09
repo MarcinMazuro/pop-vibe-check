@@ -5,14 +5,14 @@
 % FIRST DRAFT. Commands come from the READMEs in the repository
 % (dataflow/, publisher/, collectors/steam/, nlp/, terraform/envs/dev/) and
 % from docs/phase-1-looker-studio.md. Screenshots of the Data Studio report
-% were taken on 2026-11-24 (game filter: Clair Obscur, both sources).
+% were taken on 2026-12-08 (game filter: Clair Obscur, source filter: Steam and YouTube).
 
 System ma dwie grupy użytkowników o zupełnie różnych potrzebach.
 Analityk ogląda wyniki w przeglądarce i nie musi wiedzieć, jak powstały.
 Członek zespołu uruchamia pobieranie danych, odtworzenia i trenowanie, a do tego potrzebuje dostępu do projektu w chmurze i narzędzi wiersza poleceń.
 Rozdział zaczyna się od instrukcji dla analityka, a następnie opisuje przygotowanie środowiska pracy, konfigurację nowego studium przypadku i codzienną obsługę systemu.
 
-\section{Korzystanie z panelu}
+\section{Korzystanie z panelu (Kacper Kozak)}
 \label{sec:guide-dashboard}
 
 Panel jest raportem Data Studio o nazwie \enquote{Pop vibe check}.
@@ -25,17 +25,19 @@ Dlatego osoba spoza pierwszej listy otworzy raport, ale zamiast wykresów zobacz
 Raport ma trzy strony, przełączane w menu po lewej stronie.
 U góry każdej strony są filtry gry i źródła, a na stronie przeglądu także okresu agregacji i zakresu dat.
 Filtr gry przełącza raport między obiema premierami, które korzystają z tych samych widoków.
-Zrzuty ekranu w tym podrozdziale wykonaliśmy 24 listopada 2026~r. dla wszystkich opinii o grze \enquote{Clair Obscur: Expedition 33} z obu źródeł.
+Filtr źródła pozwala zaznaczyć dowolny zestaw źródeł wybranej gry, a wykresy pokazują każde zaznaczone źródło jako osobną serię.
+Zrzuty ekranu w tym podrozdziale wykonaliśmy 8 grudnia 2026~r. dla opinii o grze \enquote{Clair Obscur: Expedition 33} z zaznaczonymi oboma jej źródłami, Steam i YouTube.
 
 Górną część strony \emph{Przegląd} pokazuje rysunek~\ref{fig:ui-overview} w podrozdziale~\ref{sec:design-ui}.
 Są na niej cztery wskaźniki dla wybranego zakresu: liczba opinii, wskaźnik wydźwięku netto, w raporcie nazwany bilansem nastrojów, oraz udziały opinii pozytywnych i negatywnych.
-Pod nimi jest wykres wskaźnika netto w czasie dla źródeł wybranych w filtrze.
+Pod nimi jest wykres wskaźnika netto w czasie, z osobną linią dla każdego źródła wybranego w filtrze.
 Okres agregacji wybiera się przełącznikiem: dzień, tydzień, który jest ustawieniem domyślnym, albo miesiąc.
 Wykres wskaźnika netto pomija okresy, w których źródło miało mniej niż 20 opinii, bo wskaźnik policzony z kilku komentarzy łatwo pomylić z trendem.
+Komentarze YouTube skupiają się wokół wydarzeń, więc na rysunku~\ref{fig:ui-overview} ich linia łączy tygodnie odległe od siebie o kilka miesięcy, a linia Steam, z recenzjami napływającymi co tydzień, jest ciągła od premiery.
 Dolna część strony, widoczna na rysunku~\ref{fig:guide-overview-bottom}, zawiera wykres liczby opinii w kolejnych okresach i tabelę, która dla każdego wydarzenia podaje datę pierwszej i ostatniej opinii oraz ich liczbę.
 Na wykresie od razu widać dwa szczyty: tygodnie po premierze i grudniowe gale.
 
-\begin{figure}[hbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{ui-overview-bottom}
   \caption{Dolna część strony \enquote{Przegląd}: liczba opinii w kolejnych tygodniach i okna wydarzeń}
@@ -44,8 +46,9 @@ Na wykresie od razu widać dwa szczyty: tygodnie po premierze i grudniowe gale.
 
 Strona \emph{Wydarzenia} odpowiada na pytanie, jak odbiorcy zareagowali na konkretne wydarzenie.
 Jej górna część, pokazana na rysunku~\ref{fig:guide-events-top}, zawiera wskaźnik netto dla każdego wydarzenia, tabelę rozbieżności między najbardziej i najmniej pozytywnym źródłem oraz podział opinii na klasy wydźwięku dla źródeł wybranych w filtrze.
+Wydarzenia sprzed premiery mają na wykresie tylko słupek YouTube, a \enquote{ai textures controversy} tylko słupek Steam.
 
-\begin{figure}[hbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{ui-events-top}
   \caption{Górna część strony \enquote{Wydarzenia}: wskaźnik netto, rozbieżność źródeł i podział na klasy wydźwięku}
@@ -58,7 +61,7 @@ Ujemna zmiana oznacza, że w czasie wydarzenia nastroje były gorsze niż zwykle
 Tabela pod wykresami jest posortowana od największego spadku.
 Na jej szczycie są komentarze YouTube z okna decyzji Indie Game Awards, w którym wskaźnik netto był o \num{0.57} niższy niż w tle, a opinii na dzień było prawie czterokrotnie więcej.
 
-\begin{figure}[hbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{ui-events-bottom}
   \caption{Dolna część strony \enquote{Wydarzenia}: efekt wydarzenia względem tła z tego samego źródła}
@@ -67,9 +70,9 @@ Na jej szczycie są komentarze YouTube z okna decyzji Indie Game Awards, w któr
 
 Strona \emph{Źródła i języki}, przedstawiona na rysunku~\ref{fig:guide-sources}, pokazuje, z jakich serwisów i w jakich językach pochodzą opinie.
 Dwa wykresy słupkowe przedstawiają liczbę opinii i udział opinii pozytywnych dla piętnastu najczęstszych języków, a tabela pod nimi dla każdej pary źródła i języka podaje zakres dat, liczbę opinii, udział pozytywnych i liczbę wydarzeń.
-Ta strona pozwala na przykład szybko zauważyć, że wydarzenia sprzed premiery mają dane wyłącznie z YouTube.
+Ta strona pozwala na przykład szybko zauważyć, że komentarze YouTube zaczynają się 9 czerwca 2024~r., a recenzje Steam dopiero w dniu premiery, 24 kwietnia 2025~r., więc wydarzenia sprzed premiery mają dane wyłącznie z YouTube.
 
-\begin{figure}[hbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.75\textwidth]{ui-sources}
   \caption{Strona \enquote{Źródła i języki}}
@@ -79,7 +82,7 @@ Ta strona pozwala na przykład szybko zauważyć, że wydarzenia sprzed premiery
 Raport przechowuje wyniki zapytań przez 12 godzin, więc po nowym odtworzeniu albo zmianie widoków trzeba wybrać z menu raportu polecenie odświeżenia danych.
 Tabela~\ref{tab:guide-troubleshooting} zbiera najczęstsze problemy z dostępem i ich rozwiązania.
 
-\begin{table}[hbp]
+\begin{table}[H]
   \caption{Najczęstsze problemy z panelem i ich rozwiązania}
   \label{tab:guide-troubleshooting}
   \centering
@@ -99,9 +102,7 @@ Tabela~\ref{tab:guide-troubleshooting} zbiera najczęstsze problemy z dostępem 
   \end{tabular}
 \end{table}
 
-\todo[inline]{Najmniejszy tekst na zrzutach raportu (podpisy osi) ma po przeskalowaniu ok. 4-5 pt. Jeśli promotor wymaga 6 pt, trzeba ciąć zrzuty na pojedyncze wykresy.}
-
-\section{Przygotowanie środowiska pracy}
+\section{Przygotowanie środowiska pracy (Marcin Mazuro)}
 \label{sec:guide-setup}
 
 Do pracy z systemem potrzebne są: narzędzie \code{gcloud}, Terraform w wersji co najmniej 1.6, Python 3.12 i Docker.
@@ -127,7 +128,7 @@ Do pracy z kodem wystarczy lokalne środowisko Python z zależnościami dewelope
 Przed zatwierdzeniem zmian te same sprawdzenia, które wykonuje potok \ac{cicd}, uruchamiają się jako zaczepy narzędzia \code{pre-commit}: formatowanie, analiza statyczna kodu i plików Terraform oraz testy.
 Nowy projekt w chmurze wymaga jednorazowego przygotowania, czyli utworzenia zasobnika na stan Terraform, konta usługi dla Terraform i włączenia interfejsów usług; robi to osobna konfiguracja w katalogu \code{terraform/bootstrap}.
 
-\section{Konfiguracja nowego studium przypadku}
+\section{Konfiguracja nowego studium przypadku (Oskar Lewandowski)}
 \label{sec:guide-new-release}
 
 System od początku projektowaliśmy z myślą o kolejnych premierach, a druga gra pokazała, ile to naprawdę wymaga.
@@ -141,13 +142,13 @@ Gra bez strony w sklepie Steam potrzebuje innego drugiego źródła.
 Dla Bluesky trzeba założyć konto, utworzyć hasło aplikacji i zapisać je w Secret Manager, a dopiero potem włączyć zadanie kolektora zmienną w konfiguracji Terraform, bo Cloud Run sprawdza odwołania do sekretów już przy tworzeniu zadania.
 Sól pseudonimizacji jest wspólna dla projektu i nie może być zmieniana; klucz YouTube Data API jest osobisty dla każdego operatora.
 
-\section{Obsługa operacyjna}
+\section{Obsługa operacyjna (Oskar Lewandowski, Marcin Mazuro, Kacper Kozak)}
 \label{sec:guide-operations}
 
 Codzienna obsługa sprowadza się do pięciu czynności: pobrania danych, załadowania ich do hurtowni, odtworzenia, przeglądu błędnych komunikatów i reakcji na alarmy.
 Okazjonalnie dochodzi do tego trenowanie i wdrożenie nowej wersji modelu.
 
-\subsection{Pobieranie i ładowanie danych}
+\subsection{Pobieranie i ładowanie danych (Oskar Lewandowski)}
 \label{sec:guide-collect}
 
 Kolektory uruchamia się poleceniem \code{gcloud run jobs execute} z parametrami przekazanymi jako zmienne środowiskowe, jak na listingu~\ref{lst:guide-collect}.
@@ -166,7 +167,7 @@ gcloud run jobs execute co-publisher-dev \
   --update-env-vars="RUN_LOAD=only"
 \end{lstlisting}
 
-\subsection{Odtworzenie}
+\subsection{Odtworzenie (Marcin Mazuro)}
 \label{sec:guide-replay}
 
 Odtworzenie uruchamia się jednym poleceniem, przedstawionym na listingu~\ref{lst:guide-replay}.
@@ -193,7 +194,7 @@ gcloud builds triggers run co-replay-dev --region=europe-central2 \
   --branch=main --substitutions=$SUBS
 \end{lstlisting}
 
-\subsection{Błędne komunikaty i alarmy}
+\subsection{Błędne komunikaty i alarmy (Marcin Mazuro)}
 \label{sec:guide-alarms}
 
 Komunikaty odrzucone przez potok trafiają do tematu błędnych komunikatów, z którego można je odczytać przez subskrypcję kontrolną.
@@ -206,7 +207,7 @@ Alarm o zadaniu działającym dłużej niż 6 godzin oznacza najczęściej, że 
 Alarm o zaległości w kolejce oznacza, że potok nie nadąża albo, jak przy opisanych wcześniej problemach z uprawnieniami, w ogóle nie pobiera komunikatów, choć raportuje poprawny stan.
 Powiadomienie o przekroczeniu progu budżetu jest sygnałem, żeby sprawdzić, czy w projekcie nie działa coś, co powinno być wyłączone, na przykład punkt końcowy z wdrożonym modelem albo maszyna Workbench.
 
-\subsection{Trenowanie nowej wersji modelu}
+\subsection{Trenowanie nowej wersji modelu (Kacper Kozak)}
 \label{sec:guide-training}
 
 Maszyna do trenowania nie istnieje na stałe.
