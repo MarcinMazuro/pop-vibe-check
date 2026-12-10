@@ -42,11 +42,11 @@ Komentarze YouTube pochodzą z ręcznie dobranej listy filmów, więc wynik dla 
 Recenzje Steam zaczynają się w dniu premiery, więc nastroje przed premierą znamy tylko z YouTube.
 Wykrywanie języka jest deterministyczne, ale na krótkich tekstach często błędne, więc zestawienia dla rzadkich języków trzeba czytać ostrożnie.
 
-Drugą grupą są ograniczenia oceny modelu, opisane szczegółowo w podrozdziale~\ref{sec:eval-quality-limits}.
+Drugą grupą są ograniczenia oceny modelu.
 Zbiór wzorcowy jest mały, zawiera tylko komentarze YouTube, a jego etykiety zaproponował model językowy i zatwierdził człowiek.
 Każdą wersję modelu trenowaliśmy raz.
 Model wciąż słabo rozpoznaje negatywne opinie wyrażone pośrednio, ironią albo slangiem, i różnie radzi sobie z różnymi językami.
-Dla drugiej gry nie mamy ani zbioru wzorcowego, ani słabych etykiet, więc jakości klasyfikacji wpisów z Bluesky w ogóle nie zmierzyliśmy.
+Dla drugiej gry nie mamy ani zbioru wzorcowego, ani słabych etykiet, więc jakości klasyfikacji wpisów z Bluesky nie zmierzyliśmy.
 
 Trzecią grupą są ograniczenia architektury.
 Wydawca odtworzeń, publikując pod jednym kluczem porządkującym, przesyła około 50 komunikatów na sekundę; to celowa cena za globalną kolejność, ale ogranicza tempo każdego odtworzenia.

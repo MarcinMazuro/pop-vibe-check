@@ -27,19 +27,19 @@ Liczba przypadków testowych jest większa, bo część testów jest sparametryz
   \small
   \begin{tabular}{|l|p{0.5\textwidth}|r|}
     \hline
-    Komponent                    & Przykłady sprawdzanych własności                                                           & Testy      \\
+    Komponent                   & Przykłady sprawdzanych własności                                                             & Testy     \\
     \hline
-    \texttt{collectors/}         & determinizm i zależność pseudonimu od soli, zapis paczek, odczyt konfiguracji wydarzeń      & \num{35}   \\
+    \texttt{collectors/}        & determinizm i zależność pseudonimu od soli, zapis paczek, odczyt konfiguracji wydarzeń       & \num{35}  \\
     \hline
-    \texttt{publisher/}          & obliczanie przerw, budowa zapytań i komunikatów, instrukcja scalania, walidacja konfiguracji & \num{31}   \\
+    \texttt{publisher/}         & obliczanie przerw, budowa zapytań i komunikatów, instrukcja scalania, walidacja konfiguracji & \num{31}  \\
     \hline
-    \texttt{dataflow/}           & walidacja rekordów, budowa wierszy, wykrywanie języka przy współbieżności, budowa grafu      & \num{58}   \\
+    \texttt{dataflow/}          & walidacja rekordów, budowa wierszy, wykrywanie języka przy współbieżności, budowa grafu      & \num{58}  \\
     \hline
-    \texttt{nlp/}                & interfejs klasyfikatora, mapowanie etykiet, przycinanie tekstu, ocena, przygotowanie danych & \num{141}  \\
+    \texttt{nlp/}               & interfejs klasyfikatora, mapowanie etykiet, przycinanie tekstu, ocena, przygotowanie danych  & \num{141} \\
     \hline
-    \texttt{perf/}               & powielanie danych, obliczanie kosztów, zbieranie metryk                                     & \num{39}   \\
+    \texttt{perf/}              & powielanie danych, obliczanie kosztów, zbieranie metryk                                      & \num{39}  \\
     \hline
-    \multicolumn{2}{|l|}{Razem}                                                                                                & \num{304}  \\
+    \multicolumn{2}{|l|}{Razem} & \num{304}                                                                                                \\
     \hline
   \end{tabular}
 \end{table}
@@ -86,15 +86,15 @@ Wyniki trzech kolejnych klasyfikatorów przedstawia tabela~\ref{tab:gold-v1}.
   \small
   \begin{tabular}{|l|r|r|r|r|}
     \hline
-    Klasyfikator                    & \multicolumn{2}{c|}{Część kontrolna (80)} & \multicolumn{2}{c|}{Cały zbiór (300)} \\
+    Klasyfikator           & \multicolumn{2}{c|}{Część kontrolna (80)} & \multicolumn{2}{c|}{Cały zbiór (300)}                             \\
     \cline{2-5}
-                                    & dokładność  & F1 makro   & dokładność  & F1 makro                       \\
+                           & dokładność                                & F1 makro                              & dokładność  & F1 makro    \\
     \hline
-    reguła słów kluczowych          & --          & --         & \num{0.417} & \num{0.363}                    \\
+    reguła słów kluczowych & --                                        & --                                    & \num{0.417} & \num{0.363} \\
     \hline
-    DistilBERT v1                   & \num{0.525} & \num{0.498} & \num{0.533} & \num{0.472}                   \\
+    DistilBERT v1          & \num{0.525}                               & \num{0.498}                           & \num{0.533} & \num{0.472} \\
     \hline
-    XLM-R v2                        & \num{0.675} & \num{0.645} & \num{0.913} & \num{0.883}                   \\
+    XLM-R v2               & \num{0.675}                               & \num{0.645}                           & \num{0.913} & \num{0.883} \\
     \hline
   \end{tabular}
 \end{table}
@@ -118,11 +118,11 @@ Wyniki obu wersji na tej części przedstawia tabela~\ref{tab:gold-v3}.
   \small
   \begin{tabular}{|l|r|r|r|r|r|r|}
     \hline
-    Model & dokładność & F1 makro & F1 pos & F1 neu & F1 neg & F1 makro, angielskie (55) \\
+    Model      & dokładność  & F1 makro    & F1 pos      & F1 neu      & F1 neg      & F1 makro, angielskie (55) \\
     \hline
-    XLM-R v2   & \num{0.590} & \num{0.568} & \num{0.690} & \num{0.533} & \num{0.481} & \num{0.623} \\
+    XLM-R v2   & \num{0.590} & \num{0.568} & \num{0.690} & \num{0.533} & \num{0.481} & \num{0.623}               \\
     \hline
-    XLM-R v2.1 & \num{0.630} & \num{0.600} & \num{0.706} & \num{0.610} & \num{0.485} & \num{0.677} \\
+    XLM-R v2.1 & \num{0.630} & \num{0.600} & \num{0.706} & \num{0.610} & \num{0.485} & \num{0.677}               \\
     \hline
   \end{tabular}
 \end{table}
@@ -158,10 +158,6 @@ Przyczyna okazała się ciekawsza niż sam wynik.
 Spośród 46 pominiętych komentarzy negatywnych z obu części mediana prawdopodobieństwa klasy negatywnej wynosiła \num{0.012}, a tylko trzy przekraczały \num{0.10}.
 Model nie waha się przy tych komentarzach, tylko pewnie się myli.
 Są to w większości wypowiedzi z ukrytą negacją albo slangiem, na przykład \enquote{Best rpg is kcd2 not e33}, \enquote{AI slop} czy \enquote{Stolen from silksong}, których zrozumienie wymaga znajomości kontekstu.
-Lepszym rozwiązaniem niż próg będzie więcej takich przykładów w danych uczących.
-
-Dla porządku warto podać punkt odniesienia: reguła przypisująca każdemu komentarzowi klasę pozytywną osiąga na tej części kontrolnej dokładność \num{0.41}.
-Przy 200 komentarzach przedział ufności \qty{95}{\percent} dla dokładności \num{0.63} ma szerokość około $\pm\num{0.067}$, więc różnicę między wersjami v2 i v2.1 należy traktować jako wskazówkę, a nie rozstrzygnięcie.
 
 \subsection{Rekomendacje autorów recenzji Steam}
 \label{sec:eval-weak-labels}
@@ -177,11 +173,11 @@ Wynik przedstawia tabela~\ref{tab:weak-confusion}.
   \small
   \begin{tabular}{|l|r|r|r|r|}
     \hline
-    Rekomendacja autora & model: pos      & model: neu      & model: neg     & razem           \\
+    Rekomendacja autora & model: pos   & model: neu  & model: neg & razem        \\
     \hline
-    poleca              & \num{192323}    & \num{38000}     & \num{7889}     & \num{238212}    \\
+    poleca              & \num{192323} & \num{38000} & \num{7889} & \num{238212} \\
     \hline
-    nie poleca          & \num{2069}      & \num{3630}      & \num{7728}     & \num{13427}     \\
+    nie poleca          & \num{2069}   & \num{3630}  & \num{7728} & \num{13427}  \\
     \hline
   \end{tabular}
 \end{table}
@@ -209,23 +205,23 @@ Tabela~\ref{tab:weak-events} zestawia udział rekomendacji z wskaźnikiem netto 
   \small
   \begin{tabular}{|l|r|r|r|}
     \hline
-    Okno                                     & Recenzji       & Udział rekomendacji     & Wskaźnik netto modelu \\
+    Okno                                    & Recenzji     & Udział rekomendacji & Wskaźnik netto modelu \\
     \hline
-    premiera                                 & \num{3915}     & \num{0.938}             & \num{0.685}           \\
+    premiera                                & \num{3915}   & \num{0.938}         & \num{0.685}           \\
     \hline
-    spór o tekstury generowane przez AI      & \num{5742}     & \num{0.919}             & \num{0.679}           \\
+    spór o tekstury generowane przez AI     & \num{5742}   & \num{0.919}         & \num{0.679}           \\
     \hline
-    milion sprzedanych egzemplarzy           & \num{12163}    & \num{0.920}             & \num{0.678}           \\
+    milion sprzedanych egzemplarzy          & \num{12163}  & \num{0.920}         & \num{0.678}           \\
     \hline
-    fala uznania krytyków                    & \num{13715}    & \num{0.962}             & \num{0.742}           \\
+    fala uznania krytyków                   & \num{13715}  & \num{0.962}         & \num{0.742}           \\
     \hline
-    The Game Awards 2025                     & \num{4749}     & \num{0.876}             & \num{0.619}           \\
+    The Game Awards 2025                    & \num{4749}   & \num{0.876}         & \num{0.619}           \\
     \hline
-    Indie Game Awards odbierają wyróżnienia  & \num{5075}     & \num{0.880}             & \num{0.608}           \\
+    Indie Game Awards odbierają wyróżnienia & \num{5075}   & \num{0.880}         & \num{0.608}           \\
     \hline
-    aktualizacja rocznicowa                  & \num{895}      & \num{0.924}             & \num{0.682}           \\
+    aktualizacja rocznicowa                 & \num{895}    & \num{0.924}         & \num{0.682}           \\
     \hline
-    poza oknami wydarzeń                     & \num{205385}   & \num{0.952}             & \num{0.716}           \\
+    poza oknami wydarzeń                    & \num{205385} & \num{0.952}         & \num{0.716}           \\
     \hline
   \end{tabular}
 \end{table}
@@ -240,18 +236,6 @@ Ta sama analiza w podziale na języki pokazuje, gdzie model jest mniej pewny.
 Recenzje po chińsku mają najniższy udział rekomendacji, \qty{85.5}{\percent}, i model zgodnie przypisuje im niski wskaźnik netto, \num{0.559}.
 Recenzje po koreańsku mają natomiast \qty{93.4}{\percent} rekomendacji, czyli prawie tyle co angielskie, a wskaźnik netto modelu, \num{0.558}, tak samo niski jak dla chińskich, i najniższą zgodność kierunku, \qty{89.7}{\percent} wobec \qty{96.3}{\percent} dla angielskich.
 Różnice między językami trzeba więc czytać ostrożnie: część z nich to rzeczywiste różnice w odbiorze gry, a część to różna jakość modelu w różnych językach.
-
-\subsection{Ograniczenia oceny}
-\label{sec:eval-quality-limits}
-
-Ocena ma cztery słabości, które chcemy nazwać wprost.
-Po pierwsze, zbiór wzorcowy oznaczała w praktyce jedna procedura: wstępne etykiety nadawał asystent oparty na dużym modelu językowym, a człowiek je przeglądał.
-Raport zgodności dla 276 przejrzanych komentarzy pokazuje pełną zgodność wstępnych i ostatecznych etykiet, czyli przegląd nie zmienił żadnej etykiety.
-Nie wiemy więc, jak bardzo etykiety wzorcowe odzwierciedlają ludzką ocenę, a jak bardzo ocenę modelu, który je zaproponował.
-Rzetelniejsza byłaby niezależna ocena części zbioru przez dwie osoby i miara ich zgodności.
-Po drugie, zbiór wzorcowy zawiera tylko komentarze YouTube; recenzje Steam ocenialiśmy wyłącznie przez słabe etykiety.
-Po trzecie, każdą wersję modelu trenowaliśmy raz, z jednym ziarnem losowym, więc nie znamy rozrzutu wyników między przebiegami.
-Po czwarte, część kontrolna z 200 komentarzy daje przedziały ufności szerokie na kilka punktów procentowych.
 
 \section{Poprawność i powtarzalność przetwarzania (Marcin Mazuro)}
 \label{sec:eval-reproducibility}
@@ -316,11 +300,11 @@ Wyniki tej serii przedstawiają tabela~\ref{tab:e1} i rysunek~\ref{fig:throughpu
     \hline
     Maszyny (vCPU) & Stan ustalony [rek./s] & Szczyt [rek./s] & Czas zadania [min] & Koszt [USD] & Koszt na \num{1000} rek. [USD] \\
     \hline
-    1 (2)          & ok. 345                & 351             & 23                 & \num{0.061} & \num{0.00024}                 \\
+    1 (2)          & ok. 345                & 351             & 23                 & \num{0.061} & \num{0.00024}                  \\
     \hline
-    2 (4)          & ok. 480                & 488             & 19                 & \num{0.094} & \num{0.00037}                 \\
+    2 (4)          & ok. 480                & 488             & 19                 & \num{0.094} & \num{0.00037}                  \\
     \hline
-    4 (8)          & ok. 970                & 978             & 14                 & \num{0.092} & \num{0.00036}                 \\
+    4 (8)          & ok. 970                & 978             & 14                 & \num{0.092} & \num{0.00036}                  \\
     \hline
   \end{tabular}
 \end{table}
@@ -369,9 +353,9 @@ Wynik pomiaru przedstawia tabela~\ref{tab:e3}.
   \small
   \begin{tabular}{|>{\raggedleft\arraybackslash}p{0.12\textwidth}|>{\raggedleft\arraybackslash}p{0.12\textwidth}|>{\raggedleft\arraybackslash}p{0.1\textwidth}|>{\raggedleft\arraybackslash}p{0.11\textwidth}|>{\raggedleft\arraybackslash}p{0.1\textwidth}|>{\raggedleft\arraybackslash}p{0.15\textwidth}|}
     \hline
-    Opinie & Stan ustalony [rek./s] & Szczyt [rek./s] & Czas zadania [min] & Koszt [USD] & Koszt na \num{1000} rek. [USD] \\
+    Opinie     & Stan ustalony [rek./s] & Szczyt [rek./s] & Czas zadania [min] & Koszt [USD] & Koszt na \num{1000} rek. [USD] \\
     \hline
-    \num{8805} & ok. \num{19.8} & \num{20.5} & 15 & \num{0.183} & \num{0.021} \\
+    \num{8805} & ok. \num{19.8}         & \num{20.5}      & 15                 & \num{0.183} & \num{0.021}                    \\
     \hline
   \end{tabular}
 \end{table}
@@ -420,15 +404,15 @@ Wyniki przedstawia tabela~\ref{tab:e6}.
   \small
   \begin{tabular}{|>{\raggedleft\arraybackslash}p{0.08\textwidth}|>{\raggedleft\arraybackslash}p{0.13\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.09\textwidth}|>{\raggedleft\arraybackslash}p{0.08\textwidth}|>{\raggedleft\arraybackslash}p{0.11\textwidth}|}
     \hline
-    \multicolumn{1}{|c|}{} & \multicolumn{1}{c|}{} & \multicolumn{2}{c|}{Odtworzenie, 1 replika} & \multicolumn{2}{c|}{Odtworzenie, 2 repliki} & \multicolumn{2}{c|}{Praca ciągła} \\
+    \multicolumn{1}{|c|}{} & \multicolumn{1}{c|}{} & \multicolumn{2}{c|}{Odtworzenie, 1 replika} & \multicolumn{2}{c|}{Odtworzenie, 2 repliki} & \multicolumn{2}{c|}{Praca ciągła}                                          \\
     \cline{3-8}
-    Skala & Opinie & Czas [h] & Koszt [USD] & Czas [h] & Koszt [USD] & Repliki & USD na miesiąc \\
+    Skala                  & Opinie                & Czas [h]                                    & Koszt [USD]                                 & Czas [h]                          & Koszt [USD] & Repliki & USD na miesiąc \\
     \hline
-    1×   & \num{263893}   & \num{3.7} & \num{4.3} & \num{2.2} & \num{4.5} & 1 & \num{622}  \\
+    1×                     & \num{263893}          & \num{3.7}                                   & \num{4.3}                                   & \num{2.2}                         & \num{4.5}   & 1       & \num{622}      \\
     \hline
-    10×  & \num{2638930}  & 37        & 39        & 22        & 38        & 1 & \num{622}  \\
+    10×                    & \num{2638930}         & 37                                          & 39                                          & 22                                & 38          & 1       & \num{622}      \\
     \hline
-    100× & \num{26389300} & 370       & 391       & 220       & 376       & 7 & \num{3472} \\
+    100×                   & \num{26389300}        & 370                                         & 391                                         & 220                               & 376         & 7       & \num{3472}     \\
     \hline
   \end{tabular}
 \end{table}
@@ -488,10 +472,10 @@ Przebieg wskaźnika netto w kolejnych tygodniach przedstawia rysunek~\ref{fig:we
         legend style={at={(0.02,0.04)}, anchor=south west, font=\footnotesize},
         legend cell align=left]
       \addplot[blue!70!black, thick, mark=*, mark size=0.8pt] coordinates {
-        (2025.3110,0.678) (2025.3301,0.699) (2025.3493,0.735) (2025.3685,0.744) (2025.3877,0.757) (2025.4068,0.758) (2025.4260,0.762) (2025.4452,0.769) (2025.4644,0.754) (2025.4836,0.751) (2025.5027,0.734) (2025.5219,0.721) (2025.5411,0.730) (2025.5603,0.744) (2025.5795,0.756) (2025.5986,0.730) (2025.6178,0.735) (2025.6370,0.702) (2025.6562,0.738) (2025.6753,0.763) (2025.6945,0.773) (2025.7137,0.744) (2025.7329,0.743) (2025.7521,0.713) (2025.7712,0.701) (2025.7904,0.701) (2025.8096,0.748) (2025.8288,0.713) (2025.8479,0.704) (2025.8671,0.704) (2025.8863,0.698) (2025.9055,0.767) (2025.9247,0.713) (2025.9438,0.613) (2025.9630,0.606) (2025.9822,0.630) (2026.0014,0.642) (2026.0205,0.676) (2026.0397,0.670) (2026.0589,0.662) (2026.0781,0.641) (2026.0973,0.675) (2026.1164,0.653) (2026.1356,0.651) (2026.1548,0.666) (2026.1740,0.624) (2026.1932,0.673) (2026.2123,0.646) (2026.2315,0.608) (2026.2507,0.635) (2026.2699,0.694) (2026.2890,0.626) (2026.3082,0.695) (2026.3274,0.629) (2026.3466,0.640) (2026.3658,0.639) (2026.3849,0.627) (2026.4041,0.649) (2026.4233,0.650) (2026.4425,0.632) (2026.4616,0.652) (2026.4808,0.684) (2026.5000,0.618) (2026.5192,0.638) (2026.5384,0.668) (2026.5575,0.669) (2026.5767,0.632) (2026.5959,0.647) (2026.6151,0.619) (2026.6342,0.648) (2026.6534,0.652) (2026.6726,0.702) (2026.6918,0.621) (2026.7110,0.646) (2026.7301,0.587) (2026.7493,0.636) (2026.7685,0.626) (2026.7877,0.614)};
+          (2025.3110,0.678) (2025.3301,0.699) (2025.3493,0.735) (2025.3685,0.744) (2025.3877,0.757) (2025.4068,0.758) (2025.4260,0.762) (2025.4452,0.769) (2025.4644,0.754) (2025.4836,0.751) (2025.5027,0.734) (2025.5219,0.721) (2025.5411,0.730) (2025.5603,0.744) (2025.5795,0.756) (2025.5986,0.730) (2025.6178,0.735) (2025.6370,0.702) (2025.6562,0.738) (2025.6753,0.763) (2025.6945,0.773) (2025.7137,0.744) (2025.7329,0.743) (2025.7521,0.713) (2025.7712,0.701) (2025.7904,0.701) (2025.8096,0.748) (2025.8288,0.713) (2025.8479,0.704) (2025.8671,0.704) (2025.8863,0.698) (2025.9055,0.767) (2025.9247,0.713) (2025.9438,0.613) (2025.9630,0.606) (2025.9822,0.630) (2026.0014,0.642) (2026.0205,0.676) (2026.0397,0.670) (2026.0589,0.662) (2026.0781,0.641) (2026.0973,0.675) (2026.1164,0.653) (2026.1356,0.651) (2026.1548,0.666) (2026.1740,0.624) (2026.1932,0.673) (2026.2123,0.646) (2026.2315,0.608) (2026.2507,0.635) (2026.2699,0.694) (2026.2890,0.626) (2026.3082,0.695) (2026.3274,0.629) (2026.3466,0.640) (2026.3658,0.639) (2026.3849,0.627) (2026.4041,0.649) (2026.4233,0.650) (2026.4425,0.632) (2026.4616,0.652) (2026.4808,0.684) (2026.5000,0.618) (2026.5192,0.638) (2026.5384,0.668) (2026.5575,0.669) (2026.5767,0.632) (2026.5959,0.647) (2026.6151,0.619) (2026.6342,0.648) (2026.6534,0.652) (2026.6726,0.702) (2026.6918,0.621) (2026.7110,0.646) (2026.7301,0.587) (2026.7493,0.636) (2026.7685,0.626) (2026.7877,0.614)};
       \addlegendentry{recenzje Steam}
       \addplot[orange!80!black, only marks, mark=square*, mark size=1.6pt] coordinates {
-        (2024.4304,0.602) (2024.4495,0.543) (2024.6599,0.457) (2024.6790,0.417) (2025.0616,0.522) (2025.0808,0.764) (2025.3110,0.421) (2025.3301,0.435) (2025.3685,0.349) (2025.3877,0.326) (2025.4068,0.106) (2025.4260,0.261) (2025.4452,0.091) (2025.9438,0.414) (2025.9630,-0.001) (2025.9822,-0.104) (2026.3082,0.628) (2026.3274,0.514)};
+          (2024.4304,0.602) (2024.4495,0.543) (2024.6599,0.457) (2024.6790,0.417) (2025.0616,0.522) (2025.0808,0.764) (2025.3110,0.421) (2025.3301,0.435) (2025.3685,0.349) (2025.3877,0.326) (2025.4068,0.106) (2025.4260,0.261) (2025.4452,0.091) (2025.9438,0.414) (2025.9630,-0.001) (2025.9822,-0.104) (2026.3082,0.628) (2026.3274,0.514)};
       \addlegendentry{komentarze YouTube}
       \draw[gray, dashed] (axis cs:2025.3096,-0.25) -- (axis cs:2025.3096,1.0);
       \draw[gray, dashed] (axis cs:2025.9425,-0.25) -- (axis cs:2025.9425,1.0);
@@ -539,10 +523,10 @@ Efekt poszczególnych wydarzeń względem tła z tego samego źródła przedstaw
         legend style={at={(0.02,0.98)}, anchor=north west, font=\footnotesize},
         legend cell align=left]
       \addplot[fill=blue!45, draw=blue!60!black] coordinates {
-        (-0.026,launch) (-0.032,ai) (-0.034,million) (0.034,critical) (-0.094,tga) (-0.104,iga) (-0.029,anniv)};
+          (-0.026,launch) (-0.032,ai) (-0.034,million) (0.034,critical) (-0.094,tga) (-0.104,iga) (-0.029,anniv)};
       \addlegendentry{Steam}
       \addplot[fill=orange!60, draw=orange!70!black] coordinates {
-        (0.302,reveal) (0.179,flying) (0.307,dd) (0.139,launch) (0.137,million) (-0.044,critical) (0.163,tga) (-0.566,iga) (0.295,anniv)};
+          (0.302,reveal) (0.179,flying) (0.307,dd) (0.139,launch) (0.137,million) (-0.044,critical) (0.163,tga) (-0.566,iga) (0.295,anniv)};
       \addlegendentry{YouTube}
       \draw[black] (axis cs:0,reveal) -- (axis cs:0,anniv);
     \end{axis}
@@ -579,15 +563,15 @@ Wydźwięk obu gier w podziale na źródła zestawia tabela~\ref{tab:gta6-source
   \small
   \begin{tabular}{|l|l|r|r|r|r|}
     \hline
-    Gra                & Źródło  & Opinie        & Pozytywne              & Negatywne              & Netto         \\
+    Gra                 & Źródło  & Opinie       & Pozytywne            & Negatywne            & Netto       \\
     \hline
-    Clair Obscur       & Steam   & \num{251639}  & \qty{77.3}{\percent}   & \qty{6.2}{\percent}    & \num{0.710}   \\
+    Clair Obscur        & Steam   & \num{251639} & \qty{77.3}{\percent} & \qty{6.2}{\percent}  & \num{0.710} \\
     \hline
-    Clair Obscur       & YouTube & \num{12254}   & \qty{48.4}{\percent}   & \qty{18.7}{\percent}   & \num{0.296}   \\
+    Clair Obscur        & YouTube & \num{12254}  & \qty{48.4}{\percent} & \qty{18.7}{\percent} & \num{0.296} \\
     \hline
-    Grand Theft Auto VI & Bluesky & \num{200710} & \qty{37.7}{\percent}   & \qty{16.7}{\percent}   & \num{0.210}   \\
+    Grand Theft Auto VI & Bluesky & \num{200710} & \qty{37.7}{\percent} & \qty{16.7}{\percent} & \num{0.210} \\
     \hline
-    Grand Theft Auto VI & YouTube & \num{243501} & \qty{43.1}{\percent}   & \qty{13.6}{\percent}   & \num{0.295}   \\
+    Grand Theft Auto VI & YouTube & \num{243501} & \qty{43.1}{\percent} & \qty{13.6}{\percent} & \num{0.295} \\
     \hline
   \end{tabular}
 \end{table}
@@ -606,17 +590,17 @@ Przebieg wskaźnika netto wokół premiery przedstawia tabela~\ref{tab:gta6-even
   \small
   \begin{tabular}{|l|l|r|r|r|r|}
     \hline
-    Data       & Wydarzenie                            & Opinie        & Netto         & Bluesky       & YouTube       \\
+    Data       & Wydarzenie                 & Opinie       & Netto       & Bluesky     & YouTube     \\
     \hline
-    15.10.2026 & zwiastun premierowy                   & \num{109054}  & \num{0.411}   & --            & \num{0.411}   \\
+    15.10.2026 & zwiastun premierowy        & \num{109054} & \num{0.411} & --          & \num{0.411} \\
     \hline
-    18.11.2026 & koniec embarga na recenzje            & \num{28407}   & \num{0.235}   & \num{0.167}   & \num{0.364}   \\
+    18.11.2026 & koniec embarga na recenzje & \num{28407}  & \num{0.235} & \num{0.167} & \num{0.364} \\
     \hline
-    19.11.2026 & premiera                              & \num{43875}   & \num{0.228}   & \num{0.206}   & \num{0.286}   \\
+    19.11.2026 & premiera                   & \num{43875}  & \num{0.228} & \num{0.206} & \num{0.286} \\
     \hline
-    20.11.2026 & zalew negatywnych ocen                & \num{120349}  & \num{0.133}   & \num{0.205}   & \num{0.045}   \\
+    20.11.2026 & zalew negatywnych ocen     & \num{120349} & \num{0.133} & \num{0.205} & \num{0.045} \\
     \hline
-    --         & poza oknami wydarzeń                  & \num{142526}  & \num{0.257}   & \num{0.226}   & \num{0.302}   \\
+    --         & poza oknami wydarzeń       & \num{142526} & \num{0.257} & \num{0.226} & \num{0.302} \\
     \hline
   \end{tabular}
 \end{table}
@@ -661,15 +645,15 @@ Polecenie \texttt{terraform plan} uruchomione dla środowiska deweloperskiego na
   \small
   \begin{tabular}{|p{0.27\textwidth}|p{0.47\textwidth}|p{0.13\textwidth}|}
     \hline
-    Kryterium                          & Wynik                                                                                                                & Stan          \\
+    Kryterium                       & Wynik                                                                                                                                                                         & Stan      \\
     \hline
-    przebieg od źródła do panelu       & \num{263893} opinii pierwszej gry i \num{444211} drugiej, każda z dwóch źródeł, w tabeli zdarzeń bez braków, wyniki na panelu; godzinna demonstracja na żywo & spełnione \\
+    przebieg od źródła do panelu    & \num{263893} opinii pierwszej gry i \num{444211} drugiej, każda z dwóch źródeł, w tabeli zdarzeń bez braków, wyniki na panelu; godzinna demonstracja na żywo                  & spełnione \\
     \hline
-    test powtarzalności                & identyczny odcisk dla zaślepki; zmiana etykiety dla \qty{0.028}{\percent} opinii przy modelu (próg \qty{0.1}{\percent}); odcisk pierwszej gry niezmieniony po dodaniu drugiej & spełnione     \\
+    test powtarzalności             & identyczny odcisk dla zaślepki; zmiana etykiety dla \qty{0.028}{\percent} opinii przy modelu (próg \qty{0.1}{\percent}); odcisk pierwszej gry niezmieniony po dodaniu drugiej & spełnione \\
     \hline
-    raport jakości modelu              & ocena na części kontrolnej zbioru wzorcowego i na rekomendacjach autorów Steam, porównanie z poprzednimi wersjami       & spełnione     \\
+    raport jakości modelu           & ocena na części kontrolnej zbioru wzorcowego i na rekomendacjach autorów Steam, porównanie z poprzednimi wersjami                                                             & spełnione \\
     \hline
-    zgodność infrastruktury z kodem    & \texttt{terraform plan} dla środowiska deweloperskiego (8.12.2026): brak zmian dla 180 zasobów                    & spełnione     \\
+    zgodność infrastruktury z kodem & \texttt{terraform plan} dla środowiska deweloperskiego (8.12.2026): brak zmian dla 180 zasobów                                                                                & spełnione \\
     \hline
   \end{tabular}
 \end{table}

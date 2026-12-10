@@ -24,25 +24,25 @@ Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
   \small
   \begin{tabular}{|l|p{0.62\textwidth}|}
     \hline
-    Katalog                        & Zawartość                                                                                         \\
+    Katalog                                   & Zawartość                                                                                                           \\
     \hline
-    \texttt{collectors/}           & wspólna biblioteka kolektorów, kolektory YouTube, Steam, Bluesky i Reddit oraz katalog konfiguracji każdej premiery \\
+    \texttt{collectors/}                      & wspólna biblioteka kolektorów, kolektory YouTube, Steam, Bluesky i Reddit oraz katalog konfiguracji każdej premiery \\
     \hline
-    \texttt{publisher/}            & wydawca odtworzeń: ładowanie archiwum do hurtowni i chronologiczna publikacja strumienia          \\
+    \texttt{publisher/}                       & wydawca odtworzeń: ładowanie archiwum do hurtowni i chronologiczna publikacja strumienia                            \\
     \hline
-    \texttt{dataflow/}             & potok Apache Beam, obraz szablonu Flex Template, skrypty uruchomienia, scalania i weryfikacji     \\
+    \texttt{dataflow/}                        & potok Apache Beam, obraz szablonu Flex Template, skrypty uruchomienia, scalania i weryfikacji                       \\
     \hline
-    \texttt{nlp/}                  & interfejs klasyfikatora, zaślepka, klient punktu końcowego, trenowanie, ocena, integracja z MLflow \\
+    \texttt{nlp/}                             & interfejs klasyfikatora, zaślepka, klient punktu końcowego, trenowanie, ocena, integracja z MLflow                  \\
     \hline
-    \texttt{definitions/}, \texttt{includes/} & projekt Dataform: widoki raportowe, testy danych i wspólne fragmenty SQL              \\
+    \texttt{definitions/}, \texttt{includes/} & projekt Dataform: widoki raportowe, testy danych i wspólne fragmenty SQL                                            \\
     \hline
-    \texttt{terraform/}            & przygotowanie projektu, kompozycje środowisk \texttt{dev} i \texttt{prod} oraz 15 modułów        \\
+    \texttt{terraform/}                       & przygotowanie projektu, kompozycje środowisk \texttt{dev} i \texttt{prod} oraz 15 modułów                           \\
     \hline
-    \texttt{mlflow\_server/}       & obraz serwera śledzenia MLflow                                                                    \\
+    \texttt{mlflow\_server/}                  & obraz serwera śledzenia MLflow                                                                                      \\
     \hline
-    \texttt{perf/}                 & narzędzia do badań wydajności i kosztów oraz ich wyniki                                           \\
+    \texttt{perf/}                            & narzędzia do badań wydajności i kosztów oraz ich wyniki                                                             \\
     \hline
-    \texttt{docs/}                 & opisy kolejnych faz projektu i zapisy decyzji architektonicznych                                  \\
+    \texttt{docs/}                            & opisy kolejnych faz projektu i zapisy decyzji architektonicznych                                                    \\
     \hline
   \end{tabular}
 \end{table}
@@ -154,19 +154,19 @@ Nakładanie się przebiegów nie stanowi problemu, bo scalanie w hurtowni zostaw
   \small
   \begin{tabular}{|p{0.62\textwidth}|r|}
     \hline
-    Przebieg                                                                                & Recenzji dostępnych \\
+    Przebieg                                                                                     & Recenzji dostępnych              \\
     \hline
-    recenzje negatywne, wszystkie języki                                                   & \num{13409}         \\
+    recenzje negatywne, wszystkie języki                                                         & \num{13409}                      \\
     \hline
-    angielskie, zakup w sklepie Steam                                                      & \num{103218}        \\
+    angielskie, zakup w sklepie Steam                                                            & \num{103218}                     \\
     \hline
-    angielskie, zakup poza sklepem Steam                                                   & \num{37411}         \\
+    angielskie, zakup poza sklepem Steam                                                         & \num{37411}                      \\
     \hline
-    chiński uproszczony                                                                    & \num{39575}         \\
+    chiński uproszczony                                                                          & \num{39575}                      \\
     \hline
-    francuski                                                                              & \num{23607}         \\
+    francuski                                                                                    & \num{23607}                      \\
     \hline
-    rosyjski                                                                               & \num{17160}         \\
+    rosyjski                                                                                     & \num{17160}                      \\
     \hline
     hiszpański, niemiecki, koreański, polski, chiński tradycyjny, turecki, japoński, portugalski & od \num{522} do \num{9971} każde \\
     \hline
@@ -388,11 +388,6 @@ Dane treningowe, około \num{222000} przykładów, pochodziły ze zbiorów publi
 Model trenowaliśmy na maszynie \code{e2-standard-4} w środowisku Workbench, bez akceleratora graficznego.
 Trzy epoki, czyli \num{75090} kroków przy paczce ośmiu przykładów, zajęły około 44,5 godziny.
 
-Zanim to się udało, maszyna zatrzymała się w trakcie pierwszego treningu.
-Nasz moduł Terraform ustawiał wtedy wyłączanie maszyny po trzech godzinach bezczynności notatnika, a proces uczenia uruchomiony przez SSH nie liczy się jako aktywność.
-Usunięcie ustawienia z metadanych maszyny nie pomogło, bo usługa wyłączająca odczytała je przy starcie systemu i odliczała dalej.
-Skuteczne okazało się dopiero zablokowanie samej usługi systemowej, a w Terraform wartość zero, która miała wyłączać tę funkcję, interfejs odrzucał, więc moduł po prostu pomija ten parametr.
-
 Na publicznym zbiorze kontrolnym model osiągnął dokładność \num{0.802} i F1 makro \num{0.786}.
 Na naszym zbiorze wzorcowym z 300 komentarzy YouTube wyniki były znacznie gorsze: dokładność \num{0.533} i F1 makro \num{0.472}, a dla komentarzy angielskich dokładność około \num{0.635}.
 Dokładność \num{0.533} jest praktycznie równa wynikowi reguły, która każdej opinii przypisuje klasę pozytywną, bo taką klasę ma 161 z 300 komentarzy zbioru wzorcowego.
@@ -418,17 +413,17 @@ Najlepszy punkt kontrolny wybieraliśmy według F1 makro, a nie dokładności, c
   \small
   \begin{tabular}{|p{0.27\textwidth}|p{0.2\textwidth}|p{0.1\textwidth}|p{0.28\textwidth}|}
     \hline
-    Zbiór                                         & Przykładów           & Udział            & Uwagi                                              \\
+    Zbiór                                                           & Przykładów                                         & Udział                 & Uwagi                                                    \\
     \hline
     clapAI MultiLingualSentiment~\cite{clapaimultilingualsentiment} & po \num{18000} dla 5 języków i po \num{6000} dla 3 & ok. \qty{62}{\percent} & en, zh, ru, fr, ko oraz de, es, ja; teksty do 512 znaków \\
     \hline
-    TweetEval, wydźwięk~\cite{barbieri2020tweeteval} & \num{25000}       & ok. \qty{15}{\percent} & angielskie wpisy z mediów społecznościowych   \\
+    TweetEval, wydźwięk~\cite{barbieri2020tweeteval}                & \num{25000}                                        & ok. \qty{15}{\percent} & angielskie wpisy z mediów społecznościowych              \\
     \hline
-    XLM-T, wydźwięk wielojęzyczny~\cite{barbieri2022xlmt} & ok. \num{24000} & ok. \qty{14}{\percent} & osiem języków                            \\
+    XLM-T, wydźwięk wielojęzyczny~\cite{barbieri2022xlmt}           & ok. \num{24000}                                    & ok. \qty{14}{\percent} & osiem języków                                            \\
     \hline
-    GoEmotions~\cite{demszky2020goemotions}       & \num{15000}          & ok. \qty{9}{\percent}  & komentarze z serwisu Reddit                  \\
+    GoEmotions~\cite{demszky2020goemotions}                         & \num{15000}                                        & ok. \qty{9}{\percent}  & komentarze z serwisu Reddit                              \\
     \hline
-    zbiór wzorcowy, część treningowa              & 220 × 10             & ok. \qty{1}{\percent}  & część kontrolna nigdy nie trafia do uczenia  \\
+    zbiór wzorcowy, część treningowa                                & 220 × 10                                           & ok. \qty{1}{\percent}  & część kontrolna nigdy nie trafia do uczenia              \\
     \hline
   \end{tabular}
 \end{table}
@@ -443,8 +438,6 @@ Nie mogliśmy go zwiększyć bez przejścia na płatne konto, a cały projekt mu
 Ograniczenie to ukształtowało cały proces.
 Model XLM-R jest kilkukrotnie większy od DistilBERT, więc do jego trenowania użyliśmy na czas jednego przebiegu maszyny \code{n2-standard-16} z 64~GB pamięci, przy paczce ośmiu przykładów.
 Szacowaliśmy, że trening zajmie od 25 do 45 godzin; trzy epoki trwały ostatecznie 35,7 godziny.
-Po pierwszym pobraniu modelu i danych z serwisu Hugging Face kopiowaliśmy pamięć podręczną do Cloud Storage, aby kolejne sesje działały bez dostępu do internetu.
-Przebieg trwający półtorej doby oznaczał też, że każdy błąd w konfiguracji kosztował dzień pracy, a maszynę trzeba było po treningu zatrzymać ręcznie, bo automatyczne wyłączanie zostało wyłączone.
 
 Brak akceleratora odczuliśmy jeszcze mocniej przy serwowaniu.
 Jedna replika \code{n1-standard-8} klasyfikowała recenzję w około 170~ms, co dla \num{12254} komentarzy YouTube oznaczało około 35 minut, a dla całego zbioru z recenzjami Steam około 12 godzin.
@@ -463,18 +456,18 @@ Wersja v2 wyraźnie poprawiła wyniki, ale zbiór wzorcowy z 300 komentarzy, z z
 Rozszerzyliśmy go do 950 komentarzy: 670 w części uczącej, 80 w części strojenia i 200 w części kontrolnej, w której znalazło się wszystkich 80 komentarzy z pierwotnej części kontrolnej.
 Kandydatów do oznaczenia wstępnie oznaczył asystent programistyczny oparty na dużym modelu językowym, pracujący na plikach według naszych wytycznych oznaczania.
 Człowiek przeglądał i zatwierdzał wszystkie wstępnie negatywne komentarze, wszystkie o niskiej pewności i wszystkie przydzielone do części strojenia i kontrolnej.
-Konsekwencje tej procedury dla wiarygodności oceny omawiamy w rozdziale~\ref{chap:evaluation}.
+
 
 Wersję v2.1 uzyskaliśmy, kontynuując dostrajanie wersji v2 przez trzy epoki z niską stałą uczenia, \num{1e-5}, na danych z naszej dziedziny uzupełnionych o \num{5000} przykładów publicznych, które chroniły model przed zapomnieniem.
-Na tej samej maszynie \code{n2-standard-16} douczanie zajęło półtorej godziny, czyli mniej więcej jedną dwudziestą czasu pełnego treningu v2, więc kolejną próbę mogliśmy uruchomić tego samego dnia, a nie po półtorej doby.
+Na tej samej maszynie \code{n2-standard-16} douczanie zajęło półtorej godziny, czyli mniej więcej jedną dwudziestą czasu pełnego treningu v2.
 Przed treningiem spisaliśmy warunki, które nowa wersja musi spełnić, aby zastąpić poprzednią: wyższe F1 makro na części kontrolnej, wyższe F1 dla klasy negatywnej i brak pogorszenia na komentarzach angielskich.
-Wersja v2.1 spełniła wszystkie trzy, choć poprawa dla klasy negatywnej była minimalna; szczegółowe wyniki przedstawiamy w podrozdziale~\ref{sec:eval-quality}.
+Wersja v2.1 spełniła wszystkie trzy, choć poprawa dla klasy negatywnej była niewielka; szczegółowe wyniki przedstawiamy w podrozdziale~\ref{sec:eval-quality}.
 
 \subsection{Serwowanie modelu}
 \label{sec:impl-serving}
 
 Wybrany model rejestrujemy w rejestrze modeli Agent Platform i wdrażamy na punkt końcowy wyłącznie na czas odtworzenia.
-Używamy gotowego kontenera Hugging Face do wnioskowania na procesorach; kontener TorchServe, który wypróbowaliśmy wcześniej, nie akceptował katalogu modelu w formacie Hugging Face.
+Używamy gotowego kontenera Hugging Face do wnioskowania na procesorach.
 Po odtworzeniu model jest wycofywany z punktu końcowego, a punkt końcowy usuwany, więc między odtworzeniami serwowanie nic nie kosztuje.
 Od grudnia 2026~r. wdrożenie i wycofanie modelu wykonuje sam orkiestrator odtworzenia (podrozdział~\ref{sec:impl-replay-build}).
 Całe przejście modelu od trenowania do potoku przedstawia rysunek~\ref{fig:model-lifecycle}.
@@ -528,19 +521,15 @@ Wiersz zawiera teraz wersję z rejestru modeli, \code{xlmr-sent-v2.1}, czyli to,
 \subsection{Serwer MLflow}
 \label{sec:impl-mlflow}
 
-Każdy przebieg trenowania zapisywaliśmy w MLflow, ale do końca października 2026~r. bez osobnego serwera śledzenia.
-Parametry i metryki przebiegów trafiały do katalogu na dysku maszyny Workbench, a tylko artefakty do Cloud Storage.
-Miało to trzy wady: historię przebiegów widział tylko ten, kto uruchomił maszynę i interfejs MLflow, historia mogła zniknąć razem z dyskiem, a konfiguracja MLflow istniała tylko na jednej maszynie, a nie w kodzie infrastruktury jak reszta systemu.
-
-Dlatego 28 października 2026~r. uruchomiliśmy serwer śledzenia MLflow w Cloud Run, z bazą PostgreSQL w Cloud SQL na metadane i rejestr modeli, opisany w Terraform.
+Każdy przebieg trenowania zapisywaliśmy w MLflow z serwerem śledzenia MLflow w Cloud Run, z bazą PostgreSQL w Cloud SQL na metadane i rejestr modeli, opisany w Terraform.
 Artefakty pozostały w Cloud Storage, a serwer ich nie pośredniczy, bo wagi ważą gigabajty, a Cloud Run ogranicza rozmiar żądania do 32 MiB.
 Dostęp do interfejsu daje \ac{iap} osobom z tej samej listy, która uprawnia do odczytu widoków raportowych.
-Dotychczasowe przebiegi przenieśliśmy na serwer skryptem, który zachowuje stary identyfikator przebiegu jako znacznik.
 
-Ta decyzja ma swoją cenę: baza działa stale i kosztuje od 40 do 55~zł miesięcznie, czyli mniej więcej tyle, ile wynosił cały wcześniejszy budżet środowiska.
+
+Ta decyzja ma swoją cenę: baza działa stale i kosztuje od 40 do 55~zł miesięcznie.
 Rozważaliśmy bazę wyłączaną między użyciami i bazę SQLite na wolumenie Cloud Storage, ale pierwsza oznaczałaby platformę zwykle niedostępną, a druga ryzyko uszkodzenia danych, bo Cloud Storage nie obsługuje blokowania plików.
 Uznaliśmy, że platforma, która przez większość czasu jest wyłączona, nie jest wdrożoną platformą.
-Po przeniesieniu przebiegów usunęliśmy maszynę Workbench, a dane potrzebne do ponownego trenowania zostały w Cloud Storage.
+
 
 \section{Warstwa raportowa i panel (Kacper Kozak)}
 \label{sec:impl-reporting}
@@ -570,5 +559,4 @@ Tłem dla recenzji Steam są głównie recenzje spoza okien wydarzeń, a dla kom
 Panel jest raportem Data Studio o nazwie \enquote{Pop vibe check}, złożonym z trzech stron opisanych w podrozdziale~\ref{sec:design-ui}.
 Każdy z sześciu używanych widoków ma w raporcie własne źródło danych, a zapytania wykonują się z uprawnieniami osoby oglądającej.
 Wskaźnik netto i udziały klas są polami obliczanymi z sum liczników, więc są poprawne dla dowolnego wyboru źródeł i okresów.
-Raport przechowuje wyniki zapytań przez 12 godzin, co przy danych zmieniających się tylko po odtworzeniu w zupełności wystarcza.
 Jak z panelu i z całego systemu korzystać w praktyce, opisuje kolejny rozdział.

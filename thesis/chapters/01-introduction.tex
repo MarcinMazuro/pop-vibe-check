@@ -108,10 +108,6 @@ Po uruchomieniu pierwszego pełnego przebiegu podzieliliśmy pozostałą pracę 
 
 Autora każdego podrozdziału podajemy w jego nagłówku.
 
-Ścieżki łączyły dwa ustalone na początku kontrakty.
-Pierwszy to interfejs klasyfikatora, dzięki któremu potok mógł działać z deterministyczną zaślepką, zanim powstał prawdziwy model.
-Drugi to wspólny format rekordu opinii, dzięki któremu potok nie zależy od tego, z którego serwisu opinia pochodzi.
-Decyzje zmieniające te ustalenia zapisywaliśmy jako zapisy decyzji architektonicznych (\ac{adr}) w repozytorium.
 
 \section{Struktura pracy (Kacper Kozak)}
 \label{sec:intro-structure}
@@ -124,7 +120,6 @@ Rozdział~\ref{chap:requirements} przedstawia założenia projektowe: dwa studia
 Rozdział~\ref{chap:design} opisuje projekt systemu, czyli architekturę z dwoma trybami zasilania potoku, logikę odtworzenia, model danych, projekt panelu i sposób ochrony prywatności autorów opinii.
 
 Rozdział~\ref{chap:implementation} jest najdłuższy, bo opisuje implementację wraz z problemami, które napotkaliśmy po drodze.
-Należą do nich odmowa dostępu do serwisu Reddit, ograniczenia strumienia recenzji Steam, cztery nieudane uruchomienia potoku, wyścig wątków w bibliotece wykrywania języka, brak drugiej gry w sklepie Steam i zmiana modelu z angielskiego DistilBERT na wielojęzyczny XLM-RoBERTa, trenowany wyłącznie na procesorach.
 Rozdział~\ref{chap:user-guide} jest instrukcją korzystania z panelu oraz instalacji i obsługi systemu.
 
 Rozdział~\ref{chap:evaluation} opisuje testy i ocenę: jakość klasyfikacji na zbiorze wzorcowym i na ocenach autorów recenzji Steam, powtarzalność przetwarzania, wydajność, koszty, wyniki obu studiów przypadku oraz demonstrację pracy na żywo.
