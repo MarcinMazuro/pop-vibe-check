@@ -239,7 +239,7 @@ Różnice między językami trzeba więc czytać ostrożnie: część z nich to 
 \section{Poprawność i powtarzalność przetwarzania (Marcin Mazuro)}
 \label{sec:eval-reproducibility}
 
-Najważniejszą obietnicą systemu jest to, że dwa odtworzenia tych samych danych tym samym klasyfikatorem dają ten sam zbiór wierszy.
+Najważniejszym wymaganiem wobec systemu jest to, że dwa odtworzenia tych samych danych tym samym klasyfikatorem dają ten sam zbiór wierszy.
 Sprawdziliśmy ją w czterech sytuacjach.
 
 Z deterministyczną zaślepką dwa odtworzenia \num{4228} komentarzy z 5 września 2026~r., po usunięciu błędów w wykrywaniu języka, dały identyczny odcisk tabeli: $-\num{10329993396494980651}$.
@@ -577,8 +577,8 @@ Wydźwięk obu gier w podziale na źródła zestawia tabela~\ref{tab:gta6-source
 
 Komentarze YouTube mają dla obu gier niemal ten sam wskaźnik netto, \num{0.296} i \num{0.295}, choć gry, ich odbiorcy i liczba komentarzy różnią się całkowicie.
 Różnica między grami bierze się z drugiego źródła.
-Recenzje Steam piszą kupujący, a wpisy w Bluesky każdy, kto akurat mówi o grze, także ten, kto nie zamierza jej kupić.
-Porównanie dwóch gier po łącznym wskaźniku byłoby więc w dużej mierze porównaniem źródeł; uczciwie można porównywać gry tylko w obrębie tego samego źródła.
+Recenzje Steam piszą kupujący, a wpisy w Bluesky dowolni użytkownicy wypowiadający się o grze, także osoby, które nie zamierzają jej kupić.
+Porównanie dwóch gier po łącznym wskaźniku byłoby więc w dużej mierze porównaniem źródeł; wiarygodnie można porównywać gry tylko w obrębie tego samego źródła.
 
 Przebieg wskaźnika netto wokół premiery przedstawia tabela~\ref{tab:gta6-events}.
 
@@ -617,7 +617,7 @@ Liczby z tabel są pomiarem tym samym modelem, który sprawdziliśmy na pierwsze
 \section{Demonstracja pracy na żywo (Marcin Mazuro)}
 \label{sec:eval-live}
 
-5 grudnia 2026~r. uruchomiliśmy tryb na żywo na godzinę, z prawdziwym modelem wdrożonym na czas demonstracji.
+W dniu 5 grudnia 2026~r. uruchomiliśmy tryb na żywo na godzinę, z prawdziwym modelem wdrożonym na czas demonstracji.
 Kolektor Bluesky działał już wtedy według harmonogramu co 15 minut.
 W czterech 15-minutowych cyklach wydawca opublikował, a potok sklasyfikował i scalił z tabelą zdarzeń 297 nowych wpisów o drugiej grze, ze wskaźnikiem netto \num{0.246}, bliskim wartości dla całego zbioru z Bluesky.
 Po upływie godziny orkiestrator zatrzymał potok i wycofał repliki, tak jak po zwykłym odtworzeniu.

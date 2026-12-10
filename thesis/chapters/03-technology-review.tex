@@ -39,7 +39,7 @@ Apache Flink od początku projektowano jako silnik strumieniowy, w którym przet
 Apache Spark podchodzi do tego od drugiej strony.
 Dzieli strumień na małe porcje wsadowe i przetwarza je tym samym silnikiem, którego używa do analizy wsadowej i uczenia maszynowego~\cite{zaharia2016apache}.
 
-Dla tej pracy oba silniki mają tę samą wadę: wymagają utrzymywania klastra albo korzystania z usługi zewnętrznej, a nasz budżet i decyzja o pracy na usługach zarządzanych Google Cloud przemawiały za Dataflow.
+Wadą obu silników jest w naszym przypadku konieczność utrzymywania klastra albo korzystania z usługi zewnętrznej, a decyzja o pracy na usługach zarządzanych Google Cloud przemawiała za Dataflow.
 Wybór Beam pozwala przy tym uruchomić potok na silniku Flink lub Spark bez przepisywania kodu.
 Część transformacji Beam w języku Python, na przykład zapis do BigQuery przez interfejs Storage Write API, jest jednak w rzeczywistości kodem w języku Java uruchamianym obok, co komplikuje obraz kontenera (podrozdział~\ref{sec:impl-pipeline}).
 

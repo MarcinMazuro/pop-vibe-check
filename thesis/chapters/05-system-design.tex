@@ -168,9 +168,9 @@ Kolejność tych kroków i warunek, od którego zależy scalenie, przedstawia ry
 Logikę odtworzenia wyznaczają trzy reguły.
 Po pierwsze, zatrzymanie potoku zależy od kompletności wyników, nie od braku nowych wierszy.
 Orkiestrator wylicza z tabeli pośredniej oczekiwaną liczbę rekordów i czeka, aż tyle różnych identyfikatorów pojawi się w tabeli lądowania z czasem przetworzenia późniejszym niż początek bieżącego odtworzenia.
-Licznik, który przestał rosnąć, nie jest dowodem zakończenia, bo zatrzymany potok wygląda dokładnie tak samo.
+Brak przyrostu liczby wierszy nie dowodzi zakończenia przetwarzania, bo tak samo wygląda zablokowany potok.
 Po drugie, niekompletne odtworzenie nigdy nie jest scalane: jeśli rekordy nie dotrą w zadanym czasie, orkiestrator zatrzymuje potok i kończy się błędem, a tabela zdarzeń pozostaje bez zmian.
-Po trzecie, potok jest zatrzymywany zawsze, także wtedy, gdy wcześniejszy krok się nie powiódł, bo zadanie strumieniowe, którego nikt nie zatrzymał, nalicza opłaty bez końca.
+Po trzecie, potok jest zatrzymywany zawsze, także wtedy, gdy wcześniejszy krok się nie powiódł, bo zadanie strumieniowe, którego nikt nie zatrzymał, nalicza opłaty przez cały czas działania.
 
 Stany, przez które przechodzi odtworzenie, przedstawia rysunek~\ref{fig:state-replay}.
 Odtworzenie przechodzi je automatycznie, a błąd na dowolnym etapie przenosi je do stanu przerwania.
@@ -215,7 +215,7 @@ Tabele \code{events_landing} i \code{events} przechowują rekordy wzbogacone o w
 Świadomie zrezygnowaliśmy z normalizacji.
 Tabela \code{events} jest jedną zdenormalizowaną tabelą, w której każda opinia ma wszystkie potrzebne kolumny, więc żaden widok raportowy nie musi wykonywać złączeń.
 Tabele pośrednia i docelowa są partycjonowane dziennie według czasu publikacji opinii i klastrowane według źródła i wydarzenia.
-Przy obecnej liczbie wierszy to przesada, ale zapytania z filtrem czasowym czytają dzięki temu tylko potrzebne partycje, a ten sam schemat skaluje się do znacznie większych zbiorów.
+Przy obecnej liczbie wierszy nie jest to konieczne, ale zapytania z filtrem czasowym czytają dzięki temu tylko potrzebne partycje, a ten sam schemat skaluje się do znacznie większych zbiorów.
 
 Obie premiery dzielą te same tabele, a odróżnia je kolumna \code{release} z nazwą katalogu konfiguracji premiery: \code{clair_obscur} albo \code{gta6}.
 Pierwotnie, 22 listopada 2026~r., zdecydowaliśmy, że każda premiera dostanie osobny komplet zasobów z własnymi zbiorami danych, wyróżniony przedrostkiem nazw.

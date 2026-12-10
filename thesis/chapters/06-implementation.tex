@@ -70,7 +70,7 @@ Dla zgłoszenia zmian Cloud Build uruchamia testy jednostkowe, \code{ruff} i \co
 Po scaleniu buduje obrazy, oznacza je pełnym skrótem wersji kodu, publikuje w Artifact Registry i wdraża do zadań Cloud Run według skrótu obrazu, a nie etykiety, więc zadanie zawsze uruchamia dokładnie ten obraz, który powstał z danej wersji.
 Zmiany infrastruktury czekają na zatwierdzenie przez człowieka w konsoli Cloud Build.
 Słaba strona tego mechanizmu ujawniła się 5 grudnia 2026~r.
-Niezatwierdzone zmiany czekają bez końca, a opisana w dokumentacji procedura zatwierdzała pierwszą oczekującą, która tym razem pochodziła sprzed dwunastu dni.
+Niezatwierdzone zmiany pozostają w kolejce bezterminowo, a opisana w dokumentacji procedura zatwierdzała pierwszą oczekującą, która tym razem pochodziła sprzed dwunastu dni.
 Zastosowanie starej wersji kodu usunęło 14 zasobów, w tym zadanie kolektora Bluesky z harmonogramem i sekretem, oraz kolumnę premiery w tabelach.
 Ponowne zastosowanie bieżącej wersji i uzupełnienie kolumny z archiwum przywróciły system, a niezmieniony odcisk tabeli pierwszej gry potwierdził, że żaden jej wiersz się nie zmienił.
 Procedura wybiera teraz zmianę po skrócie wersji kodu i każe odrzucić pozostałe oczekujące.
@@ -79,13 +79,13 @@ Te same narzędzia, w tych samych wersjach, uruchamiają się lokalnie jako zacz
 Do tej postaci doszliśmy etapami.
 Przez pierwsze miesiące Cloud Build w ogóle nie działał: ręcznie zlecane budowanie uruchamiało się jako domyślne konto usługi Compute Engine, które w naszym projekcie nie miało żadnych ról i nie mogło odczytać nawet własnego zasobnika ze źródłami.
 Obrazy kolektora, wydawcy i potoku budowaliśmy więc lokalnie w Dockerze i publikowaliśmy ręcznie, aż powstał osobny moduł z kontem usługi i wyzwalaczami.
-Podobne lekcje dawało konto, którym działa Terraform.
+Podobne problemy dotyczyły konta, którym działa Terraform.
 Dodanie reguły zapory sieciowej dla potoku wymagało roli administratora bezpieczeństwa sieci, a zdefiniowanie własnej roli dla Pub/Sub, o której piszemy w podrozdziale~\ref{sec:impl-pipeline}, roli administratora ról.
 
 Koszty kontrolują alarmy i budżet.
 Moduł monitorowania wysyła powiadomienia e-mail o błędzie zadania potoku, o zadaniu działającym dłużej niż 6 godzin, o komunikatach czekających w kolejce dłużej niż 30 minut i o każdym komunikacie w kolejce błędów.
 Budżet miesięczny środowiska wynosił 50~zł, z powiadomieniami po przekroczeniu 50, 90, 100 i \qty{120}{\percent} tej kwoty.
-11 października 2026~r. przenieśliśmy projekt na konto rozliczeniowe jednego z członków zespołu.
+W dniu 11 października 2026~r. przenieśliśmy projekt na konto rozliczeniowe jednego z członków zespołu.
 Raport rozliczeń tego konta obejmuje więc wydatki dopiero od tej daty, a wcześniejsze koszty możemy tylko oszacować z cennika i czasu działania zasobów.
 Od 11 października do 8 grudnia 2026~r. projekt zużył według tego raportu zasoby warte \num{344.03}~zł.
 Najwięcej kosztowały maszyna Workbench (\num{124.95}~zł do jej usunięcia 3 listopada), Vertex AI (\num{96.92}~zł), baza Cloud SQL serwera MLflow (\num{59.60}~zł) i Dataflow (\num{32.42}~zł), a pozostałe siedem usług razem \num{30.14}~zł.
@@ -258,7 +258,7 @@ Każde ujawniło inny błąd, a każdą poprawkę zabezpiecza dziś test albo ko
 
 Pierwsze uruchomienie przerwał błąd zapisu do BigQuery przez interfejs Storage Write API, który wymaga jawnie podanego schematu tabeli i nie odczytuje go sam.
 Zamiast powielać schemat w kodzie Python, gdzie mógłby stać się niezgodny z tabelą zarządzaną przez Terraform, potok odczytuje go z tabeli docelowej w chwili budowania grafu.
-Błąd wyszedł późno, bo testy jednostkowe sprawdzały pojedyncze transformacje, a nic nie składało całego grafu; od tego czasu mamy testy budowy grafu.
+Błąd ujawnił się dopiero przy uruchomieniu, bo testy jednostkowe sprawdzały pojedyncze transformacje, a żaden test nie budował całego grafu; od tego czasu mamy testy budowy grafu.
 
 Drugie uruchomienie zakończyło się komunikatem, że do użycia tej transformacji potrzebna jest Java.
 W bibliotece Beam dla języka Python zapis przez Storage Write API jest transformacją międzyjęzykową, która uruchamia usługę w Javie przy budowie grafu i wymaga środowiska Java na maszynach roboczych.
@@ -284,9 +284,9 @@ Od tamtej pory w pierwszej kolejności sprawdzamy zaległość w subskrypcji, a 
 \subsection{Błąd powtarzalności w wykrywaniu języka}
 \label{sec:impl-langdetect}
 
-Gdy potok wreszcie działał, dwa pierwsze odtworzenia tych samych danych dały różne wyniki.
+Gdy potok zaczął działać, dwa pierwsze odtworzenia tych samych danych dały różne wyniki.
 Liczba wierszy, identyfikatory, wydźwięk i wszystkie inne kolumny były identyczne, ale 68 rekordów różniło się językiem.
-Ponieważ język jest w tabeli zdarzeń wartością ostateczną, już samo to łamało obietnicę powtarzalności, dla której zbudowaliśmy całą architekturę.
+Ponieważ język jest w tabeli zdarzeń wartością ostateczną, już samo to naruszało wymaganie powtarzalności, na którym opiera się architektura systemu.
 
 Przyczyny były dwie i obie tkwiły w bibliotece \code{langdetect}.
 Biblioteka losuje fragmenty tekstu i dla każdego wykrycia tworzy nowy generator liczb losowych z ziarnem zapisanym w atrybucie klasy, domyślnie pustym, co oznacza ziarno z entropii systemu.
@@ -300,7 +300,7 @@ Ustawienie ziarna w samej funkcji wykrywania, widoczne na listingu~\ref{lst:lang
   label={lst:langdetect},
 ]{../dataflow/transforms.py}
 
-Wzorzec różnic zdradził drugą przyczynę.
+Rozkład różnic wskazał drugą przyczynę.
 Na świeżo uruchomionych maszynach zwykły angielski tekst dostawał oznaczenia \code{af}, \code{it} albo \code{no}, a na rozgrzanych \code{en}.
 Biblioteka przy pierwszym użyciu tworzy globalny obiekt detektora i dopiero potem wczytuje do niego profile języków.
 Wątek, który trafi w tę lukę, widzi obiekt, uznaje go za gotowy i wykrywa język na podstawie profili wczytanych do tej pory, czyli alfabetycznie pierwszych, stąd afrikaans.
@@ -345,11 +345,11 @@ Ponadto przedwczesne zatrzymanie potoku porzuca wszystko, co zostało w kolejce.
 Dokładnie to zdarzyło się przy pierwszym odtworzeniu z modelem XLM-R.
 Pętla oczekująca uznawała, że przetwarzanie się skończyło, gdy liczba wierszy w tabeli lądowania nie zmieniła się przez trzy minuty, a zablokowany potok wygląda dokładnie tak samo.
 Przetworzono \num{10002} z \num{12254} rekordów, w subskrypcji zostało \num{3190} komunikatów, a przebieg zgłosił sukces.
-Tabela zdarzeń wyszła mieszana: \num{10002} wiersze z etykietami nowego modelu i \num{2252} z etykietami zaślepki z wcześniejszego odtworzenia.
+Tabela zdarzeń zawierała wyniki dwóch klasyfikatorów: \num{10002} wiersze z etykietami nowego modelu i \num{2252} z etykietami zaślepki z wcześniejszego odtworzenia.
 Sprawdzenie kompletności tego nie wychwyciło, bo porównywało identyfikatory z tabeli pośredniej ze wszystkimi kiedykolwiek wylądowanymi, a te identyfikatory wylądowały wcześniej.
 
 Odpowiedzią była decyzja, że jedno odtworzenie to jedno uruchomienie wyzwalacza w Cloud Build, z regułami opisanymi w podrozdziale~\ref{sec:design-replay}: czekanie na kompletność bieżącego przebiegu, brak scalania przy niekompletności i zatrzymanie potoku zawsze.
-Przy wdrażaniu tej zmiany wyszły trzy kolejne błędy.
+Przy wdrażaniu tej zmiany ujawniły się trzy kolejne błędy.
 Dwa wynikały z tego samego nieporozumienia: zmienne Cloud Build nie są zmiennymi powłoki, więc zapis z podwójnym znakiem dolara rozwijał się do pustego napisu, co dawało niepoprawną nazwę zadania i zapytanie bez projektu.
 Trzeci był groźniejszy: świeżo uruchomione zadanie przez kilka minut nie pojawia się na liście zadań, więc krok zatrzymujący, który szukał go po nazwie, zgłosiłby brak czegokolwiek do zatrzymania, a zadanie naliczałoby opłaty dalej.
 Orkiestrator zapisuje więc identyfikator zadania z wyniku uruchomienia i posługuje się nim we wszystkich dalszych krokach.
