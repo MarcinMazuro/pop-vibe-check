@@ -15,15 +15,15 @@ Wymagania i modele opracowaliśmy jesienią 2026~r. w formie dokumentacji projek
 \section{Studium przypadku i oś wydarzeń (Oskar Lewandowski)}
 \label{sec:req-case-study}
 
-Studium przypadku jest gra \enquote{Clair Obscur: Expedition 33} francuskiego studia Sandfall Interactive, wydana przez Kepler Interactive~\cite{kepler2025clairobscur}.
-Wybraliśmy ją, bo jej historia nie jest płaska.
-Grę zapowiedziano w czerwcu 2024~r., wydano 24 kwietnia 2025~r., kilka dni po premierze wybuchł spór o tekstury wygenerowane przez sztuczną inteligencję, potem przyszła fala uznania krytyków, a w grudniu 2025~r. seria nagród na gali The Game Awards i, dziewięć dni później, odebranie wyróżnień przez organizatorów Indie Game Awards.
-Dla systemu, który ma wykrywać zmiany nastrojów, taka historia jest lepszym testem niż premiera bez niespodzianek.
+Pierwszym studium przypadku jest gra \enquote{Clair Obscur: Expedition 33} francuskiego studia Sandfall Interactive, wydana przez Kepler Interactive~\cite{kepler2025clairobscur}.
+Wybraliśmy ją, bo jej premiera odbiła się szerokim echem, a odbiór gry zmieniał się w kolejnych miesiącach.
+Grę zapowiedziano w czerwcu 2024~r. i wydano 24 kwietnia 2025~r.
+Kilka dni po premierze pojawiły się zarzuty, że część tekstur w grze wygenerowano przy użyciu sztucznej inteligencji.
+W kolejnych tygodniach gra zyskała uznanie krytyków, a w grudniu 2025~r. zdobyła serię nagród na gali The Game Awards; dziewięć dni później organizatorzy Indie Game Awards odebrali jej przyznane wcześniej wyróżnienia.
+Taki przebieg lepiej sprawdza system wykrywający zmiany nastrojów niż premiera, po której następuje spokojny okres bez niespodzianek.
 
 Cykl życia gry opisaliśmy dwunastoma wydarzeniami, które przedstawia rysunek~\ref{fig:event-timeline}.
 Daty wydarzeń zweryfikowaliśmy 12 września 2026~r. z publicznymi źródłami.
-Dwa wpisy z pierwszej, roboczej listy okazały się błędne: pokaz, który uznaliśmy za prezentację Sony, był w rzeczywistości pokazem Xbox Developer Direct, a zapowiadane demo gry nigdy się nie ukazało.
-Trzeci wpis, nominacja do nagrody The Game Awards 2024, nie miał miejsca i usunęliśmy go z listy.
 
 \begin{figure}[hbp]
   \centering
@@ -92,14 +92,14 @@ Tabela~\ref{tab:event-coverage} pokazuje, ile opinii z każdego źródła ostate
   \end{tabular}
 \end{table}
 
-Z tabeli widać asymetrię, która jest własnością źródeł, a nie błędem zbierania.
-Recenzje w sklepie mogą pisać tylko osoby, które grę kupiły, więc przed premierą Steam milczy, a cała wiedza o nastrojach pochodzi z komentarzy pod zwiastunami.
+Asymetria widoczna w tabeli wynika z tego, jakich źródeł użyliśmy.
+Recenzje w sklepie mogą pisać tylko osoby, które kupiły grę, więc przed premierą nie ma opinii ze Steam, a wiedza o nastrojach pochodzi wyłącznie z komentarzy pod zwiastunami.
 Po premierze proporcje się odwracają.
-Dwa wydarzenia nie mają żadnych danych: pokaz dla prasy na Gamescom nie miał publicznego materiału wideo z komentarzami, a koniec embarga na recenzje wypadł dzień przed premierą, więc recenzje z tego okresu przypisały się do premiery jako wydarzenia najbliższego w czasie.
+Dwa wydarzenia nie mają żadnych danych: pokaz dla prasy na Gamescom nie miał publicznego materiału wideo z komentarzami, a koniec embarga na recenzje wypadł dzień przed premierą, więc recenzje z tego okresu zostały przypisane do premiery jako wydarzenia najbliższego w czasie.
 Dla Gamescom szukaliśmy filmów opublikowanych między 19 a 27 sierpnia 2024~r. przez interfejs wyszukiwania YouTube, ale jedyny film na temat gry miał dwa komentarze, a pozostałe wyniki były przeglądami całych targów, więc okno tego wydarzenia zostawiliśmy puste.
 
 Drugim studium przypadku jest gra \enquote{Grand Theft Auto VI} studia Rockstar Games, wydana 19 listopada 2026~r. na konsole PlayStation~5 i Xbox Series X|S~\cite{rockstargta6}.
-Wybraliśmy ją 22 listopada, trzy dni po premierze, bo okres premiery wciąż trwał i tylko wtedy tryb na żywo mógł oglądać szczyt zainteresowania, a nie jego echo.
+Wybraliśmy ją 22 listopada, trzy dni po premierze, bo okres premiery jeszcze trwał, a tryb na żywo mógł objąć dni największego zainteresowania grą.
 Konfiguracja tej gry zawiera dwanaście wydarzeń, od potwierdzenia prac nad grą w 2022~r. do zalewu negatywnych ocen użytkowników (ang. \textit{review bombing}) w serwisie Metacritic dzień po premierze.
 Zebrane dane obejmują jednak okres od 12 października do 5 grudnia 2026~r., więc trafiają do okien tylko czterech wydarzeń: zwiastuna premierowego 15 października, końca embarga na recenzje 18 listopada, z oceną krytyków Metascore 99~\cite{metacriticgta6}, premiery 19 listopada i zalewu negatywnych ocen 20 listopada.
 Trzy ostatnie okna zachodzą na siebie, dlatego każda opinia trafia do wydarzenia najbliższego w czasie.
@@ -110,8 +110,7 @@ W grudniu 2026~r. potwierdziliśmy wszystkie cztery w kilku niezależnych relacj
 \label{sec:req-sources}
 
 Pierwotny projekt zakładał dwa źródła: komentarze z serwisu YouTube i wpisy z serwisu Reddit.
-Dwa źródła nie były wyborem przypadkowym.
-Głównym argumentem za odtwarzaniem strumienia w globalnej kolejności chronologicznej jest to, że opinie przychodzą z niezależnych serwisów, z różnymi zegarami; przy jednym źródle ten mechanizm działałby, ale niczego by nie dowodził.
+Drugie źródło było potrzebne, bo system scala opinie z niezależnych serwisów w jeden strumień uporządkowany chronologicznie, a przy jednym źródle tego mechanizmu nie dałoby się w pełni sprawdzić.
 Ostatecznie system korzysta z trzech źródeł: komentarzy YouTube dla obu gier, recenzji Steam dla pierwszej i wpisów z serwisu Bluesky dla drugiej.
 
 \subsection{YouTube (Oskar Lewandowski)}
@@ -128,24 +127,23 @@ Kolektor pobiera komentarze spod filmów przypisanych do wydarzenia i zostawia t
 \label{sec:req-reddit}
 
 Kolektor serwisu Reddit napisaliśmy w czerwcu 2026~r., razem z kolektorem YouTube, zgodnie z dokumentacją uwierzytelniania OAuth tego serwisu.
-Wniosek o dostęp do interfejsu programistycznego został jednak odrzucony i nie istniała żadna zgodna z regulaminem droga obejścia tej decyzji~\cite{redditdataapi}.
-Pobieranie danych z pominięciem oficjalnego interfejsu odrzuciliśmy, bo narusza warunki korzystania z serwisu, a wynik pracy, którego nie da się powtórzyć zgodnie z prawem, nie jest wynikiem.
+Wniosek o dostęp do interfejsu programistycznego został jednak odrzucony i nie istniała żadna zgodna z regulaminem droga uzyskania dostępu~\cite{redditdataapi}.
+Pobieranie danych z pominięciem oficjalnego interfejsu odrzuciliśmy, bo narusza warunki korzystania z serwisu.
 Rozważaliśmy też serwis X, ale jego bezpłatny dostęp do interfejsu nie pozwalał na pobieranie danych w potrzebnej skali.
-Kod kolektora Reddit pozostał w repozytorium, kompletny i przetestowany, jako dowód wykonanej pracy i gotowe rozwiązanie na wypadek, gdyby dostęp kiedyś się pojawił.
+Kod kolektora Reddit pozostał w repozytorium, kompletny i przetestowany, i można go użyć, jeśli serwis udostępni dostęp.
 
 \subsection{Steam (Oskar Lewandowski)}
 \label{sec:req-steam}
 
-Drugim źródłem zostały recenzje gry w sklepie Steam, co zapisaliśmy w decyzji architektonicznej z 20 września 2026~r.
+Drugim źródłem zostały recenzje gry w sklepie Steam.
 Punkt dostępowy sklepu, opisany w dokumentacji Steamworks~\cite{docsteamreviews}, zwraca recenzje w formacie \ac{json} przez zwykłe połączenie HTTPS, bez klucza, bez rejestracji i bez wniosku o przydział limitu.
-Nie ma tu więc procesu akceptacji, w którym ktoś mógłby nam odmówić.
 Recenzje przychodzą stronami po sto, od najnowszych, a przy sprawdzeniu 5 września 2026~r. gra miała ich \num{277523}.
 
-Steam okazał się lepszy od pierwotnego planu w trzech sprawach.
+Recenzje Steam okazały się źródłem lepiej dopasowanym do projektu niż pierwotnie planowany Reddit, z trzech powodów.
 Schemat danych pasował bez zmian do naszego formatu rekordu.
 Źródła się uzupełniały: YouTube obejmuje cały cykl życia, łącznie z okresem przed premierą, a Steam okres od premiery, ale ze znacznie większą liczbą opinii.
 Najważniejsze było jednak pole \code{voted_up}, czyli deklaracja autora, czy poleca grę.
-Daje ono słabą etykietę dla każdej recenzji, której ani YouTube, ani Reddit nie oferowały.
+Daje ono słabą etykietę dla każdej recenzji; takiej informacji nie oferowały ani YouTube, ani Reddit.
 
 \subsection{Bluesky (Marcin Mazuro)}
 \label{sec:req-bluesky}
@@ -251,21 +249,21 @@ Zestawia je tabela~\ref{tab:functional-requirements}; pełne opisy wraz z priory
   \end{tabular}
 \end{table}
 
-Dwa wymagania zasługują na komentarz, bo zdecydowały o architekturze.
+Dwa wymagania w największym stopniu wpłynęły na architekturę.
 Wymaganie odtwarzania strumienia mówi, że rekordy z obu źródeł trafiają do kolejki w jednej, wspólnej kolejności czasu publikacji, z odstępami skróconymi przez współczynnik przyspieszenia, domyślnie tak, by jeden dzień rzeczywisty trwał jedną sekundę.
 Wymaganie scalenia mówi, że wyniki przetwarzania trafiają do docelowej tabeli dopiero wtedy, gdy przetworzono wszystkie rekordy danego odtworzenia.
 To drugie wymaganie dopisaliśmy po tym, jak jedno z wczesnych odtworzeń scaliło niepełny zbiór wyników, o czym piszemy w podrozdziale~\ref{sec:impl-replay-build}.
 
 Dwa wymagania doszły później.
-14 października 2026~r., gdy potok działał już od pobrania do panelu, rozszerzyliśmy zakres o drugie studium przypadku i analizę w czasie rzeczywistym.
+W dniu 14 października 2026~r., gdy potok działał już od pobrania do panelu, rozszerzyliśmy zakres o drugie studium przypadku i analizę w czasie rzeczywistym.
 Drugie z nich doprecyzowaliśmy 22 listopada: na początek wystarczy tania demonstracja, czyli kolektor uruchamiany według harmonogramu i potok działający przez godzinę.
-Stale działający potok to osobna decyzja z osobnym budżetem, bo wszystkie zabezpieczenia kosztowe w projekcie istnieją po to, żeby zadanie strumieniowe nie działało bez końca.
+Stale działający potok wymagałby znacznie większego budżetu, bo zadanie strumieniowe i punkt końcowy modelu naliczają opłaty przez cały czas działania.
 
 \section{Wymagania niefunkcjonalne (Oskar Lewandowski)}
 \label{sec:req-nonfunctional}
 
 Wymagania niefunkcjonalne zestawia tabela~\ref{tab:nonfunctional-requirements}.
-Najważniejsze z nich dotyczą prywatności i powtarzalności, bo od nich zależy, czy wyniki w ogóle nadają się do pracy dyplomowej.
+Najważniejsze z nich dotyczą prywatności i powtarzalności wyników.
 
 \begin{table}[hbp]
   \caption{Najważniejsze wymagania niefunkcjonalne}
@@ -299,12 +297,14 @@ Najważniejsze z nich dotyczą prywatności i powtarzalności, bo od nich zależ
   \end{tabular}
 \end{table}
 
-Ze specyfikacji pochodzą też cztery kryteria akceptacji.
-Pierwszym jest pokaz pełnego przebiegu dla obu źródeł, od pobrania do panelu, w którym liczba identyfikatorów w tabeli zdarzeń zgadza się z liczbą w tabeli pośredniej pomniejszoną o błędne komunikaty.
-Drugim jest test powtarzalności: dwa odtworzenia z deterministycznym klasyfikatorem mają dać identyczny odcisk tabeli, a przy prawdziwym modelu etykieta może zmienić się dla nie więcej niż \qty{0.1}{\percent} opinii.
-Trzecim jest raport jakości modelu na części kontrolnej zbioru wzorcowego i na ocenach autorów recenzji Steam.
-Czwartym jest zgodność infrastruktury z kodem: plan zmian Terraform nie wykazuje różnic względem działającego środowiska.
-Do każdego z tych kryteriów wracamy w rozdziale~\ref{chap:evaluation}.
+Specyfikacja wymagań określa też cztery kryteria akceptacji:
+\begin{enumerate}
+  \item pełny przebieg dla obu źródeł, od pobrania danych do panelu, w którym żadna opinia nie ginie: liczba opinii w tabeli wyników jest równa liczbie opinii załadowanych do hurtowni, pomniejszonej o odrzucone komunikaty,
+  \item powtarzalność: dwa odtworzenia z deterministycznym klasyfikatorem dają identyczny odcisk tabeli, czyli sumę skrótów wszystkich wierszy, a z prawdziwym modelem etykieta zmienia się dla najwyżej \qty{0.1}{\percent} opinii,
+  \item raport jakości modelu na części kontrolnej zbioru wzorcowego i na rekomendacjach autorów recenzji Steam,
+  \item zgodność infrastruktury z kodem: plan zmian Terraform nie wykazuje różnic względem działającego środowiska.
+\end{enumerate}
+Spełnienie każdego z nich sprawdzamy w rozdziale~\ref{chap:evaluation}.
 
 \section{Model przypadków użycia (Kacper Kozak)}
 \label{sec:req-use-cases}

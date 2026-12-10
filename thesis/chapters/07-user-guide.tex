@@ -131,16 +131,18 @@ Nowy projekt w chmurze wymaga jednorazowego przygotowania, czyli utworzenia zaso
 \section{Konfiguracja nowego studium przypadku (Oskar Lewandowski)}
 \label{sec:guide-new-release}
 
-System od początku projektowaliśmy z myślą o kolejnych premierach, a druga gra pokazała, ile to naprawdę wymaga.
-Nowe studium przypadku z tymi samymi źródłami wymaga trzech kroków.
-Pierwszym jest utworzenie katalogu \code{collectors/config/<premiera>/} z listą wydarzeń w pliku \code{events.yaml}, z identyfikatorem, nazwą, typem i datą każdego wydarzenia, oraz z listą filmów YouTube w pliku \code{youtube_videos.yaml}; test sprawdza, czy każde wydarzenie przypisane do filmu istnieje na liście wydarzeń.
-Drugim jest uruchamianie kolektorów, wydawcy i odtworzenia z nazwą tego katalogu jako premierą, a w przypadku Steam także z numerem aplikacji w sklepie.
-Trzecim jest przygotowanie zbioru wzorcowego dla nowego tytułu, bo model jest niezależny od premiery, ale ocena jego jakości już nie.
+System od początku projektowaliśmy z myślą o kolejnych premierach, ale dopiero dodanie drugiej gry pokazało, ile zmian to wymaga: kolumna premiery trafiła do wszystkich tabel i widoków, a kolektory i wydawca musiały rozróżniać gry.
+Po tych zmianach nowe studium przypadku z tymi samymi źródłami wymaga dwóch kroków:
+\begin{enumerate}
+  \item utworzenie katalogu \code{collectors/config/<premiera>/} z listą wydarzeń w pliku \code{events.yaml} (identyfikator, nazwa, typ i data każdego wydarzenia) oraz z listą filmów YouTube w pliku \code{youtube_videos.yaml}; test sprawdza, czy każde wydarzenie przypisane do filmu istnieje na liście wydarzeń,
+  \item uruchamianie kolektorów, wydawcy i odtworzenia z nazwą tego katalogu jako premierą, a w przypadku Steam także z numerem aplikacji w sklepie.
+\end{enumerate}
+Ocena jakości klasyfikacji dla nowego tytułu wymaga dodatkowo zbioru wzorcowego, bo model jest wspólny dla wszystkich premier, ale jego jakość zależy od danych.
 
-Obrazy kolektorów zawierają konfiguracje wszystkich premier, więc nowy katalog trafia do nich przy przebudowie, którą po scaleniu zmian i tak wykonuje potok \ac{cicd}.
-Gra bez strony w sklepie Steam potrzebuje innego drugiego źródła.
+Obrazy kolektorów zawierają konfiguracje wszystkich premier, więc nowy katalog trafia do nich przy przebudowie obrazów, którą po scaleniu zmian automatycznie wykonuje potok \ac{cicd}.
+Dla gry, której nie ma w sklepie Steam, trzeba wybrać inne drugie źródło.
 Dla Bluesky trzeba założyć konto, utworzyć hasło aplikacji i zapisać je w Secret Manager, a dopiero potem włączyć zadanie kolektora zmienną w konfiguracji Terraform, bo Cloud Run sprawdza odwołania do sekretów już przy tworzeniu zadania.
-Sól pseudonimizacji jest wspólna dla projektu i nie może być zmieniana; klucz YouTube Data API jest osobisty dla każdego operatora.
+Sól pseudonimizacji jest wspólna dla projektu i nie może być zmieniana; klucz YouTube Data API jest osobisty dla każdego członka zespołu.
 
 \section{Obsługa operacyjna (Oskar Lewandowski, Marcin Mazuro, Kacper Kozak)}
 \label{sec:guide-operations}
@@ -153,7 +155,7 @@ Okazjonalnie dochodzi do tego trenowanie i wdrożenie nowej wersji modelu.
 
 Kolektory uruchamia się poleceniem \code{gcloud run jobs execute} z parametrami przekazanymi jako zmienne środowiskowe, jak na listingu~\ref{lst:guide-collect}.
 Kolektor YouTube potrzebuje identyfikatora wydarzenia i okna czasowego.
-Kolektor Steam z identyfikatorem wydarzenia \code{auto} przechodzi całą historię i sam przypisuje recenzje do wydarzeń; pełny zbiór historyczny buduje skrypt \code{collect_history.sh}, który uruchamia wszystkie czternaście przejść opisanych w podrozdziale~\ref{sec:impl-steam}.
+Kolektor Steam z identyfikatorem wydarzenia \code{auto} pobiera całą historię i sam przypisuje recenzje do wydarzeń; pełny zbiór historyczny buduje skrypt \code{collect_history.sh}, który uruchamia wszystkie czternaście przebiegów opisanych w podrozdziale~\ref{sec:impl-steam}.
 Kolektor Bluesky przyjmuje okno czasowe albo, przy pracy na żywo, długość okna sięgającego wstecz od chwili uruchomienia; harmonogram, który uruchamia go co 15 minut, włącza się zmienną w konfiguracji Terraform.
 Ponowne uruchomienie z tym samym oknem tylko dopisuje nowe paczki do archiwum, a duplikaty usuwa ładowanie do hurtowni, wykonywane przez wydawcę w trybie ładowania.
 

@@ -7,14 +7,13 @@
 % read straight from the repository: after merging main into inzynierka,
 % check that the line ranges still point at the same code.
 
-Ten rozdział opisuje, jak zbudowaliśmy system, i nie pomija tego, co po drodze nie działało.
-Wiele decyzji z poprzedniego rozdziału wygląda na oczywiste dopiero z perspektywy problemów, które je wymusiły.
+W rozdziale opisano implementację systemu wraz z problemami, które pojawiły się w jej trakcie i wpłynęły na decyzje projektowe z rozdziału~\ref{chap:design}.
 Zaczynamy od struktury repozytorium i konwencji, następnie opisujemy infrastrukturę, pozyskiwanie danych, odtwarzanie strumienia, potok przetwarzania, model językowy ze środowiskiem \ac{mlops} i warstwę raportową.
 
 \section{Struktura repozytorium i konwencje (Oskar Lewandowski)}
 \label{sec:impl-repository}
 
-Cały system mieszka w jednym publicznym repozytorium~\cite{popvibecheck}.
+Kod całego systemu znajduje się w jednym publicznym repozytorium~\cite{popvibecheck}.
 Kod usług napisaliśmy w języku Python 3.12, infrastrukturę w języku HCL narzędzia Terraform, a widoki raportowe w dialekcie SQL narzędzia Dataform.
 Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
 
@@ -48,8 +47,8 @@ Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
   \end{tabular}
 \end{table}
 
-Od początku przyjęliśmy kilka zasad, których pilnują narzędzia, a nie dobra wola.
-Kod formatuje \code{black}, sprawdza \code{ruff} razem z regułami dokumentowania, a typy weryfikuje \code{mypy} w trybie ścisłym.
+Od początku przyjęliśmy kilka zasad, których przestrzeganie automatycznie sprawdzają narzędzia.
+Kod formatuje \code{black}, sprawdza \code{ruff} razem z regułami dokumentowania, a typy weryfikuje \code{mypy} w trybie ścisłym (\code{strict}).
 Każda zmiana trafia do gałęzi głównej przez zgłoszenie zmian z przeglądem, z opisem w konwencji Conventional Commits~\cite{conventionalcommits}.
 Decyzje, które zmieniają ustalenia projektowe, zapisujemy jako \ac{adr}; w repozytorium jest ich sześć: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform, serwer MLflow w Cloud Run, Bluesky jako drugie źródło dla drugiej gry oraz wspólny zbiór danych dla wszystkich premier.
 Każda faza projektu kończyła się dokumentem opisującym, co zbudowano, co zweryfikowano i co nie zadziałało; z tych dokumentów pochodzi większość opisanych niżej faktów.
@@ -98,14 +97,14 @@ Do 8 grudnia projekt kosztował więc łącznie około 930~zł.
 \section{Pozyskiwanie danych (Oskar Lewandowski, Marcin Mazuro)}
 \label{sec:impl-collection}
 
-Kolektory są zadaniami Cloud Run Jobs, uruchamianymi przez operatora albo, w przypadku Bluesky, przez harmonogram, z parametrami: identyfikatorem wydarzenia i oknem czasowym.
+Kolektory są zadaniami Cloud Run Jobs, uruchamianymi ręcznie przez członka zespołu albo, w przypadku Bluesky, przez harmonogram, z parametrami: identyfikatorem wydarzenia i oknem czasowym.
 Premierę wybiera zmienna środowiskowa \code{RELEASE}, wskazująca jeden z katalogów konfiguracji, które obraz zawiera dla wszystkich premier.
-Zmienna nie ma wartości domyślnej, bo zadanie, które po cichu sięgnęłoby po konfigurację innej gry, oznaczyłoby rekordy złymi wydarzeniami, a żaden dalszy etap by tego nie zauważył.
-Wspólna biblioteka \code{collectors/common} zawiera budowę rekordu we wspólnym formacie, pseudonimizację autora, zapis paczek do archiwum, odczyt konfiguracji wydarzeń i ponawianie zapytań z wykładniczo rosnącym odstępem dla błędów przeciążenia i błędów serwera.
+Zmienna nie ma wartości domyślnej, bo zadanie uruchomione przez pomyłkę z konfiguracją innej gry oznaczyłoby rekordy niewłaściwymi wydarzeniami, a dalsze etapy nie są w stanie wykryć takiego błędu.
+Wspólna biblioteka \code{collectors/common} zawiera budowę rekordu we wspólnym formacie, pseudonimizację autora, zapis paczek do archiwum, odczyt konfiguracji wydarzeń i ponawianie zapytań z wykładniczo rosnącym odstępem (ang. \textit{exponential backoff}) dla błędów przeciążenia i błędów serwera.
 Konfiguracja wydarzeń jest częścią obrazu, więc uruchomienie z nieznanym identyfikatorem wydarzenia kończy się błędem, zanim kolektor wyśle choćby jedno zapytanie.
 
 Pseudonimizację przedstawia listing~\ref{lst:author-hash}.
-Funkcja odmawia działania, gdy brakuje soli, bo skrót bez soli dałoby się odwrócić, sprawdzając popularne nazwy użytkowników.
+Funkcja kończy się błędem, gdy brakuje soli, bo skrót bez soli dałoby się odwrócić, sprawdzając popularne nazwy użytkowników.
 
 \lstinputlisting[
   language=Python, firstline=18, lastline=50, firstnumber=18, float=hbp,
@@ -118,46 +117,44 @@ Funkcja odmawia działania, gdy brakuje soli, bo skrót bez soli dałoby się od
 
 Kolektor YouTube przegląda filmy przypisane do wydarzenia, pobiera dla każdego wątki komentarzy wraz z odpowiedziami i zostawia tylko te opublikowane w oknie czasowym.
 Interfejs zwraca komentarze bez względu na datę, więc filtrowanie po czasie odbywa się po stronie kolektora.
-Pierwsze uruchomienie w chmurze, 5 lipca 2026~r., poprzedziły dwa problemy.
-Klucz \ac{api} zapisany w Secret Manager był nieprawidłowy, miał 28 znaków zamiast 39, i serwis odrzucał go komunikatem \code{API_KEY_INVALID}; utworzyliśmy nowy klucz, ograniczony wyłącznie do YouTube Data API, a stary wyłączyliśmy.
-Drugim problemem był wspomniany już brak działającego Cloud Build.
 
-Pierwsze cztery przebiegi zebrały \num{4228} komentarzy z czterech wydarzeń.
-Próbka rekordów potwierdziła zgodność ze schematem i poprawność pseudonimów, ale ujawniła też problem, który wróci w kilku miejscach pracy.
+Pierwsze cztery przebiegi w chmurze zebrały \num{4228} komentarzy z czterech wydarzeń.
+Próbka rekordów potwierdziła zgodność ze schematem i poprawność pseudonimów, ale ujawniła też zawodność wykrywania języka.
 Biblioteka \code{langdetect}~\cite{langdetect}, której używamy do wykrywania języka, oznaczyła krótki angielski komentarz pisany wielkimi literami jako niemiecki.
-Na krótkich tekstach wykrywanie języka jest zawodne, więc język zapisany przez kolektor traktujemy wyłącznie jako wstępny, a ostateczny ustala potok.
+Na krótkich tekstach wykrywanie języka jest zawodne, dlatego język zapisany przez kolektor traktujemy wyłącznie jako wstępny.
+W tabeli wyników zapisywany jest język, który potok wykrywa ponownie, w sposób deterministyczny, opisany w podrozdziale~\ref{sec:impl-langdetect}.
 Po rozszerzeniu listy filmów na pełny cykl życia gry zbiór YouTube urósł do \num{12254} komentarzy z dziewięciu wydarzeń, od 9 czerwca 2024~r. do 30 kwietnia 2026~r.
 
 Przy drugiej grze przypisywanie całego przebiegu do jednego wydarzenia przestało wystarczać.
 Okna końca embarga, premiery i zalewu negatywnych ocen zachodzą na siebie, więc ten sam komentarz mógłby dostać inne wydarzenie zależnie od kolejności przebiegów.
-Kolektor może więc teraz przejrzeć wszystkie filmy z listy i przypisać każdy komentarz do wydarzenia najbliższego jego własnej dacie, tak jak robią to kolektory Steam i Bluesky.
+Dlatego kolektor może przejrzeć wszystkie filmy z listy i przypisać każdy komentarz do wydarzenia najbliższego jego własnej dacie, tak jak robią to kolektory Steam i Bluesky.
 Dla drugiej gry lista obejmuje dziewięć filmów z okresu premiery: zwiastun premierowy, materiał z dnia premiery, recenzje serwisów IGN i GameSpot oraz reakcje na zalew negatywnych ocen.
 Dwóch oficjalnych zwiastunów nie pobraliśmy, bo każdy z nich ma setki tysięcy komentarzy, a ich pobranie kosztowałoby więcej niż cały dzienny limit.
-Pierwszy przebieg dla tej gry przejrzał wszystkie filmy z listy, łącznie z pierwszym zwiastunem, i przez 40 minut zużywał limit na komentarze spoza okna; od tego czasu przebieg można zawęzić do wybranych filmów.
+Przebieg można zawęzić do wybranych filmów z listy, dzięki czemu limit nie jest zużywany na komentarze spoza okna czasowego.
 
 \subsection{Kolektor Steam (Oskar Lewandowski)}
 \label{sec:impl-steam}
 
 Kolektor Steam jest prostszy, bo nie potrzebuje klucza ani biblioteki klienckiej.
-Pobiera recenzje stronami po sto, z przerwą \qty{0.5}{\second} między zapytaniami, przedstawia się w nagłówku żądania nazwą projektu i ogranicza liczbę stron w jednym przebiegu.
+Pobiera recenzje stronami po sto, z przerwą \qty{0.5}{\second} między zapytaniami, podaje nazwę projektu w nagłówku \code{User-Agent} i ogranicza liczbę stron w jednym przebiegu.
 Każdą recenzję przypisuje do najbliższego wydarzenia, jeśli powstała w promieniu trzech dni od niego, a pozostałe oznacza jako ogólne.
 Zapisuje też rekomendację autora w polu \code{voted_up}, które dodaliśmy do schematu specjalnie dla tego źródła.
 
-Okazało się, że jedno przejście nie wystarczy, i to z powodu, który leży po stronie serwisu, a nie kolektora.
-Steam kończy stronicowanie strumienia wyników długo przed jego końcem.
-Przejście przez wszystkie recenzje we wszystkich językach zatrzymało się samo na stronie \num{1243}, po \num{124187} recenzjach, docierając tylko do września 2025~r., podczas gdy gra ukazała się w kwietniu.
-Serwis zwrócił po prostu pustą stronę; nic nie zgłosiło błędu, a podniesienie limitu stron niczego nie zmieniało.
-Węższy strumień, na przykład recenzje tylko w jednym języku, mieści się w tym limicie i sięga do premiery.
-Zbiór zebraliśmy więc w czternastu przejściach, zestawionych w tabeli~\ref{tab:steam-passes}, a nakładanie się przejść nie stanowi problemu, bo scalanie w hurtowni zostawia jeden wiersz na identyfikator recenzji.
+Jeden przebieg nie wystarczył do pobrania całej historii, bo serwis przerywa stronicowanie wyników na długo przed ostatnią recenzją.
+Pobieranie wszystkich recenzji we wszystkich językach zatrzymało się samo na stronie \num{1243}, po \num{124187} recenzjach, docierając tylko do września 2025~r., podczas gdy gra ukazała się w kwietniu.
+Serwis zwrócił pustą stronę i nie zgłosił przy tym błędu, a podniesienie limitu stron niczego nie zmieniało.
+Węższe zapytanie, na przykład o recenzje w jednym języku, mieści się w tym limicie i sięga do premiery.
+Zbiór zebraliśmy więc w czternastu przebiegach, każdym z innym filtrem, na przykład języka albo typu recenzji; zestawia je tabela~\ref{tab:steam-passes}.
+Nakładanie się przebiegów nie stanowi problemu, bo scalanie w hurtowni zostawia jeden wiersz na identyfikator recenzji.
 
 \begin{table}[hbp]
-  \caption{Przejścia, z których złożono zbiór recenzji Steam}
+  \caption{Przebiegi pobierania, z których złożono zbiór recenzji Steam}
   \label{tab:steam-passes}
   \centering
   \small
   \begin{tabular}{|p{0.62\textwidth}|r|}
     \hline
-    Przejście                                                                              & Recenzji dostępnych \\
+    Przebieg                                                                                & Recenzji dostępnych \\
     \hline
     recenzje negatywne, wszystkie języki                                                   & \num{13409}         \\
     \hline
@@ -176,18 +173,19 @@ Zbiór zebraliśmy więc w czternastu przejściach, zestawionych w tabeli~\ref{t
   \end{tabular}
 \end{table}
 
-Recenzji angielskich jest \num{140654}, czyli więcej, niż mieści się w jednym strumieniu, dlatego podzieliliśmy je według sposobu zakupu, ostatniego kryterium, jakie oferuje serwis.
+Recenzji angielskich jest \num{140654}, czyli więcej, niż serwis zwraca w jednym przebiegu, dlatego podzieliliśmy je według sposobu zakupu, ostatniego kryterium, jakie oferuje serwis.
 Dwie inne drogi sprawdziliśmy i odrzuciliśmy: parametr zakresu dni jest ograniczony do około roku, a filtr ostatnio edytowanych recenzji zwraca zaledwie 400 rekordów.
-Skrypt \code{collect_history.sh} z listą przejść i uzasadnieniem każdego z nich jest w praktyce definicją zbioru danych: skoro serwis nie wydaje historii w jednym kawałku, zebrany zbiór to dokładnie suma tych strumieni.
+Skrypt \code{collect_history.sh} z listą przebiegów i uzasadnieniem każdego z nich definiuje zbiór danych jako sumę wyników tych przebiegów.
 
 Ostatecznie zebraliśmy \num{251639} z \num{280699} recenzji, czyli \qty{89.6}{\percent}.
-Brakuje części angielskich recenzji z ograniczonych końcówek obu angielskich strumieni.
-Nic nie wskazuje, by brakujące recenzje różniły się wydźwiękiem, bo recenzje negatywne zebraliśmy w całości w osobnym przejściu, ale nie jest to też próba losowa i tak ją opisujemy.
+Brakuje części najstarszych recenzji angielskich, do których nie dotarł żaden z dwóch angielskich przebiegów.
+Recenzje negatywne zebraliśmy w całości osobnym przebiegiem, więc brakujące recenzje nie zaniżają udziału opinii negatywnych.
+Zebrany zbiór nie jest jednak próbą losową.
 
 Przed odtworzeniem sprawdziliśmy jakość danych.
 Nie było zduplikowanych identyfikatorów, niepoprawnych pseudonimów ani dat z przyszłości.
-Wykryliśmy natomiast trzy grupy rekordów, które mogły zatrzymać przetwarzanie: 816 recenzji składających się z samych białych znaków, \num{14350} recenzji dłuższych niż \num{1000} znaków, czyli \qty{5.4}{\percent}, oraz \num{11277} recenzji o długości od jednego do trzech znaków, na przykład \enquote{gg} albo pojedyncze emoji.
-Pierwsze dwie grupy wymagały zmian w kliencie modelu, opisanych w podrozdziale~\ref{sec:impl-nlp}; trzecią przetwarzamy normalnie, bo niska pewność modelu na takim tekście jest informacją, a nie szumem.
+Wykryliśmy natomiast trzy grupy nietypowych rekordów: 816 recenzji składających się z samych białych znaków, \num{14350} recenzji dłuższych niż \num{1000} znaków, czyli \qty{5.4}{\percent}, oraz \num{11277} recenzji o długości od jednego do trzech znaków, na przykład \enquote{gg} albo pojedyncze emoji.
+Pierwsze dwie grupy wymagały zmian w kliencie modelu, opisanych w podrozdziale~\ref{sec:impl-nlp}; trzecią przetwarzamy normalnie, bo niska pewność modelu dla takiego tekstu również niesie informację.
 
 \subsection{Kolektor Bluesky (Marcin Mazuro)}
 \label{sec:impl-bluesky}

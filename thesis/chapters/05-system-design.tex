@@ -185,7 +185,7 @@ Odtworzenie przechodzi je automatycznie, a błąd na dowolnym etapie przenosi je
   \label{fig:state-replay}
 \end{figure}
 
-Ostatnim krokiem odtworzenia jest odcisk tabeli zdarzeń, czyli suma skrótów wszystkich wierszy z pominięciem kolumn, które z definicji różnią się między przebiegami: wersji modelu i czasu przetworzenia.
+Ostatnim krokiem odtworzenia jest odcisk tabeli zdarzeń (ang. \textit{fingerprint}), czyli suma skrótów wszystkich wierszy z pominięciem kolumn, które z definicji różnią się między przebiegami: wersji modelu i czasu przetworzenia.
 Suma nie zależy od kolejności wierszy, więc dwa odtworzenia tych samych danych tym samym klasyfikatorem muszą dać tę samą liczbę.
 Odcisk zapisuje się w dzienniku uruchomienia razem z wersją kodu i parametrami, a dziennik ten jest dowodem pochodzenia wyników.
 Odkąd w tabelach są dwie premiery, jedno odtworzenie dotyczy jednej z nich, a oczekiwana liczba rekordów, sprawdzenie kompletności i odcisk są liczone osobno dla każdej premiery.
@@ -287,24 +287,24 @@ Pozostałe części raportu pokazujemy w podrozdziale~\ref{sec:guide-dashboard}.
 \label{sec:design-privacy}
 
 Identyfikatory autorów opinii, takie jak nazwa kanału YouTube czy numer konta Steam, są danymi osobowymi w rozumieniu \ac{rodo}~\cite{rodo2016}.
-Dlatego granicę prywatności postawiliśmy możliwie wcześnie, w samym kolektorze, zanim rekord zostanie gdziekolwiek zapisany.
-Kolektor zastępuje identyfikator autora skrótem SHA-256 z identyfikatora i tajnej soli, przyciętym do 16 znaków szesnastkowych.
-Ten sam autor ma zawsze ten sam pseudonim, co pozwala liczyć unikalnych autorów, ale bez soli nie da się z pseudonimu odtworzyć identyfikatora.
+Dlatego dane osobowe usuwamy możliwie wcześnie, już w kolektorze, zanim rekord zostanie gdziekolwiek zapisany.
+Kolektor zastępuje identyfikator autora skrótem SHA-256 obliczonym z identyfikatora i soli, przyciętym do 16 znaków szesnastkowych.
+Sól jest tajnym ciągiem znaków dołączanym do danych przed obliczeniem skrótu.
+Ten sam autor ma zawsze ten sam pseudonim, co pozwala powiązać opinie jednego autora i liczyć unikalnych autorów, ale bez znajomości soli nie da się z pseudonimu odtworzyć identyfikatora.
 Sól jest przechowywana w Secret Manager i nie może być zmieniana, bo zmiana zerwałaby ciągłość pseudonimów w zbiorze.
 W przypadku Steam kolektor odrzuca też nazwę wyświetlaną autora i adres jego profilu.
 W przypadku Bluesky pseudonimizowany jest stały identyfikator konta, a nazwa użytkownika, nazwa wyświetlana i awatar są odrzucane.
-Adres wpisu w tym serwisie zawiera identyfikator autora, dlatego identyfikator rekordu jest solonym skrótem całego adresu.
+Adres wpisu w tym serwisie zawiera identyfikator autora, dlatego identyfikator rekordu jest skrótem całego adresu obliczonym z dodatkiem soli.
 Celowo nie budujemy go z pseudonimu autora: identyfikator jest widoczny w widokach raportowych i nie może pozwalać na grupowanie wpisów według autorów.
 
 Tak przetworzone dane są w rozumieniu \ac{rodo} danymi spseudonimizowanymi, a nie anonimowymi, więc nadal podlegają ochronie.
-Dlatego druga granica przebiega między zbiorem analitycznym a raportowym.
+Dlatego drugie zabezpieczenie oddziela zbiór analityczny od raportowego.
 Widoki raportowe nie zawierają ani pseudonimu, ani treści opinii, a liczba unikalnych autorów jest liczona wewnątrz agregatów.
 Test \code{no_personal_columns}, uruchamiany przy każdym wdrożeniu widoków, przerywa wdrożenie, gdy którykolwiek obiekt w zbiorze raportowym ma kolumnę o nazwie \code{author_hash} albo \code{text}.
 
-Pozostałe zasady bezpieczeństwa są typowe dla systemów w chmurze, ale konsekwentnie stosowane.
+Pozostałe zasady bezpieczeństwa są typowe dla systemów w chmurze.
 Każdy komponent ma osobne konto usługi z minimalnym zestawem uprawnień, a żadne konto nie jest współdzielone.
 Maszyny robocze potoku i środowisko trenowania nie mają publicznych adresów IP.
 Sekrety, takie jak klucz YouTube Data API, hasło aplikacji Bluesky i sól, istnieją wyłącznie w Secret Manager, nigdy w kodzie ani w dziennikach.
 Serwer MLflow jest dostępny tylko przez \ac{iap}, dla osób z listy, a raport w Data Studio wykonuje zapytania z uprawnieniami osoby, która go ogląda, więc samo udostępnienie raportu nie daje dostępu do danych.
 Wszystkie dane przetwarzamy i przechowujemy w regionie warszawskim.
-Jak te założenia przełożyły się na kod, opisuje następny rozdział.

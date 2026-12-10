@@ -144,29 +144,29 @@ Pozwala to sprawdzić model na całym zbiorze, a nie tylko na kilkuset ręcznie 
 \section{Istniejące rozwiązania (Oskar Lewandowski)}
 \label{sec:sentiment-existing}
 
-Śledzenie nastrojów wokół premiery nie jest problemem nowym i istnieją narzędzia, które rozwiązują go w części albo w całości.
-Dzielimy je na cztery grupy: podsumowania ocen w samych serwisach, komercyjne narzędzia do monitorowania mediów społecznościowych, gotowe interfejsy do klasyfikacji wydźwięku i systemy opisane w literaturze.
-Tabela~\ref{tab:existing-solutions} zestawia, co daje każda z grup i czego brakuje jej z punktu widzenia naszego problemu.
+Śledzenie nastrojów wokół premiery nie jest problemem nowym i istnieją różne narzędzia, które rozwiązują go częściowo lub w całości.
+Można je podzielić na cztery grupy: oceny zbiorcze publikowane przez same serwisy, komercyjne narzędzia do monitorowania mediów społecznościowych, gotowe interfejsy do klasyfikacji wydźwięku i systemy opisane w literaturze.
+Tabela~\ref{tab:existing-solutions} zestawia, co oferuje każda z grup i czego jej brakuje z punktu widzenia naszego problemu.
 
-Najprostszym źródłem wiedzy o odbiorze gry jest sam sklep Steam.
-Na stronie produktu wyświetla dwie zbiorcze oceny, z ostatnich 30 dni i z całego okresu, wyliczone z liczby recenzji pozytywnych i negatywnych~\cite{docsteamuserreviews}.
-Ocena opiera się na deklaracji autora, a nie na treści recenzji, obejmuje jeden serwis i powstaje dopiero wtedy, gdy gracze mają dostęp do gry, więc nic nie mówi o odbiorze zapowiedzi i zwiastunów.
+Najprostszym źródłem informacji o odbiorze gry jest sam sklep Steam.
+Na stronie produktu sklep wyświetla dwie zbiorcze oceny, z ostatnich 30 dni i z całego okresu, wyliczone z liczby recenzji pozytywnych i negatywnych~\cite{docsteamuserreviews}.
+Ocena wynika wyłącznie z deklaracji autorów, czy polecają grę, obejmuje tylko jeden serwis i pojawia się dopiero wtedy, gdy gracze mają dostęp do gry, więc opisuje odbiór gotowego produktu, a nie reakcje na zapowiedzi i zwiastuny.
 
 Drugą grupę tworzą komercyjne narzędzia do monitorowania mediów społecznościowych (ang. \textit{social listening}).
 Obejmują one cały proces analityki mediów społecznościowych, który Stieglitz i współautorzy dzielą na cztery etapy: wyszukanie danych, ich zebranie, przygotowanie i analizę~\cite{stieglitz2018social}.
 Przykładem jest Talkwalker, który według opisu producenta śledzi ponad dziesięć serwisów społecznościowych, a także portale informacyjne, blogi, fora i recenzje, analizuje wydźwięk w ponad 127 językach i na bieżąco powiadamia o nagłych zmianach~\cite{doctalkwalker}.
-Zakresem źródeł i pracą ciągłą takie narzędzia znacznie przewyższają nasz system.
-Są jednak komercyjne, a model klasyfikacji i zebrane dane pozostają po stronie dostawcy, więc użytkownik nie może sprawdzić, jak policzono wynik, ani przeliczyć historii po zmianie metody.
+Takie narzędzia obejmują znacznie więcej źródeł niż nasz system.
+Są jednak płatne, a model klasyfikacji i zebrane dane pozostają po stronie dostawcy, więc użytkownik nie może sprawdzić, jak policzono wynik, ani przeliczyć historii po zmianie metody.
 
 Trzecią grupą są gotowe interfejsy do klasyfikacji wydźwięku udostępniane przez dostawców chmury.
 Cloud Natural Language API firmy Google zwraca dla tekstu dwie liczby, \code{score} i \code{magnitude}, z których dodatnia wartość pierwszej oznacza wydźwięk pozytywny~\cite{docgcpnlsentiment}.
 Amazon Comprehend przypisuje tekstowi jedną z czterech klas: pozytywną, negatywną, neutralną albo mieszaną~\cite{docawscomprehend}.
-Takie usługi zastępują jednak tylko model, a pozyskanie danych, przetwarzanie strumieniowe, przechowywanie i prezentację wyników trzeba zbudować samodzielnie.
-Z naszego punktu widzenia ważniejsze jest to, że wersją modelu zarządza dostawca, a powtarzalność przetwarzania jest jednym z naszych wymagań (podrozdział~\ref{sec:req-nonfunctional}).
+Takie usługi zastępują tylko model, a pozyskanie danych, przetwarzanie strumieniowe, przechowywanie i prezentację wyników trzeba zbudować samodzielnie.
+Istotniejsze jest jednak to, że wersją modelu zarządza dostawca, co utrudnia spełnienie wymagania powtarzalności przetwarzania (podrozdział~\ref{sec:req-nonfunctional}).
 Własny model z rejestru modeli możemy w każdej chwili wdrożyć ponownie w tej samej wersji (podrozdział~\ref{sec:impl-nlp}).
 
 Czwartą grupę stanowią systemy opisane w literaturze.
-Wang i współautorzy zbudowali system, który w czasie rzeczywistym analizował wydźwięk całego ruchu na Twitterze dotyczącego kandydatów w wyborach prezydenckich w Stanach Zjednoczonych w 2012 roku~\cite{wang2012system}.
+Wang i współautorzy zbudowali system, który w czasie rzeczywistym analizował wydźwięk całego ruchu na Twitterze dotyczącego kandydatów w wyborach prezydenckich w Stanach Zjednoczonych w 2012~r.~\cite{wang2012system}.
 TwitInfo przedstawia wpisy o wydarzeniu na osi czasu, algorytmem strumieniowym wykrywa szczyty aktywności, opisuje je słowami z wpisów i pokazuje zbiorczy wydźwięk, co w dużej mierze odpowiada naszemu panelowi~\cite{marcus2011twitinfo}.
 Bifet i Frank badali z kolei klasyfikację wydźwięku na strumieniu wpisów z Twittera~\cite{bifet2010sentiment}.
 Wszystkie trzy prace korzystają z jednego serwisu, a pierwsza dotyczy też jednego tematu.
@@ -178,7 +178,7 @@ Wszystkie trzy prace korzystają z jednego serwisu, a pierwsza dotyczy też jedn
   \small
   \begin{tabular}{|p{0.17\textwidth}|p{0.17\textwidth}|p{0.27\textwidth}|p{0.27\textwidth}|}
     \hline
-    Grupa                     & Przykład                                      & Co daje                                                                                                  & Czego brakuje                                                                                 \\
+    Grupa                     & Przykład                                      & Co oferuje                                                                                                  & Czego brakuje                                                                                 \\
     \hline
     Ocena w serwisie          & Steam                                         & zbiorcza ocena z 30 dni i z całego okresu                                                                & jeden serwis, ocena bez analizy treści, brak okresu przed premierą                            \\
     \hline
@@ -188,17 +188,16 @@ Wszystkie trzy prace korzystają z jednego serwisu, a pierwsza dotyczy też jedn
     \hline
     Systemy naukowe           & Wang i in., TwitInfo                          & wydźwięk na bieżąco, oś czasu ze szczytami aktywności                                                    & jeden serwis (Twitter)                                                                        \\
     \hline
-    Nasz system               & --                                            & trzy serwisy, okres przed premierą, wiele języków, odtworzenie co do rekordu, własny model w rejestrze, otwarty kod & trzy źródła, praca na żywo tylko w demonstracji, ocena jakości tylko dla pierwszej gry \\
+    Nasz system               & --                                            & trzy serwisy, okres przed premierą, wiele języków, odtworzenie co do rekordu, własny model w rejestrze, otwarty kod & mniej źródeł niż narzędzia komercyjne, ocena jakości tylko dla pierwszej gry \\
     \hline
   \end{tabular}
 \end{table}
 
-Na tym tle nasz system nie konkuruje z narzędziami komercyjnymi zakresem źródeł ani pracą ciągłą.
-Łączy natomiast cechy, których żadna z opisanych grup nie ma jednocześnie: kilka źródeł o różnym charakterze, w tym okres przed premierą z komentarzy YouTube, wielojęzyczny model z historią wersji, wynik, który można odtworzyć co do rekordu (podrozdział~\ref{sec:eval-reproducibility}), oraz publiczny kod~\cite{popvibecheck}, dzięki któremu te wyniki może sprawdzić każdy.
+Na tle opisanych rozwiązań nasz system łączy cechy, których żadna z grup nie ma jednocześnie: kilka źródeł o różnym charakterze, w tym okres przed premierą z komentarzy YouTube, wielojęzyczny model z historią wersji, wynik, który można odtworzyć co do rekordu (podrozdział~\ref{sec:eval-reproducibility}), oraz publiczny kod~\cite{popvibecheck}, który pozwala te wyniki sprawdzić.
 
 Przegląd prac i istniejących rozwiązań prowadzi do trzech obserwacji, które ukształtowały projekt systemu.
-Po pierwsze, wiarygodny przebieg nastrojów wymaga danych z więcej niż jednego źródła, bo każde źródło ma inny profil użytkowników i inny zwyczajowy ton.
-Po drugie, wynik zależy od metody klasyfikacji na tyle mocno, że trzeba umieć go policzyć ponownie, gdy metoda się zmieni.
-To oznacza przechowywanie surowych danych i możliwość odtworzenia całego przetwarzania.
-Po trzecie, przy danych wielojęzycznych model wielojęzyczny jest koniecznością, a nie ulepszeniem, co boleśnie sprawdziliśmy na pierwszym, angielskim modelu.
-Jak te obserwacje przełożyły się na wybór konkretnych technologii, opisuje następny rozdział.
+Po pierwsze, aby wiarygodnie opisać zmiany nastrojów, potrzeba danych z więcej niż jednego źródła, bo każde źródło ma inny profil użytkowników i inny typowy ton wypowiedzi.
+Po drugie, różne metody klasyfikacji dają dla tych samych opinii różne wyniki, dlatego po zmianie metody albo modelu trzeba móc ponownie sklasyfikować cały zebrany zbiór.
+Wymaga to przechowywania surowych danych i możliwości odtworzenia całego przetwarzania.
+Po trzecie, wartościowa analiza danych wielojęzycznych wymaga modelu wielojęzycznego.
+Przekonaliśmy się o tym, gdy pierwszy model, nauczony wyłącznie na tekstach angielskich, osiągnął na naszych danych dokładność równą regule, która każdej opinii przypisuje klasę pozytywną (podrozdział~\ref{sec:impl-distilbert}).

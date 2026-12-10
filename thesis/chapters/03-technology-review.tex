@@ -77,23 +77,22 @@ Usługi te nosiły wcześniej nazwę Vertex AI i od niej pochodzi identyfikator 
 \label{sec:tech-cloud}
 
 Chmura obliczeniowa w ujęciu NIST to model, w którym zasoby obliczeniowe udostępnia się na żądanie, przez sieć, z rozliczeniem za faktyczne zużycie i z możliwością szybkiego zwiększania i zmniejszania skali~\cite{mell2011nist}.
-Dla nas najważniejsze jest rozliczanie za zużycie, bo od niego zależy, ile kosztuje zasób, który przez większość czasu nic nie robi.
-Najdroższe zasoby, czyli zadanie Dataflow i punkt końcowy modelu, istnieją tylko na czas przetwarzania, a reszta usług jest rozliczana za zużycie.
+Z tych cech najważniejsza była dla projektu płatność za faktyczne wykorzystanie, bo zasoby systemu przez znaczną część czasu pozostają bezczynne.
+Dlatego najdroższe zasoby, czyli zadanie Dataflow i punkt końcowy modelu, tworzymy tylko na czas przetwarzania.
 
 Hurtownią danych w GCP jest BigQuery, kolumnowa baza odpytywana językiem \ac{sql}, bez serwerów do zarządzania, rozliczana za przetworzone dane albo zarezerwowaną moc obliczeniową~\cite{docbigquery}.
-Dla nas ważne są trzy jej cechy.
-Polecenie \code{ORDER BY} sortuje cały wynik, co wykorzystujemy do ustalenia globalnej kolejności opinii.
-Instrukcja \code{MERGE} pozwala scalać wyniki z deduplikacją po identyfikatorze.
-Widoki autoryzowane mogą czytać tabelę źródłową, do której odbiorca widoku nie ma dostępu, co pozwala ukryć dane osobowe przed panelem.
+Nie wymaga więc stale działającej bazy, a pozostałe usługi systemu współpracują z nią bezpośrednio: Dataflow zapisuje do niej wyniki, Dataform definiuje w niej widoki raportowe, a Data Studio je odczytuje.
+Widoki autoryzowane pozwalają przy tym udostępnić panelowi zagregowane wyniki bez dostępu do tabel z treścią opinii i pseudonimami autorów.
+Ustalanie kolejności odtworzenia i usuwanie duplikatów realizujemy standardowymi poleceniami \ac{sql}: \code{ORDER BY} i \code{MERGE}.
 
-Surowe dane leżą w Cloud Storage, magazynie obiektów rozliczanym za zajmowane miejsce.
+Surowe dane są przechowywane w Cloud Storage, magazynie obiektów rozliczanym za zajmowane miejsce.
 Kod pobierający dane i odtwarzający strumień działa jako zadania Cloud Run Jobs, czyli kontenery uruchamiane na żądanie, które kończą się po wykonaniu pracy.
 Zadanie można też uruchamiać cyklicznie przez Cloud Scheduler, usługę wysyłającą zadane żądanie według harmonogramu w formacie cron~\cite{docscheduler}; z niej korzysta tryb na żywo.
 Widoki raportowe definiujemy w Dataform, narzędziu wbudowanym w BigQuery, w którym widoki opisuje się w plikach SQL z testami poprawności danych~\cite{docdataform}.
 Podobne możliwości daje dbt, ale wymaga osobnego środowiska uruchomieniowego i przechowywania poświadczeń.
 
-Region przetwarzania, \code{europe-central2} w Warszawie, wybraliśmy ze względu na ochronę danych.
-Pseudonimy autorów i treści opinii nie opuszczają Unii Europejskiej, co upraszcza zgodność z ogólnym rozporządzeniem o ochronie danych (\ac{rodo})~\cite{rodo2016}.
+Region przetwarzania, \code{europe-central2} w Warszawie, wybraliśmy jako najbliższy geograficznie region Google Cloud.
+Dzięki temu pseudonimy autorów i treści opinii nie opuszczają Unii Europejskiej, więc nie trzeba spełniać dodatkowych warunków, które ogólne rozporządzenie o ochronie danych (\ac{rodo}) stawia przekazywaniu danych poza nią~\cite{rodo2016}.
 
 \section{Infrastruktura jako kod (Marcin Mazuro)}
 \label{sec:tech-iac}
@@ -142,7 +141,7 @@ Jedynym zasobem, który działa i kosztuje stale, jest baza danych serwera MLflo
     \hline
     Przetwarzanie strumienia & Apache Beam na Dataflow                 & Apache Flink, Apache Spark   & usługa zarządzana, czas zdarzenia, przenośność potoku między silnikami               \\
     \hline
-    Hurtownia danych         & BigQuery                                & --                           & globalne sortowanie, MERGE, widoki autoryzowane, brak serwerów                       \\
+    Hurtownia danych         & BigQuery                                & --                           & brak serwerów i opłat za bezczynność, bezpośrednia współpraca z Dataflow, Dataform i Data Studio, widoki autoryzowane                       \\
     \hline
     Archiwum surowych danych & Cloud Storage                           & --                           & niski koszt przechowywania, ładowanie do BigQuery                                    \\
     \hline
@@ -168,4 +167,3 @@ Jedynym zasobem, który działa i kosztuje stale, jest baza danych serwera MLflo
 Kreska w kolumnie alternatyw oznacza, że wybór wynikał bezpośrednio z decyzji o pracy w Google Cloud.
 Podobne usługi oferują też Amazon Web Services (AWS) i Microsoft Azure, na przykład kolejki Kinesis Data Streams~\cite{docawskinesis} i Event Hubs~\cite{docazureeventhubs}, hurtownie Redshift~\cite{docawsredshift} i Synapse Analytics~\cite{docazuresynapse} oraz platformy uczenia maszynowego SageMaker AI~\cite{docawssagemaker} i Azure Machine Learning~\cite{docazureml}.
 Wybraliśmy Google Cloud, bo zespół znał już tę platformę i mógł poświęcić czas na budowę systemu zamiast na naukę nowej.
-W kolejnym rozdziale przechodzimy od narzędzi do wymagań: co dokładnie system ma robić i dla kogo.

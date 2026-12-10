@@ -2,60 +2,53 @@
 \chapter{Wstęp}
 \label{chap:introduction}
 
-% FIRST DRAFT, generated from the repository documentation (docs/, ADRs) and
-% the PAI course documents. Every number comes from the repository or from a
-% read-only query on the reporting views (2026-11-23). Rework it in your own
-% words; you have to be able to defend every sentence.
-
-W tygodniu gali The Game Awards~\cite{conditt2025tga}, między 8 a 14 grudnia 2025~r., komentarze pod filmami o grze \enquote{Clair Obscur: Expedition 33} były wyraźnie życzliwe.
+W tygodniu gali The Game Awards~\cite{conditt2025tga}, między 8 a 14 grudnia 2025~r., komentarze pod filmami o grze \enquote{Clair Obscur: Expedition 33} były w przeważającej mierze pozytywne.
 Wskaźnik wydźwięku netto, czyli udział opinii pozytywnych pomniejszony o udział negatywnych, wynosił dla nich $+\num{0.41}$.
 Dwa tygodnie później, gdy organizatorzy Indie Game Awards odebrali grze przyznane wcześniej wyróżnienia~\cite{robinson2025iga}, ten sam wskaźnik spadł do $-\num{0.10}$.
 Recenzje w sklepie Steam zareagowały słabiej i wcześniej: ich wskaźnik spadł już w tygodniu gali, z $\num{0.71}$ tydzień wcześniej do $\num{0.61}$, i do końca roku nie wrócił do poprzedniego poziomu.
 
-Takich zmian nie widać, czytając pojedyncze komentarze.
-Do opisanych wyżej liczb potrzeba było zebrać ponad \num{260000} opinii w kilkudziesięciu językach, nadać każdej etykietę wydźwięku i ułożyć je na osi czasu obok dat zapowiedzi, premiery, kontrowersji i nagród.
+Zmian tego rodzaju nie da się dostrzec w pojedynczych komentarzach ani recenzjach; widać je dopiero w zestawieniu tysięcy opinii.
+Do opisanych wyżej liczb potrzeba było zebrać ponad \num{260000} opinii w kilkudziesięciu językach, nadać każdej etykietę wydźwięku i zestawić je w czasie z datami wydarzeń: zapowiedzi gry, premiery, kontrowersji i przyznania nagród.
 Niniejsza praca opisuje system, który robi to automatycznie, w chmurze obliczeniowej, i w taki sposób, aby każdy wynik dało się powtórzyć.
 
 \section{Problem (Oskar Lewandowski)}
 \label{sec:intro-problem}
 
 Analiza wydźwięku, nazywana też analizą sentymentu, jest jednym z najlepiej opisanych zadań przetwarzania języka naturalnego (\ac{nlp})~\cite{pang2008opinion,liu2015sentiment}.
-Od dawna wiadomo również, że nastroje wyrażane w mediach społecznościowych układają się w szeregi czasowe, które reagują na wydarzenia i bywają powiązane z wynikami sondaży czy sprzedaży~\cite{oconnor2010tweets,asur2010predicting,thelwall2011sentiment}.
-Trudność nie leży więc w samej idei, tylko w tym, co dzieje się między publicznym komentarzem a punktem na wykresie.
+Wcześniejsze badania pokazały również, że nastroje wyrażane w mediach społecznościowych tworzą szeregi czasowe, które reagują na wydarzenia i bywają skorelowane z wynikami sondaży czy sprzedaży~\cite{oconnor2010tweets,asur2010predicting,thelwall2011sentiment}.
+Trudności pojawiają się dopiero przy budowie systemu, który ma pozyskać opinie z wielu serwisów, sklasyfikować je i zestawić w czasie z wydarzeniami.
 
-Pierwszy kłopot to dostęp do danych.
-Każdy serwis udostępnia opinie na innych zasadach.
-YouTube Data API rozlicza zapytania w jednostkach limitu, których projekt dostaje dziennie \num{10000}~\cite{docyoutubequota}.
-Sklep Steam publikuje recenzje bez uwierzytelniania, ale przerywa pojedynczy strumień wyników na długo przed końcem historii.
+Pierwszą trudnością jest dostęp do danych, bo każdy serwis udostępnia opinie na innych zasadach.
+Interfejs YouTube Data API ogranicza liczbę zapytań dziennym limitem \num{10000} jednostek na projekt, a każde zapytanie zużywa ich określoną liczbę~\cite{docyoutubequota}.
+Sklep Steam udostępnia recenzje bez klucza dostępu, ale przy stronicowaniu zwraca tylko część historii, więc starsze recenzje trzeba pobierać w kilku osobnych przebiegach.
 Serwis Reddit, pierwotnie planowany jako drugie źródło, odmówił nam dostępu do swojego interfejsu programistycznego (\ac{api}).
 Gra \enquote{Grand Theft Auto VI}, nasze drugie studium przypadku, w ogóle nie ukazała się w sklepie Steam, więc dla niej drugim źródłem został serwis Bluesky.
 
-Drugi kłopot to języki.
+Opinie powstają ponadto w wielu językach.
 Zebrane recenzje Steam powstały w 47 językach, a po angielsku napisano niespełna połowę z nich (\qty{42}{\percent}).
-Model nauczony na tekstach angielskich radzi sobie z takim zbiorem słabo: nasz pierwszy model trafiał w \qty{53.3}{\percent} przypadków, czyli tak samo często jak reguła, która każdej opinii przypisuje klasę pozytywną (rozdział~\ref{chap:implementation}).
+Model nauczony na tekstach angielskich klasyfikuje taki zbiór słabo.
+Pierwszy model w projekcie osiągnął dokładność \qty{53.3}{\percent}, równą dokładności reguły, która każdej opinii przypisuje klasę pozytywną (rozdział~\ref{chap:implementation}).
 
-Trzeci kłopot to czas.
-Opinia ma sens dopiero w kontekście chwili, w której powstała, a dane z różnych źródeł trzeba ułożyć w jednej, wspólnej kolejności chronologicznej.
-Kolejki komunikatów w chmurze nie gwarantują takiej kolejności same z siebie~\cite{docpubsubordering}.
+Opinię można zrozumieć dopiero w kontekście momentu, w którym powstała, dlatego dane z różnych źródeł trzeba ułożyć we wspólnej kolejności chronologicznej.
+Kolejki komunikatów w chmurze domyślnie nie gwarantują takiej kolejności~\cite{docpubsubordering}.
 
-Czwarty kłopot to powtarzalność.
-Wynik pracy dyplomowej musi dać się odtworzyć z danych źródłowych i kodu.
+Wynik pracy dyplomowej musi też dać się odtworzyć z danych źródłowych i kodu.
 Interfejsy serwisów zmieniają się, limity się wyczerpują, a komentarze znikają, więc system nie może zakładać, że kiedyś pobierze te same dane jeszcze raz.
 
-Piąty kłopot to koszt.
-Zadanie przetwarzania strumieniowego w chmurze nalicza opłaty przez cały czas działania, a model językowy serwowany przez punkt końcowy kosztuje kilkadziesiąt groszy za każdą godzinę pracy maszyny.
-Studencki projekt z miesięcznym budżetem rzędu 50~zł musi więc uruchamiać drogie zasoby tylko na czas obliczeń i umieć je wyłączyć nawet wtedy, gdy coś pójdzie nie tak.
+Ostatnim ograniczeniem jest koszt.
+Zadanie przetwarzania strumieniowego w chmurze nalicza opłaty przez cały czas działania, a replika modelu na punkcie końcowym kosztuje około \num{0.65}~USD za każdą godzinę wdrożenia, niezależnie od liczby klasyfikowanych opinii.
+Dlatego najdroższe zasoby powinny działać tylko w czasie przetwarzania i być usuwane automatycznie po jego zakończeniu, także wtedy, gdy przetwarzanie zakończy się błędem.
 
 \section{Motywacja (Oskar Lewandowski)}
 \label{sec:intro-motivation}
 
 Z wyników takiego systemu mogą korzystać wydawcy i działy marketingu, które chcą wiedzieć, jak odbiorcy przyjęli zwiastun, premierę albo komunikat kryzysowy.
 Przydają się też badaczom nastrojów w sieci, bo zamiast pojedynczego zrzutu danych dostają przebieg w czasie z rozbiciem na źródła i języki.
-Recenzje gier na Steam są przy tym materiałem wyjątkowym: autor sam deklaruje, czy poleca grę, więc każda recenzja niesie słabą etykietę, z którą można porównać decyzję modelu~\cite{lin2019empirical}.
+Recenzje gier na Steam są przy tym materiałem wyjątkowym: autor sam deklaruje, czy poleca grę, więc każda recenzja niesie słabą etykietę (ang. \textit{weak label}), z którą można porównać decyzję modelu~\cite{lin2019empirical}.
 
-Nas, jako zespół, interesowała przede wszystkim strona inżynierska.
-Chcieliśmy zbudować przetwarzanie strumieniowe, które daje się zweryfikować, a nie tylko pokazać.
-Dlatego każda opinia, zanim trafi do potoku, ląduje w archiwum, a potok zasilamy na dwa sposoby.
+Z perspektywy naszego zespołu najważniejsza była strona inżynierska projektu.
+Chcieliśmy zbudować przetwarzanie strumieniowe, którego wyniki można zweryfikować.
+Dlatego każda opinia, zanim zostanie przetworzona, jest zapisywana w archiwum, a potok zasilamy na dwa sposoby.
 W trybie odtworzenia wydawca publikuje archiwum jako strumień w rzeczywistej kolejności opinii, z przyspieszonym upływem czasu, i ten sam przebieg można powtórzyć, porównując wyniki co do rekordu.
 W trybie na żywo co kwadrans publikuje to, co kolektor dopisał do archiwum w ostatnich minutach, a panel pokazuje opinie sprzed kilkudziesięciu minut.
 Potok, model i hurtownia są w obu trybach te same.
@@ -63,7 +56,7 @@ Drugim motywem były praktyki operacjonalizacji uczenia maszynowego (ang. \texti
 
 Trzecim motywem była możliwość wielokrotnego użycia.
 Wszystkie zasoby chmurowe są opisane kodem, a każda premiera ma własny katalog konfiguracji z listą wydarzeń i filmów.
-Drugie studium przypadku, gra \enquote{Grand Theft Auto VI} wydana 19 listopada 2026~r., wymagało nowej konfiguracji, nowego kolektora i jednej kolumny w schemacie danych, a nie przepisania systemu.
+Drugie studium przypadku, gra \enquote{Grand Theft Auto VI} wydana 19 listopada 2026~r., wymagało nowej konfiguracji, nowego kolektora i jednej kolumny w schemacie danych.
 Kod projektu jest publiczny~\cite{popvibecheck}.
 
 \section{Cel i zakres pracy (Oskar Lewandowski)}
@@ -81,11 +74,12 @@ Cel ten rozbiliśmy na siedem zadań szczegółowych:
   \item dwa studia przypadku: gra \enquote{Clair Obscur: Expedition 33} od zapowiedzi w czerwcu 2024~r. do aktualizacji rocznicowej w kwietniu 2026~r. oraz gra \enquote{Grand Theft Auto VI} w okresie premiery, od października do grudnia 2026~r.
 \end{enumerate}
 
-Zakres ma też granice, które warto nazwać od razu.
+Zakres pracy ma również swoje granice.
 System klasyfikuje wydźwięk w trzech klasach (pozytywny, neutralny, negatywny) i nie rozpoznaje emocji.
-Wszystkie liczby w pracy pochodzą z odtworzeń, bo tylko one dają dla ustalonego zbioru danych wynik, który można powtórzyć.
-Tryb na żywo pokazaliśmy w godzinnej demonstracji na wpisach z serwisu Bluesky, a stale działający potok wymagałby osobnej decyzji o budżecie.
-Dla drugiej gry nie mamy zbioru wzorcowego, więc jej wyniki są pomiarem tym samym modelem, bez osobnej oceny jakości.
+Wszystkie wyniki analizy nastrojów w pracy pochodzą z odtworzeń, bo tylko one dają dla ustalonego zbioru danych wynik, który można powtórzyć.
+Tryb na żywo pokazaliśmy w godzinnej demonstracji na wpisach z serwisu Bluesky; stale działający potok wymagałby znacznie większego budżetu, według modelu kosztów z rozdziału~\ref{chap:evaluation} około 620~USD miesięcznie.
+Dla drugiej gry nie przygotowaliśmy zbioru wzorcowego, więc jej wyniki pochodzą z tego samego modelu co dla pierwszej gry, ale jakość klasyfikacji nie została dla nich osobno oceniona.
+Szczegółowe ograniczenia rozwiązania omówiono w podrozdziale~\ref{sec:summary-limitations}.
 
 \section{Podział pracy w zespole (Kacper Kozak)}
 \label{sec:intro-team}

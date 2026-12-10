@@ -12,24 +12,26 @@ Ten rozdział zestawia to, co udało się zrobić, z celem postawionym we wstęp
 \section{Realizacja celów (Oskar Lewandowski)}
 \label{sec:summary-goals}
 
-Pierwsze zadanie, pozyskanie opinii z wielu źródeł z pseudonimizacją autorów, zrealizowaliśmy w zmienionej formie.
-Drugim źródłem miał być Reddit, ale po odmowie dostępu zastąpiły go recenzje Steam, które okazały się źródłem lepszym, bo dały rekomendacje autorów jako słabe etykiety.
+Pierwsze zadanie, pozyskanie opinii z wielu źródeł z pseudonimizacją autorów, zrealizowaliśmy w całości, choć z innym zestawem źródeł niż w pierwotnym planie.
+Drugim źródłem miał być Reddit, ale po odmowie dostępu zastąpiły go recenzje Steam, które okazały się bardziej wartościowym źródłem, bo zawierają rekomendacje autorów, przydatne do oceny modelu.
 Dla drugiej gry, która nie ukazała się w sklepie Steam, drugim źródłem został Bluesky.
-Zbiór pierwszej gry liczy \num{12254} komentarze YouTube i \num{251639} recenzji Steam, a drugiej \num{243501} komentarzy YouTube i \num{200710} wpisów z Bluesky; żaden identyfikator autora nie trafił do zapisu w chmurze.
+Zbiór pierwszej gry liczy \num{12254} komentarze YouTube i \num{251639} recenzji Steam, a drugiej \num{243501} komentarzy YouTube i \num{200710} wpisów z Bluesky; żaden identyfikator autora nie został zapisany w chmurze.
 
 Drugie i trzecie zadanie, odtwarzanie archiwum w globalnej kolejności chronologicznej i potok przetwarzania strumieniowego, zrealizowaliśmy w całości.
-Kolejność sprawdziliśmy bezpośrednio, a powtarzalność odciskiem tabeli, który był identyczny dla dwóch odtworzeń i przetrwał zmianę sposobu uruchamiania.
-Pełny zbiór pierwszej gry przechodzi przez system w nieco ponad dwie godziny, a jedno odtworzenie to jedno polecenie, po którym system sam sprząta po sobie najdroższe zasoby, łącznie z replikami modelu.
+Kolejność sprawdziliśmy bezpośrednio, a powtarzalność za pomocą odcisku tabeli, który był identyczny dla dwóch odtworzeń i przetrwał zmianę sposobu uruchamiania.
+Pełny zbiór pierwszej gry przechodzi przez system w nieco ponad dwie godziny, a odtworzenie uruchamia się jednym poleceniem, po którym orkiestrator sam usuwa najdroższe zasoby, łącznie z replikami modelu.
 Tym samym poleceniem uruchamia się tryb na żywo, w którym wpis z Bluesky trafia na panel w medianie po 34 minutach.
 
-Czwarte zadanie, model z cyklem życia zarządzanym zgodnie z praktykami \ac{mlops}, zrealizowaliśmy, choć droga była dłuższa, niż planowaliśmy.
-Angielski DistilBERT okazał się bezużyteczny dla danych wielojęzycznych, więc zastąpiliśmy go modelem XLM-R, dostrojonym w dwóch etapach, w całości na procesorach.
+Czwarte zadanie, model z cyklem życia zarządzanym zgodnie z praktykami \ac{mlops}, zrealizowaliśmy po zmianie pierwotnego planu.
+Angielski DistilBERT okazał się nieprzydatny dla danych wielojęzycznych, więc zastąpiliśmy go modelem XLM-R, dostrojonym w dwóch etapach, w całości na procesorach.
 Przebiegi trenowania są zarejestrowane na serwerze MLflow, wersje modeli w rejestrze Agent Platform, a o zastąpieniu wersji decydują spisane przed treningiem warunki.
 
 Piąte zadanie, warstwę raportową i panel, zrealizowaliśmy w postaci widoków Dataform testowanych przy każdym wdrożeniu i raportu Data Studio z trzema stronami.
 Szóste, ocenę jakości, powtarzalności, wydajności i kosztów, zrealizowaliśmy w większości: przepustowość z prawdziwym modelem zmierzyliśmy tylko na jednej replice, więc skalowanie z liczbą replik w modelu kosztów jest oszacowaniem.
-Siódme, dwa studia przypadku, pokazało, że system wychwytuje zmiany nastrojów, które przy pierwszej grze potwierdzają niezależne od modelu deklaracje autorów recenzji: wzrost w okresie uznania krytyków i spadek wokół grudniowych gal.
-Druga gra wymagała nowego kolektora i kolumny premiery w schemacie, którą potok tylko przepisuje, a widoki uwzględniają w grupowaniu; model pozostał ten sam, a w obu grach powtórzył się ten sam wzór: przy kontrowersji jedna platforma zmienia nastrój, a druga prawie nie.
+Siódme zadanie, dwa studia przypadku, zrealizowaliśmy w całości.
+Pokazały one, że system wychwytuje zmiany nastrojów, które przy pierwszej grze potwierdzają niezależne od modelu deklaracje autorów recenzji: wzrost w okresie uznania krytyków i spadek wokół grudniowych gal.
+Druga gra wymagała nowego kolektora i kolumny premiery w schemacie, którą potok tylko przepisuje, a widoki uwzględniają w grupowaniu, natomiast model pozostał bez zmian.
+W obu grach powtórzył się ten sam wzór: przy kontrowersji jedna platforma zmienia nastrój, a druga prawie nie.
 
 \section{Ograniczenia rozwiązania (Marcin Mazuro)}
 \label{sec:summary-limitations}
