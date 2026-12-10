@@ -49,7 +49,7 @@ Model wciąż słabo rozpoznaje negatywne opinie wyrażone pośrednio, ironią a
 Dla drugiej gry nie mamy ani zbioru wzorcowego, ani słabych etykiet, więc jakości klasyfikacji wpisów z Bluesky nie zmierzyliśmy.
 
 Trzecią grupą są ograniczenia architektury.
-Wydawca odtworzeń, publikując pod jednym kluczem porządkującym, przesyła około 50 komunikatów na sekundę; to celowa cena za globalną kolejność, ale ogranicza tempo każdego odtworzenia.
+Wydawca odtworzeń, publikując pod jednym kluczem porządkującym, przesyła około 50 komunikatów na sekundę; wynika to z wymagania globalnej kolejności i ogranicza tempo każdego odtworzenia.
 Tryb na żywo działał tylko godzinę i tylko dla Bluesky, bo kolektor YouTube przy każdym przebiegu zużywa dużą część dziennego limitu, a w tym trybie wyniki są scalane bez warunku kompletności.
 Raport Data Studio istnieje poza repozytorium, a środowisko produkcyjne nie ma jeszcze ani widoków Dataform, ani raportu.
 
@@ -73,4 +73,4 @@ Z rozszerzeń funkcjonalnych naturalne są klasyfikacja emocji i analiza aspekto
 
 Na koniec wracamy do przykładu ze wstępu.
 Spadek nastrojów w grudniu 2025~r. widać w komentarzach, w recenzjach i w deklaracjach autorów, ale każde z tych źródeł pokazuje go inaczej, a jedno z nich w tygodniu gali pokazuje wręcz poprawę.
-Odpowiedź na pytanie, który obraz jest prawdziwy, zależy od tego, czyje nastroje chcemy mierzyć, i być może to jest najważniejsza lekcja z tego projektu: zanim zapytamy, co ludzie myślą o premierze, trzeba ustalić, kogo słuchamy.
+Wynik zależy więc od tego, czyje nastroje mierzymy, dlatego przy analizie nastrojów wokół premiery wybór źródeł danych jest równie ważny jak wybór modelu.

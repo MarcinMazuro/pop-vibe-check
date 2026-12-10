@@ -166,7 +166,7 @@ Bluesky ma jedną wadę w porównaniu ze Steam: wpisy nie zawierają deklaracji 
 \label{sec:req-record}
 
 Wszystkie kolektory zapisują opinie w jednym formacie, przedstawionym w tabeli~\ref{tab:record-schema}.
-Dzięki temu dalsze etapy przetwarzania nie wiedzą i nie muszą wiedzieć, z którego serwisu pochodzi rekord, a dodanie kolejnego źródła wymaga tylko nowego kolektora.
+Dzięki temu dalsze etapy przetwarzania nie zależą od serwisu, z którego pochodzi rekord, a dodanie kolejnego źródła wymaga tylko nowego kolektora.
 
 \begin{table}[hbp]
   \caption{Wspólny format rekordu opinii zapisywanego przez kolektory}
@@ -379,4 +379,3 @@ Odtworzenie przechodzi kolejne stany, od uruchomienia, przez publikację i opró
 
 Trzecia grupa klas, nieprzedstawiona na rysunkach, dotyczy oceny modelu: zbiór wzorcowy składa się z oznaczeń wzorcowych przypisanych do części uczącej, strojenia lub kontrolnej, a raport oceny łączy wersję modelu ze zbiorem wzorcowym i zawiera dokładność, F1 makro oraz wyniki dla klas i języków.
 Tak zdefiniowana dziedzina wyznacza, jakie dane system musi przechowywać i jakie operacje na nich wykonywać.
-Następny rozdział pokazuje, jak przełożyliśmy ją na architekturę w chmurze.

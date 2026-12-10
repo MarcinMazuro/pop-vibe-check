@@ -99,9 +99,9 @@ Wyniki trzech kolejnych klasyfikatorów przedstawia tabela~\ref{tab:gold-v1}.
   \end{tabular}
 \end{table}
 
-Wynik XLM-R v2 na całym zbiorze, \num{0.913}, jest mylący i podajemy go tylko dla porządku.
-Część treningową zbioru wzorcowego powieliliśmy w danych uczących dziesięciokrotnie, więc model nauczył się jej na pamięć i na niej osiąga wynik \num{1.000}.
-Uczciwą miarą uogólniania jest wynik na części kontrolnej: F1 makro wzrosło z \num{0.498} do \num{0.645}.
+Wynik XLM-R v2 na całym zbiorze, \num{0.913}, nie odzwierciedla zdolności uogólniania i podajemy go dla kompletności.
+Część treningową zbioru wzorcowego powieliliśmy w danych uczących dziesięciokrotnie, więc model zapamiętał ją i na niej osiąga wynik \num{1.000}.
+Miarą zdolności uogólniania jest wynik na części kontrolnej: F1 makro wzrosło z \num{0.498} do \num{0.645}.
 Na komentarzach angielskich z części kontrolnej, których było tylko 22, nowy model osiągnął F1 makro \num{0.724}, a na pozostałych 58 \num{0.548}.
 Model wielojęzyczny poprawił więc wyniki przede wszystkim tam, gdzie angielski model był najsłabszy, choć komentarze nieangielskie wciąż klasyfikuje gorzej.
 
@@ -154,9 +154,8 @@ Najczęstszym błędem jest uznanie komentarza negatywnego za neutralny.
 Próbowaliśmy temu zaradzić progiem decyzyjnym: przypisać klasę negatywną, gdy jej prawdopodobieństwo przekroczy próg $T$, a w przeciwnym razie wybrać klasę bardziej prawdopodobną spośród dwóch pozostałych.
 Próg dobieraliśmy na części strojenia, a sprawdzaliśmy raz, na części kontrolnej.
 Najlepszy na części strojenia próg $T=\num{0.10}$ pogorszył F1 makro na części kontrolnej z \num{0.600} do \num{0.580}, więc zrezygnowaliśmy z niego.
-Przyczyna okazała się ciekawsza niż sam wynik.
 Spośród 46 pominiętych komentarzy negatywnych z obu części mediana prawdopodobieństwa klasy negatywnej wynosiła \num{0.012}, a tylko trzy przekraczały \num{0.10}.
-Model nie waha się przy tych komentarzach, tylko pewnie się myli.
+Model klasyfikuje te komentarze błędnie, z wysoką pewnością.
 Są to w większości wypowiedzi z ukrytą negacją albo slangiem, na przykład \enquote{Best rpg is kcd2 not e33}, \enquote{AI slop} czy \enquote{Stolen from silksong}, których zrozumienie wymaga znajomości kontekstu.
 
 \subsection{Rekomendacje autorów recenzji Steam}
@@ -608,7 +607,8 @@ Przebieg wskaźnika netto wokół premiery przedstawia tabela~\ref{tab:gta6-even
 Najwyżej wypada zwiastun premierowy, ze wskaźnikiem \num{0.411}, a najniżej okno zalewu negatywnych ocen, z \num{0.133}.
 Prawie cały ten spadek pochodzi z YouTube, gdzie wskaźnik spadł do \num{0.045}, czyli niemal do zera, bo pod filmami z reakcjami na zalew ocen toczył się spór o niego.
 Bluesky przez cały okres premiery prawie się nie zmienia, z wartościami od \num{0.17} do \num{0.23}.
-To ten sam wzór co przy decyzji Indie Game Awards w pierwszej grze: jedna platforma reaguje na kontrowersję, druga nie, a badanie oparte na jednym źródle opisałoby ten obraz, który akurat zebrało.
+To ten sam wzór co przy decyzji Indie Game Awards w pierwszej grze: jedna platforma reaguje na kontrowersję, druga nie.
+Badanie oparte na jednym źródle pokazałoby tylko jeden z tych obrazów.
 
 Te wyniki trzeba czytać z jednym zastrzeżeniem.
 Dla drugiej gry nie mamy zbioru wzorcowego ani odpowiednika rekomendacji ze Steam, więc nie wiemy, jak dobrze model radzi sobie z wpisami z Bluesky, których nie było w danych do dostrajania.

@@ -86,7 +86,7 @@ Binarna wersja tego zbioru, SST-2, stała się jednym ze standardowych testów m
 
 Przełom przyniosła architektura transformer, oparta wyłącznie na mechanizmie uwagi, bez warstw rekurencyjnych~\cite{vaswani2017attention}.
 Model BERT pokazał, że transformer wstępnie wytrenowany na dużym korpusie bez etykiet, z zadaniem odgadywania zamaskowanych słów, można potem dostosować do konkretnego zadania przez dostrajanie (ang. \textit{fine-tuning}), dodając tylko jedną warstwę wyjściową~\cite{devlin2019bert}.
-Ten schemat, czyli drogie trenowanie ogólne raz, a potem tanie dostrajanie do własnego problemu, jest dokładnie tym, czego potrzebowaliśmy.
+Ten schemat, czyli drogie trenowanie ogólne raz, a potem tanie dostrajanie do własnego problemu, odpowiadał potrzebom projektu.
 Nie mieliśmy ani danych, ani budżetu, żeby trenować model od zera.
 
 Dla systemu, który ma działać tanio, liczy się również rozmiar modelu.
@@ -113,29 +113,29 @@ Trzy z tych zbiorów (TweetEval, XLM-T i clapAI), uzupełnione o GoEmotions, zł
 Żaden z nich nie dotyczy gier, więc różnica dziedzin pozostaje.
 Zmniejszaliśmy ją, dodając do danych treningowych oznaczone komentarze z naszego zbioru, a jakość mierzyliśmy wyłącznie na komentarzach z naszego zbioru, odłożonych przed trenowaniem.
 
-Na koniec warto wspomnieć o podejściu, które zyskało popularność w ostatnich latach: klasyfikacji wydźwięku przez duże modele językowe (\ac{llm}) sterowane poleceniem, bez dostrajania.
+Osobną grupę stanowi klasyfikacja wydźwięku przez duże modele językowe (\ac{llm}) sterowane poleceniem, bez dostrajania, która zyskała popularność w ostatnich latach.
 Zhang i współautorzy porównali takie modele z mniejszymi modelami uczonymi na danych z danej dziedziny w 13 zadaniach na 26 zbiorach danych~\cite{zhang2024sentiment}.
 Duże modele dobrze radziły sobie z prostą klasyfikacją wydźwięku i wyraźnie wygrywały, gdy przykładów uczących było niewiele, ale ustępowały w zadaniach wymagających subtelniejszego rozumienia wydźwięku albo odpowiedzi o ustalonej strukturze.
-Nie wybraliśmy go z dwóch powodów.
-Po pierwsze, chcieliśmy sami dostroić, śledzić i wdrożyć własny model, bo ta część projektu wydała nam się najciekawsza i poszerzała zakres pracy o cały cykl życia modelu.
+Nie wybraliśmy tego podejścia z dwóch powodów.
+Po pierwsze, chcieliśmy sami dostroić, śledzić i wdrożyć własny model, bo pełny cykl życia modelu jest częścią tematu pracy.
 Po drugie, odpowiedzi modelu zdalnego, którego wersji nie kontrolujemy, trudno uczynić powtarzalnymi.
 
 \section{Analiza opinii w czasie wokół wydarzeń (Kacper Kozak)}
 \label{sec:sentiment-time}
 
-Pojedyncza ocena wydźwięku rzadko jest celem sama w sobie.
-Ciekawsze jest to, jak nastroje zmieniają się w czasie i czy te zmiany mówią coś o świecie poza siecią.
+Ocena wydźwięku pojedynczych opinii służy zwykle badaniu zmian nastrojów w czasie i ich związku ze zjawiskami poza siecią.
 
 O'Connor i współautorzy porównali wydźwięk wpisów z Twittera z sondażami zaufania konsumentów i poparcia dla prezydenta Stanów Zjednoczonych.
 Po wygładzeniu szeregów czasowych korelacja w niektórych zestawieniach sięgała \num{0.8}, choć autorzy zastrzegli, że prosta metoda słownikowa jest daleka od precyzyjnej~\cite{oconnor2010tweets}.
 Asur i Huberman pokazali, że sama liczba wpisów o filmie przed premierą pozwala przewidzieć jego wpływy kasowe lepiej niż rynek prognoz, a wydźwięk wpisów po premierze dodatkowo poprawia prognozę~\cite{asur2010predicting}.
-Premiera filmu to wydarzenie tego samego rodzaju co premiery, które śledzimy, tyle że nas interesuje sam nastrój, a nie to, co mówi o sprzedaży.
+Premiera filmu to wydarzenie tego samego rodzaju co premiery, które śledzimy.
+W naszej pracy przedmiotem analizy jest jednak sam nastrój, a nie jego związek ze sprzedażą.
 
 Najbliżej naszego problemu leży praca Thelwalla, Buckleya i Paltoglou, którzy przyjrzeli się wydźwiękowi wpisów wokół głośnych wydarzeń.
-Ich wynik był przekorny: popularne wydarzenia zwykle wiązały się ze wzrostem siły wydźwięku negatywnego, nawet gdy samo wydarzenie nie było złą wiadomością~\cite{thelwall2011sentiment}.
+Według ich wyników popularne wydarzenia zwykle wiązały się ze wzrostem siły wydźwięku negatywnego, nawet gdy samo wydarzenie nie było złą wiadomością~\cite{thelwall2011sentiment}.
 Wynika z tego praktyczny wniosek dla naszej analizy.
-Porównywanie okna wydarzenia z resztą okresu ma większy sens, gdy punkt odniesienia pochodzi z tego samego źródła.
-Komentarze pod zwiastunem i recenzje kupujących różnią się już na wejściu, niezależnie od wydarzenia, dlatego efekt wydarzenia liczymy względem tła z tego samego serwisu (podrozdział~\ref{sec:impl-reporting}).
+Porównywanie okna wydarzenia z resztą okresu jest bardziej miarodajne, gdy punkt odniesienia pochodzi z tego samego źródła.
+Komentarze pod zwiastunem i recenzje kupujących różnią się wydźwiękiem niezależnie od wydarzenia, dlatego efekt wydarzenia liczymy względem tła z tego samego serwisu (podrozdział~\ref{sec:impl-reporting}).
 
 Recenzje gier w sklepie Steam badali Lin i współautorzy, traktując je jako źródło informacji zwrotnej dla twórców~\cite{lin2019empirical}.
 Dla nas Steam ma jeszcze jedną zaletę, opisaną w poprzednim podrozdziale: autor recenzji sam deklaruje, czy poleca grę.

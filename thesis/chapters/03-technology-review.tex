@@ -40,9 +40,8 @@ Apache Spark podchodzi do tego od drugiej strony.
 Dzieli strumień na małe porcje wsadowe i przetwarza je tym samym silnikiem, którego używa do analizy wsadowej i uczenia maszynowego~\cite{zaharia2016apache}.
 
 Dla tej pracy oba silniki mają tę samą wadę: wymagają utrzymywania klastra albo korzystania z usługi zewnętrznej, a nasz budżet i decyzja o pracy na usługach zarządzanych Google Cloud przemawiały za Dataflow.
-Wybierając Beam, nie zamykaliśmy sobie przy tym drogi do Flinka czy Sparka, bo potok w Beam można by w razie potrzeby uruchomić na nich bez przepisywania.
-Cenę tego wyboru poznaliśmy w trakcie implementacji.
-Część transformacji Beam w języku Python, na przykład zapis do BigQuery przez interfejs Storage Write API, jest w rzeczywistości kodem w języku Java uruchamianym obok, co komplikuje obraz kontenera (podrozdział~\ref{sec:impl-pipeline}).
+Wybór Beam pozwala przy tym uruchomić potok na silniku Flink lub Spark bez przepisywania kodu.
+Część transformacji Beam w języku Python, na przykład zapis do BigQuery przez interfejs Storage Write API, jest jednak w rzeczywistości kodem w języku Java uruchamianym obok, co komplikuje obraz kontenera (podrozdział~\ref{sec:impl-pipeline}).
 
 \subsection{Kolejki komunikatów}
 \label{sec:tech-messaging}
@@ -60,7 +59,7 @@ Za Pub/Sub przemawiało to, że nie wymaga utrzymywania brokerów, jest rozlicza
 \label{sec:tech-mlops}
 
 Sculley i współautorzy z Google opisali system uczący się jako niewielki fragment kodu modelu otoczony dużą ilością kodu do zbierania danych, konfiguracji, monitorowania i serwowania, w którym łatwo zaciągnąć dług techniczny~\cite{sculley2015hidden}.
-Z takich obserwacji wyrosło pojęcie \ac{mlops}.
+Z takich obserwacji wywodzi się pojęcie \ac{mlops}.
 Kreuzberger, Kühl i Hirschl definiują je jako zestaw praktyk, zasad i narzędzi łączących uczenie maszynowe z ciągłą integracją i wdrażaniem, obejmujący automatyzację potoków, wersjonowanie danych, kodu i modeli, śledzenie eksperymentów, rejestr modeli i monitorowanie~\cite{kreuzberger2023machine}.
 
 Narzędziem, które najczęściej pojawia się w tym kontekście, jest MLflow.
@@ -98,7 +97,7 @@ Dzięki temu pseudonimy autorów i treści opinii nie opuszczają Unii Europejsk
 \label{sec:tech-iac}
 
 Infrastruktura jako kod (\ac{iac}) to praktyka, w której zasoby, sieci i uprawnienia opisuje się w plikach tekstowych przechowywanych w repozytorium i stosuje automatycznie, zamiast klikać je w konsoli~\cite{morris2021infrastructure}.
-Skoro infrastruktura jest kodem, ma też jego wady: błędy, luki w uprawnieniach i potrzebę przeglądu przed każdą zmianą.
+Opis infrastruktury, jak każdy kod, może zawierać błędy i zbyt szerokie uprawnienia, dlatego wymaga przeglądu przed każdą zmianą.
 
 W Terraform firmy HashiCorp zasoby opisuje się deklaratywnie, w języku HCL, a narzędzie porównuje opis z zapisanym stanem i wylicza plan zmian, który można przejrzeć przed zastosowaniem~\cite{docterraform}.
 Pulumi pozwala opisywać te same zasoby w językach ogólnego przeznaczenia, takich jak Python czy TypeScript.

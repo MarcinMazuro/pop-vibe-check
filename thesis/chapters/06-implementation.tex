@@ -50,7 +50,7 @@ Najważniejsze katalogi zestawia tabela~\ref{tab:repo-layout}.
 Od początku przyjęliśmy kilka zasad, których przestrzeganie automatycznie sprawdzają narzędzia.
 Kod formatuje \code{black}, sprawdza \code{ruff} razem z regułami dokumentowania, a typy weryfikuje \code{mypy} w trybie ścisłym (\code{strict}).
 Każda zmiana trafia do gałęzi głównej przez zgłoszenie zmian z przeglądem, z opisem w konwencji Conventional Commits~\cite{conventionalcommits}.
-Decyzje, które zmieniają ustalenia projektowe, zapisujemy jako \ac{adr}; w repozytorium jest ich sześć: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform, serwer MLflow w Cloud Run, Bluesky jako drugie źródło dla drugiej gry oraz wspólny zbiór danych dla wszystkich premier.
+Decyzje, które zmieniają ustalenia projektowe, dokumentujemy w postaci zapisów decyzji architektonicznych (ang. \textit{Architecture Decision Records}, \ac{adr}); w repozytorium jest ich sześć: zastąpienie serwisu Reddit recenzjami Steam, odtworzenie jako jedno uruchomienie w Cloud Build, przeniesienie widoków raportowych do Dataform, serwer MLflow w Cloud Run, Bluesky jako drugie źródło dla drugiej gry oraz wspólny zbiór danych dla wszystkich premier.
 Każda faza projektu kończyła się dokumentem opisującym, co zbudowano, co zweryfikowano i co nie zadziałało; z tych dokumentów pochodzi większość opisanych niżej faktów.
 
 \section{Infrastruktura i ciągłe wdrażanie (Marcin Mazuro)}
@@ -69,7 +69,7 @@ Potok \ac{cicd} ma dwie ścieżki.
 Dla zgłoszenia zmian Cloud Build uruchamia testy jednostkowe, \code{ruff} i \code{black}, sprawdzenie plików Terraform narzędziami \code{tflint} i \code{tfsec}, budowę obrazów i plan zmian infrastruktury.
 Po scaleniu buduje obrazy, oznacza je pełnym skrótem wersji kodu, publikuje w Artifact Registry i wdraża do zadań Cloud Run według skrótu obrazu, a nie etykiety, więc zadanie zawsze uruchamia dokładnie ten obraz, który powstał z danej wersji.
 Zmiany infrastruktury czekają na zatwierdzenie przez człowieka w konsoli Cloud Build.
-Słabą stronę tego mechanizmu poznaliśmy 5 grudnia 2026~r.
+Słaba strona tego mechanizmu ujawniła się 5 grudnia 2026~r.
 Niezatwierdzone zmiany czekają bez końca, a opisana w dokumentacji procedura zatwierdzała pierwszą oczekującą, która tym razem pochodziła sprzed dwunastu dni.
 Zastosowanie starej wersji kodu usunęło 14 zasobów, w tym zadanie kolektora Bluesky z harmonogramem i sekretem, oraz kolumnę premiery w tabelach.
 Ponowne zastosowanie bieżącej wersji i uzupełnienie kolumny z archiwum przywróciły system, a niezmieniony odcisk tabeli pierwszej gry potwierdził, że żaden jej wiersz się nie zmienił.
@@ -82,7 +82,7 @@ Obrazy kolektora, wydawcy i potoku budowaliśmy więc lokalnie w Dockerze i publ
 Podobne lekcje dawało konto, którym działa Terraform.
 Dodanie reguły zapory sieciowej dla potoku wymagało roli administratora bezpieczeństwa sieci, a zdefiniowanie własnej roli dla Pub/Sub, o której piszemy w podrozdziale~\ref{sec:impl-pipeline}, roli administratora ról.
 
-Koszty pilnują alarmy i budżet.
+Koszty kontrolują alarmy i budżet.
 Moduł monitorowania wysyła powiadomienia e-mail o błędzie zadania potoku, o zadaniu działającym dłużej niż 6 godzin, o komunikatach czekających w kolejce dłużej niż 30 minut i o każdym komunikacie w kolejce błędów.
 Budżet miesięczny środowiska wynosił 50~zł, z powiadomieniami po przekroczeniu 50, 90, 100 i \qty{120}{\percent} tej kwoty.
 11 października 2026~r. przenieśliśmy projekt na konto rozliczeniowe jednego z członków zespołu.
@@ -246,18 +246,18 @@ Dzięki temu logikę testujemy bez uruchamiania potoku, a warstwę Beam da się 
 
 Potok odczytuje komunikaty z subskrypcji, biorąc czas zdarzenia z atrybutu \code{created_utc}.
 Rekordy, których nie da się odczytać albo którym brakuje identyfikatora lub czasu publikacji, trafiają do tematu błędnych komunikatów wraz z opisem przyczyny.
-Rekord, który model uzna za trudny, nie jest błędny i trafia do hurtowni jak każdy inny, bo gubienie opinii z powodu niepewności modelu po cichu zniekształcałoby analizę.
+Rekord, który model uzna za trudny, nie jest błędny i trafia do hurtowni jak każdy inny, bo gubienie opinii z powodu niepewności modelu zniekształcałoby analizę w sposób niewidoczny w wynikach.
 Poprawne rekordy są grupowane w paczki po najwyżej 200 i klasyfikowane razem, a klasyfikator powstaje raz na proces roboczy, w metodzie \code{setup}, a nie dla każdego rekordu.
 Wyniki trafiają do tabeli \code{events_landing} trybem dopisywania, a wiersze odrzucone przez BigQuery również kierujemy do tematu błędnych komunikatów.
 
 \subsection{Cztery nieudane uruchomienia}
 \label{sec:impl-launch-failures}
 
-Potok nie uruchomił się za pierwszym, drugim ani trzecim razem.
-Każda porażka wskazała rzeczywistą lukę, a każda poprawka jest dziś pokryta testem albo zapisana w Terraform.
+Pierwsze cztery uruchomienia potoku zakończyły się niepowodzeniem.
+Każde ujawniło inny błąd, a każdą poprawkę zabezpiecza dziś test albo konfiguracja w Terraform.
 
 Pierwsze uruchomienie przerwał błąd zapisu do BigQuery przez interfejs Storage Write API, który wymaga jawnie podanego schematu tabeli i nie odczytuje go sam.
-Zamiast powielać schemat w kodzie Python, gdzie mógłby rozjechać się z tabelą zarządzaną przez Terraform, potok odczytuje go z tabeli docelowej w chwili budowania grafu.
+Zamiast powielać schemat w kodzie Python, gdzie mógłby stać się niezgodny z tabelą zarządzaną przez Terraform, potok odczytuje go z tabeli docelowej w chwili budowania grafu.
 Błąd wyszedł późno, bo testy jednostkowe sprawdzały pojedyncze transformacje, a nic nie składało całego grafu; od tego czasu mamy testy budowy grafu.
 
 Drugie uruchomienie zakończyło się komunikatem, że do użycia tej transformacji potrzebna jest Java.
@@ -266,8 +266,8 @@ W obrazie, który z założenia ma być samowystarczalny, bo maszyny nie mają d
 Domyślną metodą zapisu został więc zapis strumieniowy, w całości napisany w Pythonie.
 Oszczędność, jaką daje Storage Write API, przy naszej skali nie ma znaczenia, bo całe odtworzenie to kilka megabajtów danych.
 
-Trzecie uruchomienie było najbardziej podstępne.
-Zadanie osiągnęło stan działania, raportowało, że wszystko jest w porządku, i nie przetwarzało niczego.
+Najtrudniejszy do wykrycia był błąd trzeciego uruchomienia.
+Zadanie osiągnęło stan działania i zgłaszało poprawny stan, ale nie przetwarzało żadnych komunikatów.
 Zaległość w subskrypcji stała na \num{4228} komunikatach przez ponad godzinę.
 Jedyną wskazówką było ostrzeżenie, które brzmiało jak uwaga o wydajności: odczyt konfiguracji subskrypcji nie powiódł się z powodu braku uprawnień.
 Rola subskrybenta Pub/Sub pozwala pobierać komunikaty, ale nie odczytywać konfiguracji subskrypcji, a Dataflow robi to przed rozpoczęciem pracy.
@@ -278,8 +278,8 @@ Ponieważ potok bierze czas zdarzenia z atrybutu komunikatu, Dataflow tworzy na 
 Wymaga to uprawnień do tworzenia subskrypcji i dołączania ich do tematu.
 Dokumentacja zaleca rolę edytora Pub/Sub dla całego projektu, która pozwala też publikować i usuwać dowolne tematy.
 Zdefiniowaliśmy zamiast niej własną rolę z dokładnie pięcioma potrzebnymi uprawnieniami.
-Oba ostatnie problemy łączy to, że zawodzą po cichu: zadanie działa, skaluje się, raportuje dobry stan i nie robi nic.
-Od tamtej pory pierwszą rzeczą, którą sprawdzamy, jest zaległość w subskrypcji, a nie stan zadania.
+Oba ostatnie problemy nie powodują błędu: zadanie zgłasza poprawny stan, ale nie przetwarza danych.
+Od tamtej pory w pierwszej kolejności sprawdzamy zaległość w subskrypcji, a nie stan zadania.
 
 \subsection{Błąd powtarzalności w wykrywaniu języka}
 \label{sec:impl-langdetect}
@@ -308,9 +308,8 @@ Dataflow uruchamia kilka wątków przetwarzania na każdej maszynie, więc na zi
 Odtworzyliśmy to lokalnie: zimny start i dwanaście równoległych wątków dawały błędne języki w trzech próbach na trzy.
 Pierwsze wczytanie profili zabezpieczyliśmy blokadą i przenieśliśmy do metody \code{setup}, zanim jakikolwiek wątek dotrze do detektora, a testy odtwarzają zimny stan biblioteki i obciążają ją dwunastoma wątkami.
 
-Z tego błędu wynika ogólniejsza lekcja.
-Błąd nie tkwił w naszym kodzie, tylko w zachowaniu cudzej biblioteki przy współbieżności, którą narzuca Dataflow.
-Każdy komponent wczytujący pliki przy starcie zasługuje na taką samą podejrzliwość, a odcisk tabeli jest narzędziem, które takie problemy wychwytuje.
+Przyczyna błędu leżała w zachowaniu zewnętrznej biblioteki przy współbieżności, którą narzuca Dataflow.
+Podobne ryzyko dotyczy każdego komponentu wczytującego pliki przy starcie, a odcisk tabeli pozwala wykryć jego skutki.
 
 \subsection{Scalanie i odcisk tabeli}
 \label{sec:impl-merge}
@@ -339,9 +338,9 @@ Przy pierwszym uruchomieniu zapytanie się nie powiodło, bo funkcja skrótu zwr
 \label{sec:impl-replay-build}
 
 Na początku odtworzenie było ciągiem ręcznie wpisywanych poleceń: uruchom szablon, uruchom wydawcę, obserwuj zadanie, zatrzymaj je, scal wyniki.
-Dwa z tych kroków kosztowały nas prawdziwe przebiegi.
+Dwa z tych kroków doprowadziły do błędnych wyników.
 Zakończenie pracy wydawcy oznacza, że wszystko zostało opublikowane, a nie przetworzone, więc scalanie w tym momencie obcina koniec odtworzenia.
-Gorzej, że przedwczesne zatrzymanie potoku porzuca wszystko, co zostało w kolejce.
+Ponadto przedwczesne zatrzymanie potoku porzuca wszystko, co zostało w kolejce.
 
 Dokładnie to zdarzyło się przy pierwszym odtworzeniu z modelem XLM-R.
 Pętla oczekująca uznawała, że przetwarzanie się skończyło, gdy liczba wierszy w tabeli lądowania nie zmieniła się przez trzy minuty, a zablokowany potok wygląda dokładnie tak samo.
@@ -378,7 +377,7 @@ Interfejs wymaga dwóch rzeczy: determinizmu, czyli tej samej odpowiedzi dla teg
 ]{../nlp/base.py}
 
 Rejestr udostępnia dwie implementacje: deterministyczną zaślepkę, na której zbudowaliśmy i przetestowaliśmy cały potok, zanim istniał jakikolwiek model, oraz klienta punktu końcowego Agent Platform.
-Nieznana nazwa modelu w parametrze uruchomienia zatrzymuje potok przy starcie maszyny, zamiast po cichu oznaczyć całe odtworzenie niewłaściwym modelem.
+Nieznana nazwa modelu w parametrze uruchomienia zatrzymuje potok przy starcie maszyny, zamiast bez ostrzeżenia oznaczyć całe odtworzenie niewłaściwym modelem.
 
 \subsection{Pierwszy model: angielski DistilBERT}
 \label{sec:impl-distilbert}
@@ -442,7 +441,7 @@ Szacowaliśmy, że trening zajmie od 25 do 45 godzin; trzy epoki trwały ostatec
 Brak akceleratora odczuliśmy jeszcze mocniej przy serwowaniu.
 Jedna replika \code{n1-standard-8} klasyfikowała recenzję w około 170~ms, co dla \num{12254} komentarzy YouTube oznaczało około 35 minut, a dla całego zbioru z recenzjami Steam około 12 godzin.
 Zwiększenie paczek niewiele dawało, bo czas zajmowało samo wnioskowanie, a nie narzut wywołań.
-Jedynym rozwiązaniem była równoległość, a tu czekała kolejna niespodzianka.
+Jedynym rozwiązaniem było przetwarzanie równoległe na kilku replikach.
 Wdrożenie repliki dla pełnego odtworzenia kończyło się błędem przekroczenia limitu procesorów do serwowania modeli, na każdym rozmiarze maszyny, nawet z dwoma rdzeniami.
 Limit dla rodziny maszyn N1 był od 10 października zajęty w całości, choć nic nie było wdrożone, a zwolnić mógł go tylko wniosek do Google.
 Okazało się jednak, że Agent Platform liczy ten limit osobno dla każdej rodziny maszyn, a limity dla rodzin N2 i N2D były wolne.
@@ -511,7 +510,7 @@ Budżet 240 tokenów wyznaczyliśmy doświadczalnie, bo przy 480 punkt końcowy 
 Drugim problemem były recenzje złożone z samych białych znaków.
 Wysyłanie ich do modelu groziło tym samym rodzajem błędu, więc klient odpowiada na nie sam: etykietą neutralną z pewnością równą dokładnie zero.
 Funkcja softmax nigdy nie zwraca zera, więc taka wartość jednoznacznie oznacza, że modelu nie pytano.
-Przy błędzie, którego nie da się naprawić ponowieniem, klient zgłasza wyjątek, a nie zwraca udawanej etykiety neutralnej, bo taka etykieta po cichu zatrułaby tabelę zdarzeń.
+Przy błędzie, którego nie da się naprawić ponowieniem, klient zgłasza wyjątek, a nie zwraca udawanej etykiety neutralnej, bo taka etykieta wprowadziłaby do tabeli zdarzeń błędne wyniki bez ostrzeżenia.
 
 Ostatnia zmiana dotyczyła wersji modelu zapisywanej w każdym wierszu.
 Początkowo był to identyfikator wdrożenia na punkcie końcowym, który zmienia się przy każdym wdrożeniu, nawet tych samych wag.
@@ -528,7 +527,7 @@ Dostęp do interfejsu daje \ac{iap} osobom z tej samej listy, która uprawnia do
 
 Ta decyzja ma swoją cenę: baza działa stale i kosztuje od 40 do 55~zł miesięcznie.
 Rozważaliśmy bazę wyłączaną między użyciami i bazę SQLite na wolumenie Cloud Storage, ale pierwsza oznaczałaby platformę zwykle niedostępną, a druga ryzyko uszkodzenia danych, bo Cloud Storage nie obsługuje blokowania plików.
-Uznaliśmy, że platforma, która przez większość czasu jest wyłączona, nie jest wdrożoną platformą.
+Uznaliśmy, że platforma MLOps powinna być stale dostępna.
 
 
 \section{Warstwa raportowa i panel (Kacper Kozak)}
@@ -559,4 +558,3 @@ Tłem dla recenzji Steam są głównie recenzje spoza okien wydarzeń, a dla kom
 Panel jest raportem Data Studio o nazwie \enquote{Pop vibe check}, złożonym z trzech stron opisanych w podrozdziale~\ref{sec:design-ui}.
 Każdy z sześciu używanych widoków ma w raporcie własne źródło danych, a zapytania wykonują się z uprawnieniami osoby oglądającej.
 Wskaźnik netto i udziały klas są polami obliczanymi z sum liczników, więc są poprawne dla dowolnego wyboru źródeł i okresów.
-Jak z panelu i z całego systemu korzystać w praktyce, opisuje kolejny rozdział.

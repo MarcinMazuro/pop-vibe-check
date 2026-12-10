@@ -66,10 +66,9 @@ W trybie odtworzenia kolektory raz pobierają dane z zadanego okna historycznego
 W trybie na żywo Cloud Scheduler co 15 minut uruchamia kolektor Bluesky z oknem obejmującym ostatnie 30 minut, a wydawca co 15 minut publikuje to, co od poprzedniego cyklu doszło do archiwum.
 Od archiwum dalej oba tryby korzystają z tego samego kodu i tych samych tabel.
 Różni je to, kto i jak często zasila wydawcę, oraz chwila scalenia wyników, opisana w podrozdziale~\ref{sec:design-replay}.
-Odtworzenie traktujemy jako tryb badawczy, z którego pochodzą wszystkie liczby w tej pracy, a tryb na żywo jako tryb operacyjny, który daje świeże dane na panelu kosztem powtarzalności.
+Odtworzenie traktujemy jako tryb badawczy, z którego pochodzą wszystkie wyniki analizy nastrojów w tej pracy, a tryb na żywo jako tryb operacyjny, który daje świeże dane na panelu kosztem powtarzalności.
 
-Każdy z tych etapów istnieje z konkretnego powodu.
-Poniżej opisujemy te powody, bo bez nich architektura mogłaby wyglądać na nadmiernie rozbudowaną.
+Poniżej uzasadniamy wybór poszczególnych etapów.
 
 \subsection{Dlaczego archiwum obok hurtowni (Marcin Mazuro)}
 \label{sec:design-archive}
@@ -91,10 +90,8 @@ Identyfikator zaczyna się od nazwy źródła, więc przy remisie recenzje Steam
 Wydawca odczytuje posortowany wynik i publikuje rekordy pod jednym, stałym kluczem porządkującym \code{global}, więc Pub/Sub dostarcza je w tej samej kolejności.
 Czas opublikowania opinii przekazuje jako atrybut komunikatu, z którego potok odczytuje czas zdarzenia.
 
-Wydawca nie wysyła rekordów tak szybko, jak potrafi.
-Odtwarza rzeczywiste odstępy między opiniami, podzielone przez współczynnik przyspieszenia, a odstępy dłuższe niż zadany próg skraca do tego progu.
+Wydawca nie publikuje rekordów z maksymalną szybkością, tylko odtwarza rzeczywiste odstępy między opiniami, podzielone przez współczynnik przyspieszenia, a odstępy dłuższe niż zadany próg skraca do tego progu.
 Dzięki temu skupiska opinii wokół wydarzeń zachowują swój kształt, a miesiące ciszy między wydarzeniami znikają.
-Strumień wygląda jak żywy, tylko szybszy, a przebieg w czasie jest wciąż ten sam.
 W trybie na żywo wydawca nie spowalnia publikacji, bo opinie i tak napływają w rzeczywistym tempie.
 W każdym cyklu publikuje posortowane opinie z okna, które zachodzi o 30 minut na poprzednie, żeby nie pominąć wpisów zaindeksowanych przez serwis z opóźnieniem; powtórzone rekordy usuwa scalanie opisane niżej.
 
@@ -102,7 +99,7 @@ W każdym cyklu publikuje posortowane opinie z okna, które zachodzi o 30 minut 
 \label{sec:design-landing}
 
 Pub/Sub i Dataflow gwarantują dostarczenie komunikatu co najmniej raz, a nie dokładnie raz.
-Zamiast walczyć z duplikatami w potoku, przyjęliśmy, że potok zapisuje wyłącznie do tabeli lądowania, do której tylko dopisuje.
+Zamiast usuwać duplikaty w potoku, przyjęliśmy, że potok zapisuje wyłącznie do tabeli lądowania, do której tylko dopisuje.
 Dopiero instrukcja \code{MERGE} przenosi wyniki do tabeli docelowej, zostawiając jeden wiersz na identyfikator opinii, ten z najpóźniejszym czasem przetworzenia.
 Tak samo działa ładowanie archiwum: pliki trafiają najpierw do tabeli ładowania, a stamtąd, bez duplikatów, do tabeli pośredniej.
 Dzięki temu odtworzenie można powtarzać dowolnie wiele razy, a tabela docelowa nie rośnie.
@@ -115,7 +112,7 @@ Wywołuje klasyfikator przez wspólny interfejs, za którym może stać determin
 Taki podział ma dwie przyczyny.
 Maszyny robocze potoku działają bez publicznych adresów IP i łączą się z usługami Google wyłącznie przez prywatny dostęp w sieci \ac{vpc}, więc nie mogą pobrać wag z internetu przy starcie.
 Gdybyśmy z kolei wbudowali wagi w obraz potoku, każda zmiana modelu wymagałaby przebudowania obrazu, a obraz rozrósłby się o kilka gigabajtów.
-Punkt końcowy pozwala zmienić model bez dotykania potoku i bez ponownego budowania czegokolwiek.
+Punkt końcowy pozwala zmienić model bez zmian w potoku i bez przebudowy obrazów.
 
 \subsection{Dlaczego panel czyta widoki, a nie tabele (Kacper Kozak)}
 \label{sec:design-views}
@@ -157,7 +154,7 @@ Podział na podsystemy i przepływ danych między nimi przedstawia rysunek~\ref{
 \section{Logika odtworzenia (Marcin Mazuro)}
 \label{sec:design-replay}
 
-Odtworzenie jest operacją, wokół której zbudowany jest cały system, więc jego logikę zaprojektowaliśmy szczególnie starannie.
+Odtworzenie jest główną operacją systemu, dlatego jego logikę opisujemy szczegółowo.
 Jedno odtworzenie to jedno uruchomienie wyzwalacza w Cloud Build, które wykonuje sześć kroków: uruchamia potok, publikuje strumień, czeka na komplet wyników, zatrzymuje potok, scala wyniki i wylicza odcisk tabeli.
 Kolejność tych kroków i warunek, od którego zależy scalenie, przedstawia rysunek~\ref{fig:sequence-replay}.
 
@@ -169,7 +166,7 @@ Kolejność tych kroków i warunek, od którego zależy scalenie, przedstawia ry
 \end{figure}
 
 Logikę odtworzenia wyznaczają trzy reguły.
-Po pierwsze, zatrzymanie potoku czeka na kompletność, a nie na ciszę.
+Po pierwsze, zatrzymanie potoku zależy od kompletności wyników, nie od braku nowych wierszy.
 Orkiestrator wylicza z tabeli pośredniej oczekiwaną liczbę rekordów i czeka, aż tyle różnych identyfikatorów pojawi się w tabeli lądowania z czasem przetworzenia późniejszym niż początek bieżącego odtworzenia.
 Licznik, który przestał rosnąć, nie jest dowodem zakończenia, bo zatrzymany potok wygląda dokładnie tak samo.
 Po drugie, niekompletne odtworzenie nigdy nie jest scalane: jeśli rekordy nie dotrą w zadanym czasie, orkiestrator zatrzymuje potok i kończy się błędem, a tabela zdarzeń pozostaje bez zmian.
@@ -198,7 +195,7 @@ Reguła trzecia obowiązuje bez zmian: po upływie zadanego czasu potok jest zat
 Pierwszych dwóch nie da się zachować, bo nikt nie wie z góry, ile opinii nadejdzie.
 Przed zatrzymaniem orkiestrator czeka więc, aż liczba wierszy w tabeli lądowania przez trzy minuty się nie zmieni, czyli robi dokładnie to, co przy odtworzeniu uznaliśmy za niewystarczające, a wyniki scala na bieżąco, bez warunku kompletności.
 Gwarancję, której tryb na żywo nie daje, zapewnia późniejsze odtworzenie tego samego okna z archiwum.
-Dlatego oba tryby się uzupełniają: tryb na żywo mówi, co dzieje się teraz, a odtworzenie daje wynik, którego możemy bronić.
+Oba tryby się więc uzupełniają: tryb na żywo pokazuje bieżące nastroje, a odtworzenie daje powtarzalny wynik.
 
 \section{Model danych (Marcin Mazuro)}
 \label{sec:design-data-model}
@@ -225,7 +222,7 @@ Pierwotnie, 22 listopada 2026~r., zdecydowaliśmy, że każda premiera dostanie 
 Dwanaście dni później, zanim zebraliśmy pierwszy rekord drugiej gry, odwróciliśmy tę decyzję, bo osobne zbiory powielałyby całe środowisko, a porównanie dwóch gier wymagałoby zapytań między zbiorami.
 Kolumna jest ostatnia w schemacie, bo kolumnę dopisaną na końcu BigQuery dodaje w miejscu, i dopuszcza wartość pustą, bo kolumna dodana do tabeli z danymi nie może być wymagana.
 Rekordom zapisanym wcześniej tabela pośrednia przypisuje wartość \code{clair_obscur}, co nie jest domysłem, bo wszystkie powstały przed zbieraniem danych drugiej gry.
-Kolumna jest potrzebna także w widokach: obie gry mają wydarzenie \code{launch}, więc widok grupujący wyniki po wydarzeniu, ale nie po premierze, po cichu połączyłby obie gry.
+Kolumna jest potrzebna także w widokach: obie gry mają wydarzenie \code{launch}, więc widok grupujący wyniki po wydarzeniu, ale nie po premierze, błędnie połączyłby wyniki obu gier.
 
 Zbiór raportowy zawiera osiem widoków, zestawionych w tabeli~\ref{tab:reporting-views}.
 Każdy widok grupuje wyniki najpierw według premiery, a kluczem widoku jest premiera razem z wydarzeniem, źródłem lub językiem.
