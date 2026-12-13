@@ -272,7 +272,8 @@ W żadnym przebiegu, także w testach wydajności przy największym obciążeniu
 
 Punktem wyjścia badań wydajności były dwa wcześniejsze wyniki.
 Odtworzenia z prawdziwym modelem przetwarzały około 33 opinii na sekundę, a pełny zbiór \num{263893} opinii przechodził przez system w 2 godziny i 12 minut.
-Rzeczywisty ruch był przy tym znikomy: najwięcej opinii w ciągu jednej minuty, 49, napisano pod filmami YouTube, co daje \num{0.82} opinii na sekundę, a na Steam najwięcej \num{0.5} na sekundę.
+Rzeczywisty ruch był przy tym znikomy.
+Najwięcej opinii w ciągu jednej minuty, 49, napisano pod filmami YouTube, co daje \num{0.82} opinii na sekundę, a na Steam najwięcej \num{0.5} na sekundę.
 Badania wydajności dotyczyły więc tego, jak dużą premierę system mógłby obsłużyć i jakim kosztem.
 
 \subsection{Przepustowość potoku}
@@ -338,7 +339,7 @@ W porównaniu z rzeczywistym ruchem jedna maszyna ma ponad trzystukrotny zapas, 
 \subsection{Przepustowość z prawdziwym modelem}
 \label{sec:eval-model-throughput}
 
-Z prawdziwym modelem wąskim gardłem jest punkt końcowy, a nie potok.
+W przypadku prawdziwego modelu przepustowość jest ograniczona przez punkt końcowy modelu.
 Zmierzyliśmy to 28 listopada 2026~r. na modelu \code{xlmr-sent-v2.1}, tej samej wersji, która sklasyfikowała opinie w tabeli wyników.
 Model działał na jednej replice \code{n2-standard-8} (8 rdzeni, 32~GB pamięci, bez akceleratora), a potok na dwóch stałych maszynach \code{e2-standard-2}.
 Wcześniejsze pomiary dawały około sześciu opinii na sekundę na replice, więc cały tydzień premiery przetwarzałby się ponad godzinę.
@@ -362,7 +363,7 @@ Wynik pomiaru przedstawia tabela~\ref{tab:e3}.
 Około 20 opinii na sekundę to wynik mniej więcej 24 razy niższy niż przepustowość tych samych dwóch maszyn z zaślepką, wynosząca około 480 opinii na sekundę.
 Procesory repliki były zajęte w około \qty{82}{\percent}, a jedno wywołanie predykcji trwało w medianie około 5~s, najdłużej około \num{9.5}~s.
 Jedna replika z ośmioma rdzeniami potrzebuje więc około 50~ms na opinię, a dokładanie maszyn roboczych w Dataflow nie zwiększyłoby przepustowości.
-Pomiar potwierdził też poprawność: dla \num{8804} z \num{8805} opinii etykieta była taka sama jak w tabeli wyników, a oceny różniły się średnio o \num{0.00003}, co jest szumem obliczeń na procesorze innej rodziny.
+Pomiar potwierdził też poprawność wyników, mianowicie dla \num{8804} z \num{8805} opinii etykieta była taka sama jak w tabeli wyników, a oceny różniły się średnio o \num{0.00003}, co jest szumem obliczeń na procesorze innej rodziny.
 
 Zapas względem rzeczywistego ruchu wynosi przy jednej replice około 24 razy, więc jedna replika nadążyłaby za tą premierą na bieżąco, a pełne odtworzenie \num{263893} opinii zajęłoby około \num{3.7} godziny.
 Na dwóch replikach, \code{n2-standard-8} i \code{n2d-standard-8} z ruchem podzielonym po połowie, pełne odtworzenie w październiku trwało 2 godziny i 12 minut, czyli przebiegało z prędkością \num{33.3} opinii na sekundę.
@@ -377,7 +378,7 @@ Koszt przetworzenia tysiąca opinii przez potok pracujący z pełną wydajności
 Za wydawcą, gdy maszyny głównie czekały na dane, ta sama praca kosztowała od \num{0.0011} do \num{0.0024}~USD na tysiąc opinii.
 Pomiary z zaślepką, łącznie z nieudanymi próbami, kosztowały około \num{1.35}~USD, a pomiar z modelem około \num{0.5}~USD.
 
-Znacznie droższy od potoku jest model.
+Model kosztuje znacznie więcej niż cały potok.
 Replika \code{n2-standard-8} kosztuje \num{0.651}~USD za godzinę, łącznie z opłatą za zarządzanie, a replika \code{n1-standard-8} \num{0.636}~USD.
 Z \num{0.183}~USD za pomiar z tabeli~\ref{tab:e3} \num{0.141}~USD przypada na replikę, a \num{0.042}~USD na zadanie Dataflow.
 Replika nalicza opłatę za każdą godzinę wdrożenia, a nie za liczbę predykcji, i w tym pomiarze była wdrożona około 40 minut, choć opinie płynęły tylko przez 8.
@@ -418,9 +419,8 @@ Wyniki przedstawia tabela~\ref{tab:e6}.
 
 Odtworzenie kosztuje około \num{0.015}~USD za tysiąc opinii niezależnie od skali i prawie niezależnie od liczby replik.
 Druga replika skraca czas o około \qty{40}{\percent}, a koszt prawie się nie zmienia, bo krótsze zadanie Dataflow równoważy koszt drugiej repliki.
-Dodatkowe repliki skracają więc odtworzenie, ale nie obniżają jego kosztu.
-Inaczej jest z pracą ciągłą.
-Jej koszt nie zależy od liczby opinii, dopóki szczyt mieści się w jednej replice, więc premiera obecna i dziesięciokrotnie większa kosztują tyle samo, około 620~USD miesięcznie, z czego \qty{76}{\percent} to replika czekająca na dane.
+Dodatkowe repliki skracają więc czas potrzebny na odtworzenie całego zbioru opinii, ale nie zmieniają w widoczny sposób kosztu odtworzenia.
+Koszt pracy ciągłej nie zależy od liczby opinii, dopóki szczyt mieści się w jednej replice, więc premiera obecna i dziesięciokrotnie większa kosztują tyle samo, około 620~USD miesięcznie, z czego \qty{76}{\percent} to replika czekająca na dane.
 Za tę kwotę można by pełne obecne odtworzenie powtórzyć około 140 razy.
 Dla premiery stukrotnie większej, ze szczytem około 132 opinii na sekundę, potrzeba by co najmniej 7 replik przy założeniu liniowego skalowania, a przy wydajności z października 8; praca ciągła kosztowałaby wtedy około \num{3.5} tys.~USD miesięcznie, a jedno odtworzenie wszystkich opinii mniej niż 400~USD.
 Autoskalowanie liczby replik obniżyłoby ten koszt, bo w najbardziej obciążonej godzinie ruch był około trzykrotnie niższy niż w najbardziej obciążonej minucie, ale go nie badaliśmy.
@@ -429,13 +429,13 @@ Decyzja z wymagań, by zasoby rozliczane w sposób ciągły działały tylko na 
 Większą premierę ograniczałyby dwa czynniki niezwiązane z ceną.
 Odtworzenie w globalnej kolejności nie przekroczy przepustowości wydawcy, około 50 opinii na sekundę, więc stukrotnie większa premiera odtwarzałaby się co najmniej sześć dni, niezależnie od liczby replik.
 Limit procesorów do serwowania wynosi w projekcie 8 dla każdej rodziny maszyn, więc bez wniosku o zwiększenie limitu można wdrożyć najwyżej jedną ośmiordzeniową replikę na rodzinę, tak jak w naszym odtworzeniu na maszynach \code{n2-standard-8} i \code{n2d-standard-8}.
-Tabela~\ref{tab:e6} jest oszacowaniem: łączy jeden pomiar na jednej replice z cenami katalogowymi i nie obejmuje kosztów Pub/Sub, BigQuery ani Cloud Build, które przy tych wolumenach są ułamkami centa.
+Tabela~\ref{tab:e6} jest oszacowaniem, ponieważ łączy jeden pomiar na jednej replice z cenami katalogowymi i nie obejmuje kosztów Pub/Sub, BigQuery ani Cloud Build, które przy tych wolumenach są ułamkami centa.
 
 Tryb na żywo w postaci, w jakiej go pokazaliśmy, łączy oba sposoby pracy.
 Zasoby rozliczane w sposób ciągły działają w nim tylko przez zadany czas, na przykład godzinę, powiększony o wdrożenie replik i oczekiwanie na ostatnie wyniki.
 Pozwala to pokazać pracę na żywo bez stałego rachunku, który według tabeli~\ref{tab:e6} wynosiłby około 620~USD miesięcznie.
 Przebieg drugiej gry, czyli około \num{4.2} godziny pracy dwóch replik i maszyn roboczych potoku, zmieścił się z zapasem w budżecie 100~zł, który na niego przeznaczyliśmy.
-Raport kosztów konta rozliczeniowego to potwierdza: w dniach od 4 do 6 grudnia 2026~r. projekt zużył zasoby warte \num{44.08}~zł, w tym \num{22.06}~zł na Vertex AI, \num{12.70}~zł na Dataflow i \num{3.52}~zł na Cloud Run.
+Potwierdza to raport kosztów konta rozliczeniowego, według którego w dniach od 4 do 6 grudnia 2026~r. projekt zużył zasoby warte \num{44.08}~zł, w tym \num{22.06}~zł na Vertex AI, \num{12.70}~zł na Dataflow i \num{3.52}~zł na Cloud Run.
 Kwota obejmuje też koszty stałe z tych trzech dni, głównie bazę serwera MLflow (\num{4.51}~zł), więc sam przebieg z demonstracją kosztował mniej.
 
 Stałym kosztem projektu jest baza serwera MLflow, od 40 do 55~zł miesięcznie.
@@ -488,7 +488,7 @@ Przebieg wskaźnika netto w kolejnych tygodniach przedstawia rysunek~\ref{fig:we
 Na wykresie widoczne są trzy zjawiska.
 Po pierwsze, nastroje na Steam rosły przez pierwsze tygodnie po premierze, od \num{0.68} w tygodniu premiery do \num{0.77} w czerwcu 2025~r., co pokrywa się z okresem uznania krytyków.
 Po drugie, grudzień 2025~r. przyniósł na Steam wyraźny i trwały spadek, z \num{0.71} do \num{0.61}, a wskaźnik do końca okresu nie wrócił do poziomu sprzed gal i w 2026~r. utrzymywał się w przedziale od \num{0.59} do \num{0.70}.
-Po trzecie, komentarze YouTube reagują znacznie silniej niż recenzje: w grudniu wskaźnik spadł z \num{0.41} do $-\num{0.10}$.
+Po trzecie, komentarze YouTube reagują znacznie silniej niż recenzje i w grudniu ich wskaźnik spadł z \num{0.41} do $-\num{0.10}$.
 Komentarze YouTube do każdego wydarzenia pochodzą jednak spod innych filmów, więc na zmienność wskaźnika wpływa też dobór materiału.
 
 Na wykresie widać też jedną anomalię.
@@ -535,12 +535,13 @@ Efekt poszczególnych wydarzeń względem tła z tego samego źródła przedstaw
 
 Na Steam najsilniejszy negatywny efekt miały dwa grudniowe wydarzenia: wokół The Game Awards wskaźnik był o \num{0.094} niższy od tła, a wokół decyzji Indie Game Awards o \num{0.104}.
 Jedynym oknem lepszym od tła był okres uznania krytyków, z różnicą \num{0.034}.
-Premiera i kilka dni po niej to przede wszystkim gwałtowny wzrost liczby opinii: recenzji na dzień było \num{8.5} raza więcej niż w tle, przy niemal niezmienionym wydźwięku.
+W okresie premiery wzrosła przede wszystkim liczba recenzji, których dziennie pojawiało się \num{8.5} raza więcej niż w tle, przy wydźwięku bardzo podobnym do tła.
 
 Na YouTube największy efekt w całym zbiorze ma decyzja Indie Game Awards: wskaźnik netto spadł do $-\num{0.108}$ wobec \num{0.458} w tle, czyli o \num{0.566}.
 To jedyne wydarzenie, przy którym komentarze negatywne przeważyły nad pozytywnymi.
 Najlepiej przyjęte były zapowiedź gry, pokaz na Xbox Developer Direct i aktualizacja rocznicowa, z efektem około $+\num{0.30}$.
-Inaczej wygląda gala The Game Awards, przy której źródła zmieniły się w przeciwnych kierunkach: komentarze pod filmami z gali były lepsze od tła YouTube o \num{0.163}, a recenzje Steam z tego okresu gorsze od tła Steam o \num{0.094}.
+Przy gali The Game Awards źródła zmieniły się w przeciwnych kierunkach.
+Komentarze pod filmami z gali były lepsze od tła YouTube o \num{0.163}, a recenzje Steam z tego okresu gorsze od tła Steam o \num{0.094}.
 Jedno z możliwych wyjaśnień jest takie, że komentujący materiały z gali świętowali zwycięstwa, a recenzje z tego samego okresu pisały w dużej części osoby, które sięgnęły po grę pod wpływem nagród i oceniały ją surowiej.
 To hipoteza, której nasze dane nie rozstrzygają.
 

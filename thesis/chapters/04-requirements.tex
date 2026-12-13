@@ -95,7 +95,7 @@ Tabela~\ref{tab:event-coverage} pokazuje, ile opinii z każdego źródła ostate
 Asymetria widoczna w tabeli wynika z tego, jakich źródeł użyliśmy.
 Recenzje w sklepie mogą pisać tylko osoby, które kupiły grę, więc przed premierą nie ma opinii ze Steam, a wiedza o nastrojach pochodzi wyłącznie z komentarzy pod zwiastunami.
 Po premierze proporcje się odwracają.
-Dwa wydarzenia nie mają żadnych danych: pokaz dla prasy na Gamescom nie miał publicznego materiału wideo z komentarzami, a koniec embarga na recenzje wypadł dzień przed premierą, więc recenzje z tego okresu zostały przypisane do premiery jako wydarzenia najbliższego w czasie.
+Dwa wydarzenia nie mają żadnych danych, bo pokaz dla prasy na Gamescom nie miał publicznego materiału wideo z komentarzami, a koniec embarga na recenzje wypadł dzień przed premierą, więc recenzje z tego okresu zostały przypisane do premiery jako wydarzenia najbliższego w czasie.
 Dla Gamescom szukaliśmy filmów opublikowanych między 19 a 27 sierpnia 2024~r. przez interfejs wyszukiwania YouTube, ale jedyny film na temat gry miał dwa komentarze, a pozostałe wyniki były przeglądami całych targów, więc okno tego wydarzenia zostawiliśmy puste.
 
 Drugim studium przypadku jest gra \enquote{Grand Theft Auto VI} studia Rockstar Games, wydana 19 listopada 2026~r. na konsole PlayStation~5 i Xbox Series X|S~\cite{rockstargta6}.
@@ -136,7 +136,7 @@ Kod kolektora Reddit pozostał w repozytorium, kompletny i przetestowany, i moż
 \label{sec:req-steam}
 
 Drugim źródłem zostały recenzje gry w sklepie Steam.
-Punkt dostępowy sklepu, opisany w dokumentacji Steamworks~\cite{docsteamuserreviews}, zwraca recenzje w formacie \ac{json} przez zwykłe połączenie HTTPS, bez klucza, bez rejestracji i bez wniosku o przydział limitu.
+Punkt dostępowy sklepu, opisany w dokumentacji Steamworks~\cite{docsteamuserreviews}, zwraca recenzje w formacie \ac{json} przez zwykłe połączenie HTTPS i nie wymaga klucza, rejestracji ani wniosku o przydział limitu.
 Recenzje przychodzą stronami po sto, od najnowszych, a przy sprawdzeniu 5 września 2026~r. gra miała ich \num{277523}.
 
 Recenzje Steam okazały się źródłem lepiej dopasowanym do projektu niż pierwotnie planowany Reddit, z trzech powodów.
