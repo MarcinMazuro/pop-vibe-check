@@ -19,7 +19,7 @@ Wcześniejsze badania pokazały również, że nastroje wyrażane w mediach spo�
 Trudności pojawiają się dopiero przy budowie systemu, który ma pozyskać opinie z wielu serwisów, sklasyfikować je i zestawić w czasie z wydarzeniami.
 
 Pierwszą trudnością jest dostęp do danych, bo każdy serwis udostępnia opinie na innych zasadach.
-Interfejs YouTube Data API ogranicza liczbę zapytań dziennym limitem \num{10000} jednostek na projekt, a każde zapytanie zużywa ich określoną liczbę~\cite{docyoutubequota}.
+Interfejs YouTube Data API ogranicza liczbę zapytań dziennym limitem \num{10000} jednostek na projekt, a każde zapytanie zużywa ich określoną liczbę~\cite{docyoutubeapi}.
 Sklep Steam udostępnia recenzje bez klucza dostępu, ale przy stronicowaniu zwraca tylko część historii, więc starsze recenzje trzeba pobierać w kilku osobnych przebiegach.
 Serwis Reddit, pierwotnie planowany jako drugie źródło, odmówił nam dostępu do swojego interfejsu programistycznego (\ac{api}).
 Gra \enquote{Grand Theft Auto VI}, nasze drugie studium przypadku, nie ukazała się w sklepie Steam, więc dla niej drugim źródłem został serwis Bluesky.
@@ -30,7 +30,7 @@ Model nauczony na tekstach angielskich klasyfikuje taki zbiór słabo.
 Pierwszy model w projekcie osiągnął dokładność \qty{53.3}{\percent}, równą dokładności reguły, która każdej opinii przypisuje klasę pozytywną (rozdział~\ref{chap:implementation}).
 
 Opinię można zrozumieć dopiero w kontekście momentu, w którym powstała, dlatego dane z różnych źródeł trzeba ułożyć we wspólnej kolejności chronologicznej.
-Kolejki komunikatów w chmurze domyślnie nie gwarantują takiej kolejności~\cite{docpubsubordering}.
+Kolejki komunikatów w chmurze domyślnie nie gwarantują takiej kolejności~\cite{docgcp}.
 
 Wynik pracy dyplomowej musi też dać się odtworzyć z danych źródłowych i kodu.
 Interfejsy serwisów zmieniają się, limity się wyczerpują, a komentarze znikają, więc system nie może zakładać, że kiedyś pobierze te same dane jeszcze raz.

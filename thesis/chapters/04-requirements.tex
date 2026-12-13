@@ -15,7 +15,7 @@ Wymagania i modele opracowaliśmy jesienią 2026~r. w formie dokumentacji projek
 \section{Studium przypadku i oś wydarzeń (Oskar Lewandowski)}
 \label{sec:req-case-study}
 
-Pierwszym studium przypadku jest gra \enquote{Clair Obscur: Expedition 33} francuskiego studia Sandfall Interactive, wydana przez Kepler Interactive~\cite{kepler2025clairobscur}.
+Pierwszym studium przypadku jest gra \enquote{Clair Obscur: Expedition 33} francuskiego studia Sandfall Interactive, wydana przez Kepler Interactive.
 Wybraliśmy ją, bo jej premiera odbiła się szerokim echem, a odbiór gry zmieniał się w kolejnych miesiącach.
 Grę zapowiedziano w czerwcu 2024~r. i wydano 24 kwietnia 2025~r.
 Kilka dni po premierze pojawiły się zarzuty, że część tekstur w grze wygenerowano przy użyciu sztucznej inteligencji.
@@ -103,7 +103,7 @@ Wybraliśmy ją 22 listopada, trzy dni po premierze, bo okres premiery jeszcze t
 Konfiguracja tej gry zawiera dwanaście wydarzeń, od potwierdzenia prac nad grą w 2022~r. do zalewu negatywnych ocen użytkowników (ang. \textit{review bombing}) w serwisie Metacritic dzień po premierze.
 Zebrane dane obejmują jednak okres od 12 października do 5 grudnia 2026~r., więc trafiają do okien tylko czterech wydarzeń: zwiastuna premierowego 15 października, końca embarga na recenzje 18 listopada, z oceną krytyków Metascore 99~\cite{metacriticgta6}, premiery 19 listopada i zalewu negatywnych ocen 20 listopada.
 Trzy ostatnie okna zachodzą na siebie, dlatego każda opinia trafia do wydarzenia najbliższego w czasie.
-Cztery daty w konfiguracji, w tym datę zwiastuna premierowego~\cite{rockstargta6launchtrailer}, wzięliśmy najpierw z doniesień prasowych i oznaczyliśmy do sprawdzenia.
+Cztery daty w konfiguracji, w tym datę zwiastuna premierowego, wzięliśmy najpierw z doniesień prasowych i oznaczyliśmy do sprawdzenia.
 W grudniu 2026~r. potwierdziliśmy wszystkie cztery w kilku niezależnych relacjach prasowych z tamtych dni.
 
 \section{Źródła danych (Oskar Lewandowski, Marcin Mazuro)}
@@ -116,8 +116,8 @@ Ostatecznie system korzysta z trzech źródeł: komentarzy YouTube dla obu gier,
 \subsection{YouTube (Oskar Lewandowski)}
 \label{sec:req-youtube}
 
-Komentarze pobieramy przez YouTube Data API w wersji~3, metodą \code{commentThreads.list}, która zwraca komentarze najwyższego poziomu wraz z odpowiedziami~\cite{docyoutubecommentthreads}.
-Każde wywołanie tej metody kosztuje jedną jednostkę dziennego limitu, który wynosi \num{10000} jednostek, a wyszukiwanie filmów metodą \code{search.list} kosztuje sto jednostek~\cite{docyoutubequota}.
+Komentarze pobieramy przez YouTube Data API w wersji~3, metodą \code{commentThreads.list}, która zwraca komentarze najwyższego poziomu wraz z odpowiedziami~\cite{docyoutubeapi}.
+Każde wywołanie tej metody kosztuje jedną jednostkę dziennego limitu, który wynosi \num{10000} jednostek, a wyszukiwanie filmów metodą \code{search.list} kosztuje sto jednostek~\cite{docyoutubeapi}.
 Ta różnica przesądziła o sposobie doboru materiału.
 Zamiast wyszukiwać filmy automatycznie, utrzymujemy ręcznie dobraną listę 23 filmów przypisanych do wydarzeń: oficjalnych zwiastunów, materiałów wydawcy i najczęściej komentowanych recenzji.
 Każdy identyfikator filmu przed dodaniem do listy sprawdziliśmy przez API, łącznie z kanałem, datą publikacji i liczbą komentarzy.
@@ -136,7 +136,7 @@ Kod kolektora Reddit pozostał w repozytorium, kompletny i przetestowany, i moż
 \label{sec:req-steam}
 
 Drugim źródłem zostały recenzje gry w sklepie Steam.
-Punkt dostępowy sklepu, opisany w dokumentacji Steamworks~\cite{docsteamreviews}, zwraca recenzje w formacie \ac{json} przez zwykłe połączenie HTTPS, bez klucza, bez rejestracji i bez wniosku o przydział limitu.
+Punkt dostępowy sklepu, opisany w dokumentacji Steamworks~\cite{docsteamuserreviews}, zwraca recenzje w formacie \ac{json} przez zwykłe połączenie HTTPS, bez klucza, bez rejestracji i bez wniosku o przydział limitu.
 Recenzje przychodzą stronami po sto, od najnowszych, a przy sprawdzeniu 5 września 2026~r. gra miała ich \num{277523}.
 
 Recenzje Steam okazały się źródłem lepiej dopasowanym do projektu niż pierwotnie planowany Reddit, z trzech powodów.
