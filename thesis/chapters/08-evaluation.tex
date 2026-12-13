@@ -340,7 +340,7 @@ W porównaniu z rzeczywistym ruchem jedna maszyna ma ponad trzystukrotny zapas, 
 
 Z prawdziwym modelem wąskim gardłem jest punkt końcowy, a nie potok.
 Zmierzyliśmy to 28 listopada 2026~r. na modelu \code{xlmr-sent-v2.1}, tej samej wersji, która sklasyfikowała opinie w tabeli wyników.
-Model działał na jednej replice \code{n2-standard-8} (8 rdzeni, 32~GB pamięci, bez akceleratora), bo limit procesorów do serwowania dla rodziny N1 był nadal zajęty, a potok na dwóch stałych maszynach \code{e2-standard-2}.
+Model działał na jednej replice \code{n2-standard-8} (8 rdzeni, 32~GB pamięci, bez akceleratora), a potok na dwóch stałych maszynach \code{e2-standard-2}.
 Wcześniejsze pomiary dawały około sześciu opinii na sekundę na replice, więc cały tydzień premiery przetwarzałby się ponad godzinę.
 Pomiar stanu ustalonego wymaga tylko kilku minut przetwarzania, dlatego użyliśmy tylko dwóch pierwszych dni premiery, 24 i 25 kwietnia 2025~r., czyli \num{8805} opinii, bez powielania, ponownie z subskrypcją zapełnioną przed startem potoku.
 Wynik pomiaru przedstawia tabela~\ref{tab:e3}.
@@ -428,7 +428,7 @@ Autoskalowanie liczby replik obniżyłoby ten koszt, bo w najbardziej obciążon
 Decyzja z wymagań, by zasoby rozliczane w sposób ciągły działały tylko na czas przetwarzania, jest uzasadniona, bo praca ciągła z jedną repliką kosztowałaby kilkadziesiąt razy więcej niż miesięczny budżet środowiska w Google Cloud (50~zł), a odtworzenie całej premiery kosztuje kilka dolarów.
 Większą premierę ograniczałyby dwa czynniki niezwiązane z ceną.
 Odtworzenie w globalnej kolejności nie przekroczy przepustowości wydawcy, około 50 opinii na sekundę, więc stukrotnie większa premiera odtwarzałaby się co najmniej sześć dni, niezależnie od liczby replik.
-Limit procesorów do serwowania wynosi w projekcie 8 dla każdej rodziny maszyn, a dla N1 jest zajęty, więc replika \code{n2-standard-8} i replika \code{n2d-standard-8} to wszystko, co można wdrożyć bez wniosku o zwiększenie limitu.
+Limit procesorów do serwowania wynosi w projekcie 8 dla każdej rodziny maszyn, więc bez wniosku o zwiększenie limitu można wdrożyć najwyżej jedną ośmiordzeniową replikę na rodzinę, tak jak w naszym odtworzeniu na maszynach \code{n2-standard-8} i \code{n2d-standard-8}.
 Tabela~\ref{tab:e6} jest oszacowaniem: łączy jeden pomiar na jednej replice z cenami katalogowymi i nie obejmuje kosztów Pub/Sub, BigQuery ani Cloud Build, które przy tych wolumenach są ułamkami centa.
 
 Tryb na żywo w postaci, w jakiej go pokazaliśmy, łączy oba sposoby pracy.

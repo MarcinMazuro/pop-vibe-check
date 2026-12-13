@@ -443,7 +443,6 @@ Jedna replika \code{n1-standard-8} klasyfikowała recenzję w około 170~ms, co 
 Zwiększenie paczek niewiele dawało, bo czas zajmowało samo wnioskowanie, a nie narzut wywołań.
 Jedynym rozwiązaniem było przetwarzanie równoległe na kilku replikach.
 Wdrożenie repliki dla pełnego odtworzenia kończyło się błędem przekroczenia limitu procesorów do serwowania modeli, na każdym rozmiarze maszyny, nawet z dwoma rdzeniami.
-Limit dla rodziny maszyn N1 był od 10 października zajęty w całości, choć nic nie było wdrożone, a zwolnić mógł go tylko wniosek do Google.
 Okazało się jednak, że Agent Platform liczy ten limit osobno dla każdej rodziny maszyn, a limity dla rodzin N2 i N2D były wolne.
 Wdrożyliśmy więc ten sam model jednocześnie na maszynach \code{n2-standard-8} i \code{n2d-standard-8}, z podziałem ruchu po połowie, co dało 16 rdzeni zamiast ośmiu.
 Pełne odtworzenie \num{263893} opinii trwało w ten sposób 2 godziny i 12 minut.
@@ -520,12 +519,21 @@ Wiersz zawiera teraz wersję z rejestru modeli, \code{xlmr-sent-v2.1}, czyli to,
 \subsection{Serwer MLflow}
 \label{sec:impl-mlflow}
 
-Każdy przebieg trenowania zapisywaliśmy w MLflow z serwerem śledzenia MLflow w Cloud Run, z bazą PostgreSQL w Cloud SQL na metadane i rejestr modeli, opisany w Terraform.
+Każdy przebieg trenowania zapisywaliśmy w MLflow z serwerem śledzenia MLflow w Cloud Run, z bazą PostgreSQL w Cloud SQL na metadane przebiegów, opisany w Terraform.
 Artefakty pozostały w Cloud Storage, a serwer ich nie pośredniczy, bo wagi ważą gigabajty, a Cloud Run ogranicza rozmiar żądania do 32 MiB.
 Dostęp do interfejsu daje \ac{iap} osobom z tej samej listy, która uprawnia do odczytu widoków raportowych.
 
+Skrypt trenujący otwiera przebieg przed pierwszą epoką i zapisuje w nim wszystkie hiperparametry: model startowy, maksymalną długość sekwencji, współczynnik uczenia, liczbę epok, rozmiar paczki, ziarno losowości, wagi klas i liczby przykładów.
+Po treningu dopisuje metryki najlepszego punktu kontrolnego, czyli dokładność, F1 makro oraz precyzję, czułość i F1 dla każdej klasy, a na końcu wagi modelu w formacie biblioteki Transformers jako artefakt.
+Z samego przebiegu można więc odczytać, z jakimi ustawieniami powstał model, i porównać go z innymi w interfejsie MLflow.
 
-Ta decyzja ma swoją cenę: baza działa stale i kosztuje od 40 do 55~zł miesięcznie.
+Z rejestru modeli MLflow nie korzystamy.
+Wersje trafiają do rejestru Agent Platform, bo z niego wdraża się model na punkt końcowy, z którego korzysta potok.
+O rejestracji nowej wersji decyduje ocena na części kontrolnej zbioru wzorcowego, wykonywana osobnym skryptem po treningu, i warunki z podrozdziału~\ref{sec:impl-xlmr-21}.
+Wyniki tej oceny zapisujemy w katalogu modeli w repozytorium (\code{nlp/catalog.py}) razem ze ścieżką do wag w Cloud Storage, tą samą, którą wskazuje wersja w rejestrze.
+
+
+Stały serwer ma swoją cenę: baza działa stale i kosztuje od 40 do 55~zł miesięcznie.
 Rozważaliśmy bazę wyłączaną między użyciami i bazę SQLite na wolumenie Cloud Storage, ale pierwsza oznaczałaby platformę zwykle niedostępną, a druga ryzyko uszkodzenia danych, bo Cloud Storage nie obsługuje blokowania plików.
 Uznaliśmy, że platforma MLOps powinna być stale dostępna.
 

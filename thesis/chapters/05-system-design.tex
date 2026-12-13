@@ -118,16 +118,19 @@ Punkt końcowy pozwala zmienić model bez zmian w potoku i bez przebudowy obraz�
 \label{sec:design-views}
 
 Panel ma jedno źródło danych dla każdego widoku w zbiorze raportowym.
+Widok w BigQuery nie przechowuje danych, tylko zapytanie, które wykonuje się przy każdym odczycie na aktualnej zawartości tabeli \code{events}.
+Nowe opinie, także w trybie na żywo, trafiają więc do panelu od razu, bez harmonogramu przeliczeń i bez kopii, która mogłaby się zestarzeć, a przy naszej ilości danych takie zapytanie trwa kilka sekund.
 Widoki zawierają gotowe miary, zdefiniowane w języku \ac{sql} i sprawdzane testami przy każdym wdrożeniu, a panel tylko sumuje liczniki i dzieli je raz.
 Dzięki temu liczba na wykresie zawsze zgadza się z wynikiem zapytania.
-Widoki są też granicą prywatności: nie zawierają pseudonimu autora ani treści opinii, a osoba oglądająca panel nie ma dostępu do tabeli zdarzeń.
+Widoki są też granicą prywatności.
+Jako widoki autoryzowane czytają tabelę zdarzeń z uprawnieniami zbioru raportowego, więc oglądający potrzebuje dostępu tylko do tego zbioru, a same widoki nie zawierają pseudonimu autora ani treści opinii.
 
 \subsection{Wdrożenie i komponenty (Marcin Mazuro)}
 \label{sec:design-deployment}
 
 Rysunek~\ref{fig:deployment} pokazuje rozmieszczenie komponentów w chmurze.
 Wszystkie działają w projekcie Google Cloud w regionie \code{europe-central2}, a użytkownik potrzebuje tylko przeglądarki.
-W Cloud Run działa też serwer MLflow, który przechowuje metadane przebiegów i rejestr modeli w bazie PostgreSQL w Cloud SQL.
+W Cloud Run działa też serwer MLflow, który przechowuje metadane przebiegów trenowania w bazie PostgreSQL w Cloud SQL.
 
 \begin{figure}[hbp]
   \centering
